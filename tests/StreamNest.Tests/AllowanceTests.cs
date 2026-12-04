@@ -6,6 +6,30 @@ namespace StreamNest.Tests;
 
 public sealed class AllowanceTests
 {
+    [Theory]
+    [InlineData("null")]
+    [InlineData("""{"Used":-1}""")]
+    [InlineData("""{"Used":6}""")]
+    [InlineData("{}")]
+    [InlineData("{")]
+    public async Task InvalidUsageLeavesTheCounterUnavailableAndPreservesTheJournal(string json)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var journal = Path.Combine(dir.FullName, "usage.json");
+            await File.WriteAllTextAsync(journal, json);
+            var meter = new FreeAllowance(dir.FullName);
+            Assert.Null(meter.Remaining());
+            var output = Path.Combine(dir.FullName, "test.mp3");
+            var error = await Record.ExceptionAsync(() => meter.TrySaveAsync(output, () => File.WriteAllTextAsync(output, "test")));
+            Assert.True(error is JsonException or InvalidDataException);
+            Assert.False(File.Exists(output));
+            Assert.Equal(json, await File.ReadAllTextAsync(journal));
+        }
+        finally { dir.Delete(true); }
+    }
+
     [Fact]
     public async Task ASecondWindowCannotReserveTheSameFreeDownload()
     {

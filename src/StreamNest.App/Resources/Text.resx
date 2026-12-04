@@ -25,7 +25,7 @@
   <data name="SubscribePrice" xml:space="preserve"><value>Monthly subscription · {0}</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Checking available formats…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>No compatible formats are available for this video.</value></data>
-  <data name="BadLink" xml:space="preserve"><value>Paste a YouTube video or Shorts link, starting with https://.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Paste a YouTube video or Shorts link.</value></data>
   <data name="Cancelled" xml:space="preserve"><value>Cancelled.</value></data>
   <data name="InspectError" xml:space="preserve"><value>Couldn’t load this video. Check the link and your connection, then try again.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Couldn’t open the folder picker.</value></data>

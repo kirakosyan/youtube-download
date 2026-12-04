@@ -16,6 +16,10 @@ public sealed class DownloadTests
     [InlineData("https://www.youtube.com/shorts/56CAfze5K6k")]
     [InlineData("https://www.youtube.com/watch?list=abc&v=56CAfze5K6k")]
     [InlineData("https://youtu.be/56CAfze5K6k?t=2")]
+    [InlineData("http://youtube.com/watch?v=56CAfze5K6k")]
+    [InlineData(" youtube.com/watch?v=56CAfze5K6k ")]
+    [InlineData("youtu.be/56CAfze5K6k")]
+    [InlineData("www.youtube.com/shorts/56CAfze5K6k")]
     public void RecognizesVideoLinks(string link) => Assert.Equal(VideoId, YouTubeLink.GetVideoId(link));
 
     [Theory]
@@ -23,6 +27,10 @@ public sealed class DownloadTests
     [InlineData("https://youtube.com@example.org/watch?v=56CAfze5K6k")]
     [InlineData("https://youtube.com/playlist?list=56CAfze5K6k")]
     [InlineData("file:///C:/video")]
+    [InlineData("ftp://youtube.com/watch?v=56CAfze5K6k")]
+    [InlineData("youtube.com.invalid/watch?v=56CAfze5K6k")]
+    [InlineData("http://youtube.com:8080/watch?v=56CAfze5K6k")]
+    [InlineData("someone@youtube.com/watch?v=56CAfze5K6k")]
     public void RejectsOtherLinks(string link) => Assert.Throws<ArgumentException>(() => YouTubeLink.GetVideoId(link));
 
     [Fact]

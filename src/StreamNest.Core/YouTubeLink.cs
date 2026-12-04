@@ -6,9 +6,11 @@ public static partial class YouTubeLink
 {
     public static string GetVideoId(string link)
     {
-        if (!Uri.TryCreate(link?.Trim(), UriKind.Absolute, out var uri) ||
-            uri.Scheme != "https" || !uri.IsDefaultPort || uri.UserInfo.Length != 0)
-            throw new ArgumentException("Expected a public HTTPS YouTube video link.", nameof(link));
+        var input = link?.Trim();
+        if (!Uri.TryCreate(input, UriKind.Absolute, out var uri))
+            Uri.TryCreate("https://" + input, UriKind.Absolute, out uri);
+        if (uri is null || uri.Scheme is not ("http" or "https") || !uri.IsDefaultPort || uri.UserInfo.Length != 0)
+            throw new ArgumentException("Expected a public YouTube video link.", nameof(link));
 
         var parts = uri.AbsolutePath.Trim('/').Split('/');
         string? id = null;

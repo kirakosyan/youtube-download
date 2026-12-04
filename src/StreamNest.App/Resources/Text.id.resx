@@ -25,7 +25,7 @@
   <data name="SubscribePrice" xml:space="preserve"><value>Langganan bulanan · {0}</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Memeriksa format yang tersedia…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Tidak ada format yang cocok untuk video ini.</value></data>
-  <data name="BadLink" xml:space="preserve"><value>Tempel tautan video YouTube atau Shorts yang diawali https://.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Tempel tautan video YouTube atau Shorts.</value></data>
   <data name="Cancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
   <data name="InspectError" xml:space="preserve"><value>Video gagal dimuat. Periksa tautan dan koneksi, lalu coba lagi.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Pemilih folder tidak dapat dibuka.</value></data>

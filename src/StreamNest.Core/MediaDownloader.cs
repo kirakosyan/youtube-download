@@ -5,6 +5,7 @@ namespace StreamNest.Core;
 
 public abstract class MediaDownloader
 {
+    private static readonly HttpClient MetadataHttp = new();
     private readonly YoutubeClient client;
     private readonly string? processor;
     private readonly MediaKind kind;
@@ -33,12 +34,18 @@ public abstract class MediaDownloader
     public async Task<MediaDetails> InspectAsync(string link, CancellationToken cancellationToken = default)
     {
         var id = YouTubeLink.GetVideoId(link);
-        var metadata = PublicVideoMetadata.GetAsync(id, cancellationToken);
+        var metadata = PublicVideoMetadata.GetAsync(MetadataHttp, id, GetWatchMetadataAsync, cancellationToken);
         var streams = client.Videos.Streams.GetManifestAsync(id, cancellationToken).AsTask();
         await Task.WhenAll(metadata, streams).ConfigureAwait(false);
         var video = await metadata.ConfigureAwait(false);
         var manifest = await streams.ConfigureAwait(false);
         return new(video.Title, video.Author, GetOptions(manifest).ToArray());
+    }
+
+    private async Task<PublicVideoMetadata> GetWatchMetadataAsync(string id, CancellationToken cancellationToken)
+    {
+        var video = await client.Videos.GetAsync(id, cancellationToken).ConfigureAwait(false);
+        return new(video.Title, video.Author.ChannelTitle);
     }
 
     public async Task SaveAsync(DownloadOption option, string destination, IProgress<double>? progress = null,

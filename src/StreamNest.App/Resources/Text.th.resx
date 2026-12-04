@@ -25,7 +25,7 @@
   <data name="SubscribePrice" xml:space="preserve"><value>สมาชิกรายเดือน · {0}</value></data>
   <data name="Inspecting" xml:space="preserve"><value>กำลังตรวจสอบรูปแบบ…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>ไม่มีรูปแบบที่รองรับสำหรับวิดีโอนี้</value></data>
-  <data name="BadLink" xml:space="preserve"><value>วางลิงก์วิดีโอ YouTube หรือ Shorts ที่ขึ้นต้นด้วย https://</value></data>
+  <data name="BadLink" xml:space="preserve"><value>วางลิงก์วิดีโอ YouTube หรือ Shorts</value></data>
   <data name="Cancelled" xml:space="preserve"><value>ยกเลิกแล้ว</value></data>
   <data name="InspectError" xml:space="preserve"><value>โหลดวิดีโอไม่ได้ โปรดตรวจสอบลิงก์และการเชื่อมต่อแล้วลองอีกครั้ง</value></data>
   <data name="FolderError" xml:space="preserve"><value>เปิดตัวเลือกโฟลเดอร์ไม่ได้</value></data>

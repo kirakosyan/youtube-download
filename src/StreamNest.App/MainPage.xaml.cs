@@ -1,4 +1,3 @@
-using System.Text.Json;
 using StreamNest.App.Services;
 using StreamNest.Audio;
 using StreamNest.Video;
@@ -21,8 +20,6 @@ public partial class MainPage : ContentPage
     private string? libroHandler;
     private bool buying;
     private bool storeBusy;
-    private int remaining;
-    private bool quotaReadable;
     private static string T(string key) => Strings.Get(key);
     private MediaDownloader Downloader => kind == MediaKind.Audio ? audio : video;
 
@@ -59,10 +56,8 @@ public partial class MainPage : ContentPage
     private void UpdateControls()
     {
         var idle = operation is null && !buying;
-        try { remaining = allowance.Remaining(); quotaReadable = true; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-        { remaining = 0; quotaReadable = false; }
-        Allowance.Text = subscription.Active ? T("Unlimited") : !quotaReadable ? T("CounterError") :
+        var remaining = allowance.Remaining();
+        Allowance.Text = subscription.Active ? T("Unlimited") : remaining is null ? T("CounterError") :
             string.Format(Strings.Culture, T("Allowance"), remaining, FreeAllowance.Limit);
         Upgrade.IsVisible = !subscription.Active;
         Upgrade.Text = subscription.Price is { Length: > 0 } price ?

@@ -25,7 +25,7 @@
   <data name="SubscribePrice" xml:space="preserve"><value>मासिक सदस्यता · {0}</value></data>
   <data name="Inspecting" xml:space="preserve"><value>उपलब्ध फ़ॉर्मैट जाँचे जा रहे हैं…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>इस वीडियो के लिए कोई संगत फ़ॉर्मैट उपलब्ध नहीं है।</value></data>
-  <data name="BadLink" xml:space="preserve"><value>https:// से शुरू होने वाला YouTube वीडियो या Shorts लिंक पेस्ट करें।</value></data>
+  <data name="BadLink" xml:space="preserve"><value>YouTube वीडियो या Shorts का लिंक पेस्ट करें।</value></data>
   <data name="Cancelled" xml:space="preserve"><value>रद्द किया गया।</value></data>
   <data name="InspectError" xml:space="preserve"><value>वीडियो लोड नहीं हो सका। लिंक और कनेक्शन जाँचें और फिर कोशिश करें।</value></data>
   <data name="FolderError" xml:space="preserve"><value>फ़ोल्डर चयन विंडो नहीं खुल सकी।</value></data>

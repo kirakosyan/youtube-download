@@ -25,7 +25,7 @@
   <data name="SubscribePrice" xml:space="preserve"><value>Aylık abonelik · {0}</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Kullanılabilir biçimler kontrol ediliyor…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Bu video için uyumlu biçim yok.</value></data>
-  <data name="BadLink" xml:space="preserve"><value>https:// ile başlayan bir YouTube videosu veya Shorts bağlantısı yapıştırın.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Bir YouTube videosu veya Shorts bağlantısı yapıştırın.</value></data>
   <data name="Cancelled" xml:space="preserve"><value>İptal edildi.</value></data>
   <data name="InspectError" xml:space="preserve"><value>Video yüklenemedi. Bağlantıyı ve internet erişiminizi kontrol edip tekrar deneyin.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Klasör seçici açılamadı.</value></data>

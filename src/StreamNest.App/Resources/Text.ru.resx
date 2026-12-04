@@ -25,7 +25,7 @@
   <data name="SubscribePrice" xml:space="preserve"><value>Подписка на месяц · {0}</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Проверяем доступные форматы…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Для этого видео нет совместимых форматов.</value></data>
-  <data name="BadLink" xml:space="preserve"><value>Вставьте ссылку на видео YouTube или Shorts, начинающуюся с https://.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Вставьте ссылку на видео YouTube или Shorts.</value></data>
   <data name="Cancelled" xml:space="preserve"><value>Отменено.</value></data>
   <data name="InspectError" xml:space="preserve"><value>Не удалось загрузить видео. Проверьте ссылку и соединение и попробуйте ещё раз.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Не удалось открыть окно выбора папки.</value></data>

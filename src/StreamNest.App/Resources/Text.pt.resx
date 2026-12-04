@@ -25,7 +25,7 @@
   <data name="SubscribePrice" xml:space="preserve"><value>Assinatura mensal · {0}</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Verificando formatos…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Nenhum formato compatível disponível para este vídeo.</value></data>
-  <data name="BadLink" xml:space="preserve"><value>Cole um link de vídeo ou Short do YouTube que comece com https://.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Cole um link de vídeo ou Short do YouTube.</value></data>
   <data name="Cancelled" xml:space="preserve"><value>Cancelado.</value></data>
   <data name="InspectError" xml:space="preserve"><value>Não foi possível carregar o vídeo. Verifique o link e a conexão e tente novamente.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Não foi possível abrir o seletor de pastas.</value></data>

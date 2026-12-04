@@ -25,7 +25,7 @@
   <data name="SubscribePrice" xml:space="preserve"><value>Monatsabo · {0}</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Verfügbare Formate werden geprüft…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Für dieses Video sind keine kompatiblen Formate verfügbar.</value></data>
-  <data name="BadLink" xml:space="preserve"><value>YouTube-Video- oder Shorts-Link mit https:// einfügen.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Füge einen Link zu einem YouTube-Video oder Short ein.</value></data>
   <data name="Cancelled" xml:space="preserve"><value>Abgebrochen.</value></data>
   <data name="InspectError" xml:space="preserve"><value>Das Video konnte nicht geladen werden. Link und Verbindung prüfen und erneut versuchen.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Die Ordnerauswahl konnte nicht geöffnet werden.</value></data>

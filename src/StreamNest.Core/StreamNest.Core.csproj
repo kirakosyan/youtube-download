@@ -6,6 +6,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="StreamNest.Tests" />
     <None Include="../../README.md" Pack="true" PackagePath="/"/>
     <PackageReference Include="YoutubeExplode" Version="6.6.4" />
     <PackageReference Include="FFmpegDotNet._AutoGen" Version="9.0.1" Condition="'$(TargetFramework)' == 'net8.0-windows10.0.19041.0'" />

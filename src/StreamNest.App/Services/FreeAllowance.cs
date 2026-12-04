@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace StreamNest.App.Services;
 
@@ -7,12 +8,19 @@ internal sealed class FreeAllowance(string directory)
 {
     public const int Limit = 5;
     private string StateFile => Path.Combine(directory, "usage.json");
-    private sealed record State(int Used, string? Pending = null);
+    private sealed record State([property: JsonRequired] int Used, string? Pending = null);
 
-    public int Remaining()
+    public int? Remaining()
     {
-        var s = Read();
-        return Math.Max(0, Limit - s.Used - (s.Pending is not null && File.Exists(s.Pending) ? 1 : 0));
+        try
+        {
+            var s = Read();
+            return Math.Max(0, Limit - s.Used - (s.Pending is not null && File.Exists(s.Pending) ? 1 : 0));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+        {
+            return null;
+        }
     }
 
     public async Task<bool> TrySaveAsync(string newFile, Func<Task> save)
