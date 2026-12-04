@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Language" xml:space="preserve"><value>Dil</value></data>
+  <data name="Heading" xml:space="preserve"><value>YouTube’dan indir</value></data>
+  <data name="Link" xml:space="preserve"><value>Video bağlantısı</value></data>
+  <data name="Inspect" xml:space="preserve"><value>Bağlantıyı kontrol et</value></data>
+  <data name="Video" xml:space="preserve"><value>Video</value></data>
+  <data name="Audio" xml:space="preserve"><value>Yalnızca ses</value></data>
+  <data name="Format" xml:space="preserve"><value>Dosya biçimi</value></data>
+  <data name="Quality" xml:space="preserve"><value>Kalite</value></data>
+  <data name="Destination" xml:space="preserve"><value>Kayıt konumu</value></data>
+  <data name="Change" xml:space="preserve"><value>Klasörü değiştir</value></data>
+  <data name="RightsText" xml:space="preserve"><value>Bu içeriği indirme hakkım olduğunu onaylıyorum.</value></data>
+  <data name="Download" xml:space="preserve"><value>İndir</value></data>
+  <data name="Cancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="ShowFolder" xml:space="preserve"><value>Klasörde göster</value></data>
+  <data name="Subscribe" xml:space="preserve"><value>Aboneliği görüntüle</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>Sınırsız indirme · Abonelik etkin</value></data>
+  <data name="CounterError" xml:space="preserve"><value>Ücretsiz indirmeler kullanılamıyor. Uygulama depolamasını kontrol edin.</value></data>
+  <data name="Allowance" xml:space="preserve"><value>Kalan ücretsiz indirme: {0}/{1}</value></data>
+  <data name="SubscribePrice" xml:space="preserve"><value>Aylık abonelik · {0}</value></data>
+  <data name="Inspecting" xml:space="preserve"><value>Kullanılabilir biçimler kontrol ediliyor…</value></data>
+  <data name="NoFormats" xml:space="preserve"><value>Bu video için uyumlu biçim yok.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>https:// ile başlayan bir YouTube videosu veya Shorts bağlantısı yapıştırın.</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>İptal edildi.</value></data>
+  <data name="InspectError" xml:space="preserve"><value>Video yüklenemedi. Bağlantıyı ve internet erişiminizi kontrol edip tekrar deneyin.</value></data>
+  <data name="FolderError" xml:space="preserve"><value>Klasör seçici açılamadı.</value></data>
+  <data name="Saving" xml:space="preserve"><value>Dosya kaydediliyor…</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>Beş ücretsiz indirmenizi kullandınız.</value></data>
+  <data name="SaveError" xml:space="preserve"><value>Dosya kaydedilemedi. Disk alanını, klasör izinlerini ve devam eden indirmeleri kontrol edin.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Kaydedildi · {0}</value></data>
+  <data name="OpenAudio" xml:space="preserve"><value>Sesi aç</value></data>
+  <data name="OpenVideo" xml:space="preserve"><value>Videoyu aç</value></data>
+  <data name="GetLibro" xml:space="preserve"><value>LibroNest’i edin</value></data>
+  <data name="OpenLibro" xml:space="preserve"><value>LibroNest ile aç</value></data>
+  <data name="OpenError" xml:space="preserve"><value>Windows bu öğeyi açamadı.</value></data>
+  <data name="StoreError" xml:space="preserve"><value>Microsoft Store ödemesi şu anda kullanılamıyor. Daha sonra tekrar deneyin.</value></data>
+</root>

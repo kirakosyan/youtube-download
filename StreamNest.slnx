@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StreamNest.App/StreamNest.App.csproj" />
+    <Project Path="src/StreamNest.Audio/StreamNest.Audio.csproj" />
+    <Project Path="src/StreamNest.Core/StreamNest.Core.csproj" />
+    <Project Path="src/StreamNest.Video/StreamNest.Video.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StreamNest.Tests/StreamNest.Tests.csproj" />
+  </Folder>
+</Solution>

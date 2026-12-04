@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Language" xml:space="preserve"><value>भाषा</value></data>
+  <data name="Heading" xml:space="preserve"><value>YouTube से डाउनलोड करें</value></data>
+  <data name="Link" xml:space="preserve"><value>वीडियो लिंक</value></data>
+  <data name="Inspect" xml:space="preserve"><value>लिंक जाँचें</value></data>
+  <data name="Video" xml:space="preserve"><value>वीडियो</value></data>
+  <data name="Audio" xml:space="preserve"><value>केवल ऑडियो</value></data>
+  <data name="Format" xml:space="preserve"><value>फ़ाइल फ़ॉर्मैट</value></data>
+  <data name="Quality" xml:space="preserve"><value>गुणवत्ता</value></data>
+  <data name="Destination" xml:space="preserve"><value>यहाँ सहेजें</value></data>
+  <data name="Change" xml:space="preserve"><value>फ़ोल्डर बदलें</value></data>
+  <data name="RightsText" xml:space="preserve"><value>मैं पुष्टि करता/करती हूँ कि मुझे यह सामग्री डाउनलोड करने का अधिकार है।</value></data>
+  <data name="Download" xml:space="preserve"><value>डाउनलोड करें</value></data>
+  <data name="Cancel" xml:space="preserve"><value>रद्द करें</value></data>
+  <data name="ShowFolder" xml:space="preserve"><value>फ़ोल्डर में दिखाएँ</value></data>
+  <data name="Subscribe" xml:space="preserve"><value>सदस्यता देखें</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>असीमित डाउनलोड · सदस्यता सक्रिय है</value></data>
+  <data name="CounterError" xml:space="preserve"><value>मुफ़्त डाउनलोड उपलब्ध नहीं हैं। ऐप का संग्रहण जाँचें।</value></data>
+  <data name="Allowance" xml:space="preserve"><value>शेष मुफ़्त डाउनलोड: {1} में से {0}</value></data>
+  <data name="SubscribePrice" xml:space="preserve"><value>मासिक सदस्यता · {0}</value></data>
+  <data name="Inspecting" xml:space="preserve"><value>उपलब्ध फ़ॉर्मैट जाँचे जा रहे हैं…</value></data>
+  <data name="NoFormats" xml:space="preserve"><value>इस वीडियो के लिए कोई संगत फ़ॉर्मैट उपलब्ध नहीं है।</value></data>
+  <data name="BadLink" xml:space="preserve"><value>https:// से शुरू होने वाला YouTube वीडियो या Shorts लिंक पेस्ट करें।</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>रद्द किया गया।</value></data>
+  <data name="InspectError" xml:space="preserve"><value>वीडियो लोड नहीं हो सका। लिंक और कनेक्शन जाँचें और फिर कोशिश करें।</value></data>
+  <data name="FolderError" xml:space="preserve"><value>फ़ोल्डर चयन विंडो नहीं खुल सकी।</value></data>
+  <data name="Saving" xml:space="preserve"><value>फ़ाइल सहेजी जा रही है…</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>आपके पाँचों मुफ़्त डाउनलोड पूरे हो गए हैं।</value></data>
+  <data name="SaveError" xml:space="preserve"><value>फ़ाइल सहेजी नहीं जा सकी। खाली जगह, फ़ोल्डर की अनुमति और चल रहे डाउनलोड जाँचें।</value></data>
+  <data name="Saved" xml:space="preserve"><value>सहेजा गया · {0}</value></data>
+  <data name="OpenAudio" xml:space="preserve"><value>ऑडियो खोलें</value></data>
+  <data name="OpenVideo" xml:space="preserve"><value>वीडियो खोलें</value></data>
+  <data name="GetLibro" xml:space="preserve"><value>LibroNest प्राप्त करें</value></data>
+  <data name="OpenLibro" xml:space="preserve"><value>LibroNest में खोलें</value></data>
+  <data name="OpenError" xml:space="preserve"><value>Windows इसे नहीं खोल सका।</value></data>
+  <data name="StoreError" xml:space="preserve"><value>Microsoft Store पर भुगतान अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।</value></data>
+</root>
