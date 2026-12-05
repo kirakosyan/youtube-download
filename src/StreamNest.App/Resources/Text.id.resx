@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Language" xml:space="preserve"><value>Bahasa</value></data>
+  <data name="Heading" xml:space="preserve"><value>Unduh dari YouTube</value></data>
+  <data name="Link" xml:space="preserve"><value>Tautan video</value></data>
+  <data name="Inspect" xml:space="preserve"><value>Periksa tautan</value></data>
+  <data name="Video" xml:space="preserve"><value>Video</value></data>
+  <data name="Audio" xml:space="preserve"><value>Audio saja</value></data>
+  <data name="Format" xml:space="preserve"><value>Format berkas</value></data>
+  <data name="Quality" xml:space="preserve"><value>Kualitas</value></data>
+  <data name="Destination" xml:space="preserve"><value>Simpan ke</value></data>
+  <data name="Change" xml:space="preserve"><value>Ubah folder</value></data>
+  <data name="RightsText" xml:space="preserve"><value>Saya menyatakan bahwa saya berhak mengunduh konten ini.</value></data>
+  <data name="Download" xml:space="preserve"><value>Unduh</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Batal</value></data>
+  <data name="ShowFolder" xml:space="preserve"><value>Tampilkan di folder</value></data>
+  <data name="Subscribe" xml:space="preserve"><value>Lihat langganan</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>Unduhan tak terbatas · Langganan aktif</value></data>
+  <data name="CounterError" xml:space="preserve"><value>Unduhan gratis tidak tersedia. Periksa penyimpanan aplikasi.</value></data>
+  <data name="Allowance" xml:space="preserve"><value>Sisa unduhan gratis: {0} dari {1}</value></data>
+  <data name="SubscribePrice" xml:space="preserve"><value>Langganan bulanan · {0}</value></data>
+  <data name="Inspecting" xml:space="preserve"><value>Memeriksa format yang tersedia…</value></data>
+  <data name="NoFormats" xml:space="preserve"><value>Tidak ada format yang cocok untuk video ini.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Tempel tautan video YouTube atau Shorts.</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
+  <data name="InspectError" xml:space="preserve"><value>Video gagal dimuat. Periksa tautan dan koneksi, lalu coba lagi.</value></data>
+  <data name="FolderError" xml:space="preserve"><value>Pemilih folder tidak dapat dibuka.</value></data>
+  <data name="Saving" xml:space="preserve"><value>Menyimpan berkas…</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>Kelima unduhan gratis Anda telah digunakan.</value></data>
+  <data name="SaveError" xml:space="preserve"><value>Berkas gagal disimpan. Periksa ruang disk, akses folder, dan unduhan yang sedang berjalan.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Tersimpan · {0}</value></data>
+  <data name="OpenAudio" xml:space="preserve"><value>Buka audio</value></data>
+  <data name="OpenVideo" xml:space="preserve"><value>Buka video</value></data>
+  <data name="GetLibro" xml:space="preserve"><value>Dapatkan LibroNest</value></data>
+  <data name="OpenLibro" xml:space="preserve"><value>Buka di LibroNest</value></data>
+  <data name="OpenError" xml:space="preserve"><value>Windows tidak dapat membuka item ini.</value></data>
+  <data name="StoreError" xml:space="preserve"><value>Pembayaran Microsoft Store tidak tersedia. Coba lagi nanti.</value></data>
+</root>

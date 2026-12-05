@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Language" xml:space="preserve"><value>ภาษา</value></data>
+  <data name="Heading" xml:space="preserve"><value>ดาวน์โหลดจาก YouTube</value></data>
+  <data name="Link" xml:space="preserve"><value>ลิงก์วิดีโอ</value></data>
+  <data name="Inspect" xml:space="preserve"><value>ตรวจสอบลิงก์</value></data>
+  <data name="Video" xml:space="preserve"><value>วิดีโอ</value></data>
+  <data name="Audio" xml:space="preserve"><value>เสียงเท่านั้น</value></data>
+  <data name="Format" xml:space="preserve"><value>รูปแบบไฟล์</value></data>
+  <data name="Quality" xml:space="preserve"><value>คุณภาพ</value></data>
+  <data name="Destination" xml:space="preserve"><value>บันทึกไปยัง</value></data>
+  <data name="Change" xml:space="preserve"><value>เปลี่ยนโฟลเดอร์</value></data>
+  <data name="RightsText" xml:space="preserve"><value>ฉันยืนยันว่ามีสิทธิ์ดาวน์โหลดเนื้อหานี้</value></data>
+  <data name="Download" xml:space="preserve"><value>ดาวน์โหลด</value></data>
+  <data name="Cancel" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="ShowFolder" xml:space="preserve"><value>แสดงในโฟลเดอร์</value></data>
+  <data name="Subscribe" xml:space="preserve"><value>ดูการสมัครสมาชิก</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>ดาวน์โหลดไม่จำกัด · สมาชิกใช้งานอยู่</value></data>
+  <data name="CounterError" xml:space="preserve"><value>ดาวน์โหลดฟรีไม่ได้ โปรดตรวจสอบพื้นที่เก็บข้อมูลของแอป</value></data>
+  <data name="Allowance" xml:space="preserve"><value>ดาวน์โหลดฟรีคงเหลือ {0} จาก {1} ครั้ง</value></data>
+  <data name="SubscribePrice" xml:space="preserve"><value>สมาชิกรายเดือน · {0}</value></data>
+  <data name="Inspecting" xml:space="preserve"><value>กำลังตรวจสอบรูปแบบ…</value></data>
+  <data name="NoFormats" xml:space="preserve"><value>ไม่มีรูปแบบที่รองรับสำหรับวิดีโอนี้</value></data>
+  <data name="BadLink" xml:space="preserve"><value>วางลิงก์วิดีโอ YouTube หรือ Shorts</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>ยกเลิกแล้ว</value></data>
+  <data name="InspectError" xml:space="preserve"><value>โหลดวิดีโอไม่ได้ โปรดตรวจสอบลิงก์และการเชื่อมต่อแล้วลองอีกครั้ง</value></data>
+  <data name="FolderError" xml:space="preserve"><value>เปิดตัวเลือกโฟลเดอร์ไม่ได้</value></data>
+  <data name="Saving" xml:space="preserve"><value>กำลังบันทึกไฟล์…</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>คุณใช้สิทธิ์ดาวน์โหลดฟรีครบห้าครั้งแล้ว</value></data>
+  <data name="SaveError" xml:space="preserve"><value>บันทึกไฟล์ไม่ได้ โปรดตรวจสอบพื้นที่ดิสก์ สิทธิ์เข้าถึงโฟลเดอร์ และการดาวน์โหลดที่กำลังทำงานอยู่</value></data>
+  <data name="Saved" xml:space="preserve"><value>บันทึกแล้ว · {0}</value></data>
+  <data name="OpenAudio" xml:space="preserve"><value>เปิดเสียง</value></data>
+  <data name="OpenVideo" xml:space="preserve"><value>เปิดวิดีโอ</value></data>
+  <data name="GetLibro" xml:space="preserve"><value>รับ LibroNest</value></data>
+  <data name="OpenLibro" xml:space="preserve"><value>เปิดด้วย LibroNest</value></data>
+  <data name="OpenError" xml:space="preserve"><value>Windows เปิดรายการนี้ไม่ได้</value></data>
+  <data name="StoreError" xml:space="preserve"><value>ยังชำระเงินผ่าน Microsoft Store ไม่ได้ โปรดลองอีกครั้งในภายหลัง</value></data>
+</root>

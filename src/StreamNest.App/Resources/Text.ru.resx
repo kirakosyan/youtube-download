@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Language" xml:space="preserve"><value>Язык</value></data>
+  <data name="Heading" xml:space="preserve"><value>Скачать с YouTube</value></data>
+  <data name="Link" xml:space="preserve"><value>Ссылка на видео</value></data>
+  <data name="Inspect" xml:space="preserve"><value>Проверить ссылку</value></data>
+  <data name="Video" xml:space="preserve"><value>Видео</value></data>
+  <data name="Audio" xml:space="preserve"><value>Только аудио</value></data>
+  <data name="Format" xml:space="preserve"><value>Формат файла</value></data>
+  <data name="Quality" xml:space="preserve"><value>Качество</value></data>
+  <data name="Destination" xml:space="preserve"><value>Сохранить в</value></data>
+  <data name="Change" xml:space="preserve"><value>Изменить папку</value></data>
+  <data name="RightsText" xml:space="preserve"><value>Я подтверждаю, что имею право скачать этот материал.</value></data>
+  <data name="Download" xml:space="preserve"><value>Скачать</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="ShowFolder" xml:space="preserve"><value>Открыть папку</value></data>
+  <data name="Subscribe" xml:space="preserve"><value>Посмотреть подписку</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>Безлимитные загрузки · Подписка активна</value></data>
+  <data name="CounterError" xml:space="preserve"><value>Бесплатные загрузки недоступны. Проверьте хранилище приложения.</value></data>
+  <data name="Allowance" xml:space="preserve"><value>Осталось бесплатных загрузок: {0} из {1}</value></data>
+  <data name="SubscribePrice" xml:space="preserve"><value>Подписка на месяц · {0}</value></data>
+  <data name="Inspecting" xml:space="preserve"><value>Проверяем доступные форматы…</value></data>
+  <data name="NoFormats" xml:space="preserve"><value>Для этого видео нет совместимых форматов.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Вставьте ссылку на видео YouTube или Shorts.</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Отменено.</value></data>
+  <data name="InspectError" xml:space="preserve"><value>Не удалось загрузить видео. Проверьте ссылку и соединение и попробуйте ещё раз.</value></data>
+  <data name="FolderError" xml:space="preserve"><value>Не удалось открыть окно выбора папки.</value></data>
+  <data name="Saving" xml:space="preserve"><value>Сохраняем файл…</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>Вы использовали все пять бесплатных загрузок.</value></data>
+  <data name="SaveError" xml:space="preserve"><value>Не удалось сохранить файл. Проверьте место на диске, доступ к папке и текущие загрузки.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Сохранено · {0}</value></data>
+  <data name="OpenAudio" xml:space="preserve"><value>Открыть аудио</value></data>
+  <data name="OpenVideo" xml:space="preserve"><value>Открыть видео</value></data>
+  <data name="GetLibro" xml:space="preserve"><value>Установить LibroNest</value></data>
+  <data name="OpenLibro" xml:space="preserve"><value>Открыть в LibroNest</value></data>
+  <data name="OpenError" xml:space="preserve"><value>Windows не удалось открыть этот элемент.</value></data>
+  <data name="StoreError" xml:space="preserve"><value>Оплата через Microsoft Store сейчас недоступна. Попробуйте позже.</value></data>
+</root>

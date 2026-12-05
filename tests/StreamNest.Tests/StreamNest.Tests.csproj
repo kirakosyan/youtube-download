@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0-windows10.0.19041.0</TargetFramework><IsPackable>false</IsPackable><IsTestProject>true</IsTestProject></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <ProjectReference Include="../../src/StreamNest.Audio/StreamNest.Audio.csproj" />
+    <ProjectReference Include="../../src/StreamNest.Video/StreamNest.Video.csproj" />
+    <Compile Include="../../src/StreamNest.App/Services/FreeAllowance.cs" Link="FreeAllowance.cs" />
+    <Compile Include="../../src/StreamNest.App/Services/OutputFile.cs" Link="OutputFile.cs" />
+  </ItemGroup>
+</Project>
