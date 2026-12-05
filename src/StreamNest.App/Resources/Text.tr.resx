@@ -39,4 +39,25 @@
   <data name="OpenLibro" xml:space="preserve"><value>LibroNest ile aç</value></data>
   <data name="OpenError" xml:space="preserve"><value>Windows bu öğeyi açamadı.</value></data>
   <data name="StoreError" xml:space="preserve"><value>Microsoft Store ödemesi şu anda kullanılamıyor. Daha sonra tekrar deneyin.</value></data>
+  <data name="Settings" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="Done" xml:space="preserve"><value>Bitti</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="SystemTheme" xml:space="preserve"><value>Sistem ayarını kullan</value></data>
+  <data name="LightTheme" xml:space="preserve"><value>Açık</value></data>
+  <data name="DarkTheme" xml:space="preserve"><value>Koyu</value></data>
+  <data name="VersionInfo" xml:space="preserve"><value>Sürüm {0}</value></data>
+  <data name="CheckUpdates" xml:space="preserve"><value>Güncelleştirmeleri denetle</value></data>
+  <data name="CheckingUpdates" xml:space="preserve"><value>Güncelleştirmeler denetleniyor…</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>En son sürümü kullanıyorsunuz.</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>Microsoft Store güncelleştirmeyi denetleyemedi veya açamadı. Daha sonra yeniden deneyin.</value></data>
+  <data name="OtherWindow" xml:space="preserve"><value>Diğer StreamNest pencerelerini kapatıp yeniden deneyin.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Güncelleştirme var</value></data>
+  <data name="UpdatePrompt" xml:space="preserve"><value>StreamNest kapanacak. Microsoft Store’da Güncelleştir’i seçin ve yükleme bitince uygulamayı yeniden açın.</value></data>
+  <data name="CloseForUpdate" xml:space="preserve"><value>Kapat ve mağazayı aç</value></data>
+  <data name="Feedback" xml:space="preserve"><value>Geri bildirim</value></data>
+  <data name="FeedbackGitHub" xml:space="preserve"><value>GitHub üzerinden geri bildirim gönder</value></data>
+  <data name="RateApp" xml:space="preserve"><value>StreamNest’i değerlendir</value></data>
+  <data name="RatePrompt" xml:space="preserve"><value>StreamNest’i Microsoft Store’da değerlendirmek ister misiniz?</value></data>
+  <data name="NotNow" xml:space="preserve"><value>Şimdi değil</value></data>
+  <data name="ReviewUnavailable" xml:space="preserve"><value>Microsoft Store değerlendirmeleri kullanılamıyor. Daha sonra yeniden deneyin.</value></data>
 </root>

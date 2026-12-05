@@ -6,6 +6,52 @@ using WinRT.Interop;
 
 namespace StreamNest.App.Services;
 
+internal sealed class WindowsStoreFeatures : IStoreFeatures
+{
+    private const string ProductId = "9N8P1H96CQXF";
+
+    internal static StoreContext ForWindow(Window owner)
+    {
+        var context = StoreContext.GetDefault();
+        InitializeWithWindow.Initialize(context, WindowsFiles.WindowHandle(owner));
+        return context;
+    }
+
+    public async Task<UpdateStatus> CheckAsync(Window owner)
+    {
+        try
+        {
+            var package = Windows.ApplicationModel.Package.Current;
+            var store = ForWindow(owner);
+            var listing = await store.GetStoreProductForCurrentAppAsync();
+            if (listing.Product?.StoreId != ProductId) return UpdateStatus.Unavailable;
+            var updates = await store.GetAppAndOptionalStorePackageUpdatesAsync();
+            if (!updates.Any(update => update.Package.Id.FamilyName == package.Id.FamilyName)) return UpdateStatus.Current;
+            return HasOtherInstance() ? UpdateStatus.OtherInstance : UpdateStatus.Available;
+        }
+        catch (Exception) { return UpdateStatus.Unavailable; }
+    }
+
+    internal static bool HasOtherInstance() =>
+        Microsoft.Windows.AppLifecycle.AppInstance.GetInstances().Any(i => i.ProcessId != Environment.ProcessId);
+
+    public async Task<bool> OpenUpdatePageAsync() =>
+        !HasOtherInstance() && await Windows.System.Launcher.LaunchUriAsync(new Uri($"ms-windows-store://pdp/?ProductId={ProductId}"));
+
+    public async Task<bool> RateAsync(Window owner)
+    {
+        try
+        {
+            var store = ForWindow(owner);
+            var result = await store.RequestRateAndReviewAppAsync();
+            if (result.Status is StoreRateAndReviewStatus.Succeeded or StoreRateAndReviewStatus.CanceledByUser)
+                return true;
+        }
+        catch (Exception) { /* The Store also provides a standalone review page. */ }
+        return await Windows.System.Launcher.LaunchUriAsync(new Uri($"ms-windows-store://review/?ProductId={ProductId}"));
+    }
+}
+
 internal sealed class StoreSubscription : IAppSubscription
 {
     // Match the Product ID of this app's subscription add-on in Partner Center.
@@ -18,12 +64,7 @@ internal sealed class StoreSubscription : IAppSubscription
 
     public async Task RefreshLicenseAsync(Window owner)
     {
-        if (context is null)
-        {
-            var store = StoreContext.GetDefault();
-            InitializeWithWindow.Initialize(store, WindowsFiles.WindowHandle(owner));
-            context = store;
-        }
+        context ??= WindowsStoreFeatures.ForWindow(owner);
         var license = await context.GetAppLicenseAsync();
         paidUntil = license.AddOnLicenses.Values.Where(x => x.InAppOfferToken == ProductId && x.IsActive)
             .Select(x => x.ExpirationDate).DefaultIfEmpty(DateTimeOffset.MinValue).Max();

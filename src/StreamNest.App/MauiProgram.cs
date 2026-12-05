@@ -10,6 +10,7 @@ public static class MauiProgram
 #if WINDOWS
         builder.Services.AddTransient<IAppSubscription, StoreSubscription>();
         builder.Services.AddSingleton<IFileActions, WindowsFiles>();
+        builder.Services.AddSingleton<IStoreFeatures, WindowsStoreFeatures>();
 #endif
         builder.Services.AddTransient<MainPage>();
         return builder.Build();

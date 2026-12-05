@@ -11,6 +11,8 @@ public partial class MainPage : ContentPage
     private readonly VideoDownloader video = new();
     private readonly IAppSubscription subscription;
     private readonly IFileActions files;
+    private readonly IStoreFeatures storeFeatures;
+    private readonly DownloadRating rating = new(FileSystem.AppDataDirectory);
     private readonly FreeAllowance allowance = new(FileSystem.AppDataDirectory);
     private MediaDetails? details;
     private MediaKind kind = MediaKind.Video;
@@ -21,18 +23,18 @@ public partial class MainPage : ContentPage
     private bool libroAvailable;
     private bool buying;
     private bool storeBusy;
+    private bool reviewing;
     private static string T(string key) => Strings.Get(key);
     private MediaDownloader Downloader => kind == MediaKind.Audio ? audio : video;
 
 
-    public MainPage(IAppSubscription subscription, IFileActions files)
+    public MainPage(IAppSubscription subscription, IFileActions files, IStoreFeatures storeFeatures)
     {
         this.subscription = subscription;
         this.files = files;
+        this.storeFeatures = storeFeatures;
         folder = Preferences.Default.Get("destination", files.Downloads);
         InitializeComponent();
-        Languages.ItemsSource = Strings.Names;
-        Languages.SelectedIndex = Array.IndexOf(Strings.Codes, Strings.Culture.Name);
         FolderLabel.Text = folder;
         UpdateControls();
         Loaded += async (_, _) =>
@@ -44,19 +46,22 @@ public partial class MainPage : ContentPage
         };
     }
 
-    private void LanguageChanged(object? sender, EventArgs e)
+    protected override void OnAppearing()
     {
-        if (Languages.SelectedIndex < 0) return;
-        var code = Strings.Codes[Languages.SelectedIndex];
-        Preferences.Default.Set("ui-language", code);
-        Strings.Apply(code);
+        base.OnAppearing();
         if (savedPath is null) ClearNotice(); else ShowSaved();
         UpdateControls();
     }
 
+    private async void SettingsClicked(object? sender, EventArgs e)
+    {
+        if (!SettingsButton.IsEnabled || Navigation.ModalStack.Count > 0) return;
+        await Navigation.PushModalAsync(new SettingsPage(storeFeatures));
+    }
+
     private void UpdateControls()
     {
-        var idle = operation is null && !buying;
+        var idle = operation is null && !buying && !reviewing;
         var remaining = allowance.Remaining();
         Allowance.Text = subscription.Active ? T("Unlimited") : remaining is null ? T("CounterError") :
             string.Format(Strings.Culture, T("Allowance"), remaining, FreeAllowance.Limit);
@@ -67,7 +72,7 @@ public partial class MainPage : ContentPage
         Inspect.IsEnabled = idle && !string.IsNullOrWhiteSpace(LinkInput.Text);
         Save.IsEnabled = idle && Rights.IsChecked && Qualities.SelectedItem is DownloadOption &&
             (subscription.Active || remaining > 0);
-        LinkInput.IsEnabled = Languages.IsEnabled = ChooseFolder.IsEnabled = idle;
+        LinkInput.IsEnabled = SettingsButton.IsEnabled = ChooseFolder.IsEnabled = idle;
         Formats.IsEnabled = Qualities.IsEnabled = Rights.IsEnabled = idle;
         VideoMode.IsEnabled = AudioMode.IsEnabled = idle;
         StyleMode(VideoMode, kind == MediaKind.Video);
@@ -77,8 +82,9 @@ public partial class MainPage : ContentPage
 
     private static void StyleMode(Button button, bool selected)
     {
-        button.BackgroundColor = Color.FromArgb(selected ? "#21574F" : "#EFF3F1");
-        button.TextColor = selected ? Colors.White : Color.FromArgb("#39534D");
+        button.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb(selected ? "#21574F" : "#EFF3F1"),
+            Color.FromArgb(selected ? "#356D60" : "#293C37"));
+        button.SetAppThemeColor(Button.TextColorProperty, selected ? Colors.White : Color.FromArgb("#39534D"), Colors.White);
         button.FontAttributes = selected ? FontAttributes.Bold : FontAttributes.None;
     }
 
@@ -176,6 +182,7 @@ public partial class MainPage : ContentPage
         Transfer.IsVisible = true;
         SetNotice(T("Saving"));
         UpdateControls();
+        bool offerRating = false;
         try
         {
             Directory.CreateDirectory(folder);
@@ -186,14 +193,27 @@ public partial class MainPage : ContentPage
             try { await subscription.RefreshLicenseAsync(Window!); }
             catch (Exception) { /* Keep any unexpired cached license when Store services are offline. */ }
             cts.Token.ThrowIfCancellationRequested();
+            int priorFreeDownloads = FreeAllowance.Limit - (allowance.Remaining() ?? FreeAllowance.Limit);
             if (subscription.Active) await SaveFile();
             else if (!await allowance.TrySaveAsync(path, SaveFile)) { SetNotice(T("LimitReached")); return; }
+            offerRating = rating.RecordSuccess(priorFreeDownloads);
             Rights.IsChecked = false;
             await ShowSavedFileAsync(path);
         }
         catch (OperationCanceledException) { SetNotice(T("Cancelled")); }
         catch (Exception) { SetNotice(T("SaveError"), true); }
         finally { operation = null; Transfer.IsVisible = false; UpdateControls(); }
+        if (offerRating)
+        {
+            reviewing = true;
+            UpdateControls();
+            try
+            {
+                if (await DisplayAlertAsync(T("RateApp"), T("RatePrompt"), T("RateApp"), T("NotNow")))
+                    await SettingsPage.RateAsync(this, storeFeatures);
+            }
+            finally { reviewing = false; UpdateControls(); }
+        }
     }
 
     private async Task ShowSavedFileAsync(string path)
@@ -262,7 +282,8 @@ public partial class MainPage : ContentPage
     private void SetNotice(string text, bool error = false)
     {
         Notice.Text = text;
-        Notice.TextColor = Color.FromArgb(error ? "#9B382F" : "#155748");
+        Notice.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb(error ? "#9B382F" : "#155748"),
+            Color.FromArgb(error ? "#FFB4AA" : "#9ADBC7"));
         Notice.IsVisible = true;
         SemanticScreenReader.Default.Announce(text);
     }

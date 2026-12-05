@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:core="clr-namespace:StreamNest.Core;assembly=StreamNest.Core" x:Class="StreamNest.App.MainPage"
-             BackgroundColor="#F4F7F5">
+             BackgroundColor="{AppThemeBinding Light=#F4F7F5, Dark=#111D1B}">
   <Grid RowDefinitions="Auto,*">
     <Border Grid.Row="0" StrokeShape="Rectangle" StrokeThickness="0" Padding="28,12">
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
@@ -10,8 +10,7 @@
                 Stroke="White" StrokeThickness="2.3" HorizontalOptions="Center" VerticalOptions="Center"/>
         </Border>
         <Label Grid.Column="1" Text="StreamNest" FontSize="22" FontAttributes="Bold" VerticalOptions="Center"/>
-        <Picker Grid.Column="2" x:Name="Languages" WidthRequest="152" Title="{DynamicResource Language}"
-                SemanticProperties.Description="{DynamicResource Language}" SelectedIndexChanged="LanguageChanged"/>
+        <Button Grid.Column="2" x:Name="SettingsButton" Text="{DynamicResource Settings}" Clicked="SettingsClicked"/>
       </Grid>
     </Border>
     <ScrollView Grid.Row="1">
@@ -34,7 +33,7 @@
         <Border x:Name="OptionsCard" IsVisible="False" Padding="22,16">
           <VerticalStackLayout Spacing="10">
             <Label x:Name="MediaTitle" FontSize="19" FontAttributes="Bold" LineBreakMode="WordWrap"/>
-            <Label x:Name="MediaByline" FontSize="13" TextColor="{StaticResource Muted}"/>
+            <Label x:Name="MediaByline" FontSize="13" TextColor="{AppThemeBinding Light=#4A6161, Dark=#A9BDB5}"/>
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="14">
               <Label Text="{DynamicResource Format}" Style="{StaticResource Field}"/>
               <Label Grid.Column="1" Text="{DynamicResource Quality}" Style="{StaticResource Field}"/>
@@ -47,12 +46,12 @@
           <VerticalStackLayout Spacing="10">
             <Label Text="{DynamicResource Destination}" Style="{StaticResource Field}"/>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <Label x:Name="FolderLabel" TextColor="{StaticResource Muted}" LineBreakMode="MiddleTruncation" VerticalOptions="Center"/>
+              <Label x:Name="FolderLabel" TextColor="{AppThemeBinding Light=#4A6161, Dark=#A9BDB5}" LineBreakMode="MiddleTruncation" VerticalOptions="Center"/>
               <Button x:Name="ChooseFolder" Grid.Column="1" Text="{DynamicResource Change}" Clicked="FolderClicked"/>
             </Grid>
-            <BoxView HeightRequest="1" Color="#E3EAE7" Margin="0,3"/>
+            <BoxView HeightRequest="1" Color="{AppThemeBinding Light=#E3EAE7, Dark=#42564F}" Margin="0,3"/>
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-              <CheckBox x:Name="Rights" Color="{StaticResource Green}" SemanticProperties.Description="{DynamicResource RightsText}" CheckedChanged="RightsChanged"/>
+              <CheckBox x:Name="Rights" Color="{AppThemeBinding Light=#155E53, Dark=#89D7BC}" SemanticProperties.Description="{DynamicResource RightsText}" CheckedChanged="RightsChanged"/>
               <Label Grid.Column="1" Text="{DynamicResource RightsText}" VerticalOptions="Center">
                 <Label.GestureRecognizers><TapGestureRecognizer Tapped="RightsTapped"/></Label.GestureRecognizers>
               </Label>
@@ -61,7 +60,7 @@
               <Button x:Name="Save" Text="{DynamicResource Download}" Clicked="SaveClicked" Style="{StaticResource Primary}"/>
               <Button Grid.Column="1" x:Name="CancelJob" Text="{DynamicResource Cancel}" IsVisible="False" Clicked="CancelClicked"/>
             </Grid>
-            <ProgressBar x:Name="Transfer" IsVisible="False" ProgressColor="{StaticResource Green}"/>
+            <ProgressBar x:Name="Transfer" IsVisible="False" ProgressColor="{AppThemeBinding Light=#155E53, Dark=#89D7BC}"/>
             <Label x:Name="Notice" IsVisible="False" FontSize="14" TextColor="#155748"/>
             <FlexLayout x:Name="Actions" IsVisible="False" Wrap="Wrap" AlignItems="Center">
               <Button x:Name="OpenMedia" Clicked="OpenClicked" Margin="0,0,8,4"/>
@@ -71,7 +70,7 @@
           </VerticalStackLayout>
         </Border>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="4,0">
-          <Label x:Name="Allowance" TextColor="{StaticResource Muted}" VerticalOptions="Center"/>
+          <Label x:Name="Allowance" TextColor="{AppThemeBinding Light=#4A6161, Dark=#A9BDB5}" VerticalOptions="Center"/>
           <Button x:Name="Upgrade" Grid.Column="1" Text="{DynamicResource Subscribe}" Clicked="UpgradeClicked"/>
         </Grid>
       </VerticalStackLayout>

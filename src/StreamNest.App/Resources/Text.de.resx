@@ -39,4 +39,25 @@
   <data name="OpenLibro" xml:space="preserve"><value>In LibroNest öffnen</value></data>
   <data name="OpenError" xml:space="preserve"><value>Windows konnte dieses Element nicht öffnen.</value></data>
   <data name="StoreError" xml:space="preserve"><value>Der Kauf über den Microsoft Store ist derzeit nicht möglich. Später erneut versuchen.</value></data>
+  <data name="Settings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Done" xml:space="preserve"><value>Fertig</value></data>
+  <data name="Theme" xml:space="preserve"><value>Design</value></data>
+  <data name="SystemTheme" xml:space="preserve"><value>Systemeinstellung verwenden</value></data>
+  <data name="LightTheme" xml:space="preserve"><value>Hell</value></data>
+  <data name="DarkTheme" xml:space="preserve"><value>Dunkel</value></data>
+  <data name="VersionInfo" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="CheckUpdates" xml:space="preserve"><value>Nach Updates suchen</value></data>
+  <data name="CheckingUpdates" xml:space="preserve"><value>Updates werden gesucht…</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>Du verwendest die aktuelle Version.</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>Der Microsoft Store konnte das Update nicht prüfen oder öffnen. Versuche es später erneut.</value></data>
+  <data name="OtherWindow" xml:space="preserve"><value>Schließe die anderen StreamNest-Fenster und versuche es erneut.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Update verfügbar</value></data>
+  <data name="UpdatePrompt" xml:space="preserve"><value>StreamNest wird geschlossen. Wähle im Microsoft Store „Aktualisieren“ und öffne die App nach der Installation erneut.</value></data>
+  <data name="CloseForUpdate" xml:space="preserve"><value>Schließen und Store öffnen</value></data>
+  <data name="Feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="FeedbackGitHub" xml:space="preserve"><value>Feedback auf GitHub geben</value></data>
+  <data name="RateApp" xml:space="preserve"><value>StreamNest bewerten</value></data>
+  <data name="RatePrompt" xml:space="preserve"><value>Möchtest du StreamNest im Microsoft Store bewerten?</value></data>
+  <data name="NotNow" xml:space="preserve"><value>Jetzt nicht</value></data>
+  <data name="ReviewUnavailable" xml:space="preserve"><value>Bewertungen im Microsoft Store sind nicht verfügbar. Versuche es später erneut.</value></data>
 </root>

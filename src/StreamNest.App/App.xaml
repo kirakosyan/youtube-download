@@ -5,9 +5,9 @@
     <Color x:Key="Ink">#182C2C</Color>
     <Color x:Key="Muted">#4A6161</Color>
     <Color x:Key="Green">#155E53</Color>
-    <Style TargetType="Label"><Setter Property="TextColor" Value="{StaticResource Ink}"/><Setter Property="FontFamily" Value="Segoe UI"/></Style>
+    <Style TargetType="Label"><Setter Property="TextColor" Value="{AppThemeBinding Light=#182C2C, Dark=#E8F2ED}"/><Setter Property="FontFamily" Value="Segoe UI"/></Style>
     <Style TargetType="Button" x:Key="BasicButton">
-      <Setter Property="BackgroundColor" Value="#E6F0ED"/><Setter Property="TextColor" Value="#155748"/>
+      <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E6F0ED, Dark=#2A4039}"/><Setter Property="TextColor" Value="{AppThemeBinding Light=#155748, Dark=#BAE4D5}"/>
       <Setter Property="FontSize" Value="14"/><Setter Property="CornerRadius" Value="7"/>
       <Setter Property="Padding" Value="15,7"/><Setter Property="MinimumHeightRequest" Value="40"/>
     </Style>
@@ -17,7 +17,7 @@
       <Setter Property="FontAttributes" Value="Bold"/>
     </Style>
     <Style TargetType="Label" x:Key="Field"><Setter Property="FontAttributes" Value="Bold"/><Setter Property="FontSize" Value="14"/></Style>
-    <Style TargetType="Border"><Setter Property="BackgroundColor" Value="White"/><Setter Property="Stroke" Value="#D6E1DE"/>
+    <Style TargetType="Border"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#1C2B28}"/><Setter Property="Stroke" Value="{AppThemeBinding Light=#D6E1DE, Dark=#42564F}"/>
       <Setter Property="StrokeShape" Value="RoundRectangle 12"/></Style>
   </ResourceDictionary></Application.Resources>
 </Application>
