@@ -39,4 +39,25 @@
   <data name="OpenLibro" xml:space="preserve"><value>Buka di LibroNest</value></data>
   <data name="OpenError" xml:space="preserve"><value>Windows tidak dapat membuka item ini.</value></data>
   <data name="StoreError" xml:space="preserve"><value>Pembayaran Microsoft Store tidak tersedia. Coba lagi nanti.</value></data>
+  <data name="Settings" xml:space="preserve"><value>Pengaturan</value></data>
+  <data name="Done" xml:space="preserve"><value>Selesai</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="SystemTheme" xml:space="preserve"><value>Ikuti pengaturan sistem</value></data>
+  <data name="LightTheme" xml:space="preserve"><value>Terang</value></data>
+  <data name="DarkTheme" xml:space="preserve"><value>Gelap</value></data>
+  <data name="VersionInfo" xml:space="preserve"><value>Versi {0}</value></data>
+  <data name="CheckUpdates" xml:space="preserve"><value>Periksa pembaruan</value></data>
+  <data name="CheckingUpdates" xml:space="preserve"><value>Memeriksa pembaruan…</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>Anda menggunakan versi terbaru.</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>Microsoft Store tidak dapat memeriksa atau membuka pembaruan. Coba lagi nanti.</value></data>
+  <data name="OtherWindow" xml:space="preserve"><value>Tutup jendela StreamNest lainnya dan coba lagi.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Pembaruan tersedia</value></data>
+  <data name="UpdatePrompt" xml:space="preserve"><value>StreamNest akan ditutup. Pilih Perbarui di Microsoft Store dan buka kembali aplikasi setelah pemasangan selesai.</value></data>
+  <data name="CloseForUpdate" xml:space="preserve"><value>Tutup dan buka Store</value></data>
+  <data name="Feedback" xml:space="preserve"><value>Masukan</value></data>
+  <data name="FeedbackGitHub" xml:space="preserve"><value>Kirim masukan melalui GitHub</value></data>
+  <data name="RateApp" xml:space="preserve"><value>Beri nilai StreamNest</value></data>
+  <data name="RatePrompt" xml:space="preserve"><value>Ingin memberi nilai StreamNest di Microsoft Store?</value></data>
+  <data name="NotNow" xml:space="preserve"><value>Nanti saja</value></data>
+  <data name="ReviewUnavailable" xml:space="preserve"><value>Ulasan Microsoft Store tidak tersedia. Coba lagi nanti.</value></data>
 </root>

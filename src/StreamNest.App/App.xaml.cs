@@ -10,8 +10,21 @@ public partial class App : Application
     {
         this.services = services;
         InitializeComponent();
-        UserAppTheme = AppTheme.Light;
+        UserAppTheme = SavedTheme;
         Strings.Apply(Preferences.Default.Get("ui-language", ""));
+    }
+
+    internal static AppTheme SavedTheme => Preferences.Default.Get("theme", "system") switch
+    {
+        "light" => AppTheme.Light,
+        "dark" => AppTheme.Dark,
+        _ => AppTheme.Unspecified
+    };
+
+    internal static void SetTheme(AppTheme theme)
+    {
+        Preferences.Default.Set("theme", theme switch { AppTheme.Light => "light", AppTheme.Dark => "dark", _ => "system" });
+        Current!.UserAppTheme = theme;
     }
 
     protected override Window CreateWindow(IActivationState? activationState)

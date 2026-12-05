@@ -40,11 +40,15 @@ Windows-targeted consumers (`net8.0-windows10.0.19041.0` or compatible) on x64 r
 
 Five successful free downloads are shared across audio and video per local installation. Failures and cancellations do not use the allowance. App data reset also resets this local meter. A subscription unlocks the official app on the purchasing Store account. Open-source clients can be modified.
 
-For Store checkout, associate the app with its own reserved Partner Center identity and replace the development manifest identity. Create a subscription add-on with Product ID `streamnest_monthly`, monthly recurrence and the desired euro price tier (target €3). The app queries the Store for localized pricing and the active license. The Store handles the payment details. The unassociated development build cannot complete a purchase. A Store-associated flight is required to verify purchase, renewal and cancellation.
+The Windows package is associated with **StreamNest - Video and Audio Downloader** (Store ID `9N8P1H96CQXF`). Its monthly subscription add-on, `streamnest_monthly` (Store ID `9PDTVGB6XS2F`), is configured at the €2.99 base price. The app reads the local price and active license from Microsoft Store, which handles payment. Purchase, renewal and cancellation require testing with a Store-distributed build and an available add-on.
+
+After the second completed download, StreamNest offers to open the Microsoft Store rating dialog. The invitation appears once per installation. **Settings** shows the installed version and lets users change the language and theme (system, light or dark), send feedback on GitHub, or rate the app at any time.
+
+**Settings → Check for updates** checks the current Store package. When an update is available, **Close and open Store** opens the app’s Store page and exits StreamNest. Select **Update** there to install it. Settings is available when the downloader is idle. An unpackaged development build cannot check Store updates.
 
 ## Privacy and distribution
 
-Media downloads run between the user's device and YouTube. StreamNest has no analytics or billing backend. Rights confirmation stays in the UI. The local meter briefly journals a pending destination during a transfer so an interruption can be reconciled. Microsoft handles subscription data. Opening a compatible file in LibroNest passes the local file only when the user chooses the action.
+Media downloads run between the user's device and YouTube. StreamNest has no analytics or billing backend. Rights confirmation stays in the UI. The local meter briefly journals a pending destination during a transfer so an interruption can be reconciled. Theme, language and rating-prompt progress stay on the device. Microsoft handles subscriptions and Store reviews. The feedback button opens GitHub, where users choose what to share publicly. Opening a compatible file in LibroNest passes the local file only when the user chooses the action.
 
 The MIT license covers StreamNest code. YoutubeExplode and the bundled FFmpeg distribution retain their own terms. The Windows runtime package includes its license alongside the binaries. See [FFmpeg's distribution guidance](https://ffmpeg.org/legal.html) before publishing a different build. The app's consent prompt records the user's assertion in the current workflow. YouTube's source-access terms also apply.
 
@@ -56,7 +60,17 @@ dotnet test tests/StreamNest.Tests
 $env:STREAMNEST_LIVE_TESTS = '1'
 dotnet test tests/StreamNest.Tests
 dotnet pack StreamNest.slnx -c Release -o artifacts/packages
-dotnet publish src/StreamNest.App -c Release -p:WindowsPackageType=MSIX -p:GenerateAppxPackageOnBuild=true -p:AppxPackageSigningEnabled=false
 ```
 
-The build produces the audio and video packages plus their shared dependency. The MSIX above is unsigned and intended for inspection or subsequent signing with your publishing identity.
+To build the x64 Store upload, use Developer PowerShell for Visual Studio with the MAUI Windows workload and Windows SDK installed.
+
+```powershell
+$uploadDirectory = [IO.Path]::GetFullPath('artifacts\store-upload')
+msbuild src/StreamNest.App/StreamNest.App.csproj /restore /t:Publish `
+    /p:RuntimeIdentifier=win-x64 /p:Configuration=Release /p:SelfContained=true `
+    /p:WindowsPackageType=MSIX /p:WindowsAppSDKSelfContained=true `
+    /p:GenerateAppxPackageOnBuild=true /p:AppxPackageSigningEnabled=false `
+    /p:UapAppxPackageBuildMode=StoreOnly "/p:AppxPackageDir=$uploadDirectory"
+```
+
+The resulting `.msixupload` contains the unsigned package and its symbols for Partner Center. Building it locally does not submit the app.

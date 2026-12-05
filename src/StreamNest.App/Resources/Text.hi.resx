@@ -39,4 +39,25 @@
   <data name="OpenLibro" xml:space="preserve"><value>LibroNest में खोलें</value></data>
   <data name="OpenError" xml:space="preserve"><value>Windows इसे नहीं खोल सका।</value></data>
   <data name="StoreError" xml:space="preserve"><value>Microsoft Store पर भुगतान अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।</value></data>
+  <data name="Settings" xml:space="preserve"><value>सेटिंग्स</value></data>
+  <data name="Done" xml:space="preserve"><value>हो गया</value></data>
+  <data name="Theme" xml:space="preserve"><value>थीम</value></data>
+  <data name="SystemTheme" xml:space="preserve"><value>सिस्टम सेटिंग का उपयोग करें</value></data>
+  <data name="LightTheme" xml:space="preserve"><value>हल्की</value></data>
+  <data name="DarkTheme" xml:space="preserve"><value>गहरी</value></data>
+  <data name="VersionInfo" xml:space="preserve"><value>संस्करण {0}</value></data>
+  <data name="CheckUpdates" xml:space="preserve"><value>अपडेट जाँचें</value></data>
+  <data name="CheckingUpdates" xml:space="preserve"><value>अपडेट जाँचे जा रहे हैं…</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>आपके पास नवीनतम संस्करण है।</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>Microsoft Store अपडेट की जाँच नहीं कर सका या उसे खोल नहीं सका। बाद में फिर प्रयास करें।</value></data>
+  <data name="OtherWindow" xml:space="preserve"><value>StreamNest की अन्य विंडो बंद करके फिर प्रयास करें।</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>अपडेट उपलब्ध है</value></data>
+  <data name="UpdatePrompt" xml:space="preserve"><value>StreamNest बंद हो जाएगा। Microsoft Store में अपडेट चुनें और इंस्टॉल होने के बाद ऐप फिर से खोलें।</value></data>
+  <data name="CloseForUpdate" xml:space="preserve"><value>बंद करें और स्टोर खोलें</value></data>
+  <data name="Feedback" xml:space="preserve"><value>प्रतिक्रिया</value></data>
+  <data name="FeedbackGitHub" xml:space="preserve"><value>GitHub पर प्रतिक्रिया भेजें</value></data>
+  <data name="RateApp" xml:space="preserve"><value>StreamNest को रेटिंग दें</value></data>
+  <data name="RatePrompt" xml:space="preserve"><value>क्या आप Microsoft Store में StreamNest को रेटिंग देना चाहेंगे?</value></data>
+  <data name="NotNow" xml:space="preserve"><value>अभी नहीं</value></data>
+  <data name="ReviewUnavailable" xml:space="preserve"><value>Microsoft Store में रेटिंग अभी उपलब्ध नहीं हैं। बाद में फिर प्रयास करें।</value></data>
 </root>

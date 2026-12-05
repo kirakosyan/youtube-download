@@ -39,4 +39,25 @@
   <data name="OpenLibro" xml:space="preserve"><value>Open in LibroNest</value></data>
   <data name="OpenError" xml:space="preserve"><value>Windows couldn’t open this item.</value></data>
   <data name="StoreError" xml:space="preserve"><value>Microsoft Store checkout is unavailable. Please try again later.</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="SystemTheme" xml:space="preserve"><value>Use system setting</value></data>
+  <data name="LightTheme" xml:space="preserve"><value>Light</value></data>
+  <data name="DarkTheme" xml:space="preserve"><value>Dark</value></data>
+  <data name="VersionInfo" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="CheckUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="CheckingUpdates" xml:space="preserve"><value>Checking for updates…</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>You have the latest version.</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>Microsoft Store couldn’t check or open the update. Try again later.</value></data>
+  <data name="OtherWindow" xml:space="preserve"><value>Close other StreamNest windows and try again.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Update available</value></data>
+  <data name="UpdatePrompt" xml:space="preserve"><value>StreamNest will close. In Microsoft Store, select Update and reopen the app when installation finishes.</value></data>
+  <data name="CloseForUpdate" xml:space="preserve"><value>Close and open Store</value></data>
+  <data name="Feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="FeedbackGitHub" xml:space="preserve"><value>Send feedback on GitHub</value></data>
+  <data name="RateApp" xml:space="preserve"><value>Rate StreamNest</value></data>
+  <data name="RatePrompt" xml:space="preserve"><value>Would you like to rate StreamNest in Microsoft Store?</value></data>
+  <data name="NotNow" xml:space="preserve"><value>Not now</value></data>
+  <data name="ReviewUnavailable" xml:space="preserve"><value>Microsoft Store reviews are unavailable. Try again later.</value></data>
 </root>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" x:Class="StreamNest.App.SettingsPage"
+             BackgroundColor="{AppThemeBinding Light=#F4F7F5, Dark=#111D1B}" Title="{DynamicResource Settings}">
+  <Grid RowDefinitions="Auto,*">
+    <Border StrokeShape="Rectangle" StrokeThickness="0" Padding="28,12">
+      <Grid ColumnDefinitions="*,Auto">
+        <Label Text="StreamNest" FontSize="22" FontAttributes="Bold" VerticalOptions="Center"/>
+        <Button x:Name="Done" Grid.Column="1" Text="{DynamicResource Done}" Clicked="CloseClicked"/>
+      </Grid>
+    </Border>
+    <ScrollView Grid.Row="1">
+      <VerticalStackLayout x:Name="Options" MaximumWidthRequest="770" Padding="26,28" Spacing="15">
+        <Label Text="{DynamicResource Settings}" FontSize="34" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
+        <Border Padding="22,17">
+          <VerticalStackLayout Spacing="10">
+            <Label Text="{DynamicResource Theme}" Style="{StaticResource Field}"/>
+            <Picker x:Name="Themes" SemanticProperties.Description="{DynamicResource Theme}" SelectedIndexChanged="ThemeChanged"/>
+            <Label Text="{DynamicResource Language}" Style="{StaticResource Field}"/>
+            <Picker x:Name="Languages" SemanticProperties.Description="{DynamicResource Language}" SelectedIndexChanged="LanguageChanged"/>
+          </VerticalStackLayout>
+        </Border>
+        <Border Padding="22,17">
+          <VerticalStackLayout Spacing="10">
+            <Label x:Name="VersionInfo" Style="{StaticResource Field}"/>
+            <Button x:Name="Update" Text="{DynamicResource CheckUpdates}" Clicked="UpdateClicked" HorizontalOptions="Start"/>
+            <Label x:Name="UpdateMessage" IsVisible="False"/>
+          </VerticalStackLayout>
+        </Border>
+        <Button Text="{DynamicResource Feedback}" Clicked="FeedbackClicked" HorizontalOptions="Start"/>
+      </VerticalStackLayout>
+    </ScrollView>
+  </Grid>
+</ContentPage>
