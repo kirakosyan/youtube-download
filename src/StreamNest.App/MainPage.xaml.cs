@@ -200,13 +200,14 @@ public partial class MainPage : ContentPage
     {
         savedPath = path;
         libroImport = kind == MediaKind.Audio ? LibroNestImport.ForAudio(path) : null;
-        libroAvailable = false;
-        if (libroImport is not null)
-        {
-            try { libroAvailable = await files.SupportsLibroNestImportAsync(libroImport); }
-            catch (Exception) { /* Keep the Store link if Windows cannot resolve the protocol. */ }
-        }
+        libroAvailable = libroImport is not null && await CanOpenInLibroNestAsync(libroImport);
         ShowSaved();
+    }
+
+    private async Task<bool> CanOpenInLibroNestAsync(Uri import)
+    {
+        try { return await files.SupportsLibroNestImportAsync(import); }
+        catch (Exception) { return false; } // Offer the Store link when Windows cannot resolve the protocol.
     }
 
     private void ShowSaved()
@@ -223,9 +224,17 @@ public partial class MainPage : ContentPage
     private async void ShowFolderClicked(object? sender, EventArgs e) => await LaunchAsync(files.ShowFolderAsync);
     private async void LibroClicked(object? sender, EventArgs e) => await LaunchAsync(async path =>
     {
-        if (libroImport is null) return false;
-        if (!libroAvailable) return await files.GetLibroNestAsync();
-        return File.Exists(path) && await files.OpenInLibroNestAsync(libroImport, Window!);
+        var import = libroImport;
+        if (import is null) return false;
+        if (!libroAvailable)
+        {
+            var available = await CanOpenInLibroNestAsync(import);
+            if (savedPath != path) return true; // The user has moved on to another result.
+            if (!available) return await files.GetLibroNestAsync();
+            libroAvailable = true;
+            Libro.Text = T("OpenLibro");
+        }
+        return File.Exists(path) && await files.OpenInLibroNestAsync(import, Window!);
     });
 
     private async Task LaunchAsync(Func<string, Task<bool>> action)
