@@ -35,8 +35,12 @@ internal sealed class WindowsStoreFeatures : IStoreFeatures
     internal static bool HasOtherInstance() =>
         Microsoft.Windows.AppLifecycle.AppInstance.GetInstances().Any(i => i.ProcessId != Environment.ProcessId);
 
-    public async Task<bool> OpenUpdatePageAsync() =>
-        !HasOtherInstance() && await Windows.System.Launcher.LaunchUriAsync(new Uri($"ms-windows-store://pdp/?ProductId={ProductId}"));
+    public async Task<UpdatePageResult> OpenUpdatePageAsync()
+    {
+        if (HasOtherInstance()) return UpdatePageResult.OtherInstance;
+        var opened = await Windows.System.Launcher.LaunchUriAsync(new Uri($"ms-windows-store://pdp/?ProductId={ProductId}"));
+        return opened ? UpdatePageResult.Opened : UpdatePageResult.Unavailable;
+    }
 
     public async Task<bool> RateAsync(Window owner)
     {

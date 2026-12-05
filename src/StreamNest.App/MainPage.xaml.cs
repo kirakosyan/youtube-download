@@ -19,6 +19,7 @@ public partial class MainPage : ContentPage
     private CancellationTokenSource? operation;
     private string folder;
     private string? savedPath;
+    private string? noticeKey;
     private Uri? libroImport;
     private bool libroAvailable;
     private bool buying;
@@ -49,7 +50,8 @@ public partial class MainPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        if (savedPath is null) ClearNotice(); else ShowSaved();
+        if (noticeKey is not null) Notice.Text = LocalizedNotice(noticeKey);
+        if (savedPath is not null) UpdateSavedActions();
         UpdateControls();
     }
 
@@ -119,11 +121,11 @@ public partial class MainPage : ContentPage
         using var cts = new CancellationTokenSource();
         operation = cts;
         UpdateControls();
-        SetNotice(T("Inspecting"));
+        SetNotice("Inspecting");
         try
         {
             details = await Downloader.InspectAsync(LinkInput.Text ?? "", cts.Token);
-            if (details.Options.Count == 0) { SetNotice(T("NoFormats"), true); return; }
+            if (details.Options.Count == 0) { SetNotice("NoFormats", true); return; }
             MediaTitle.Text = details.Title;
             MediaByline.Text = details.Author;
             OptionsCard.IsVisible = true;
@@ -134,9 +136,9 @@ public partial class MainPage : ContentPage
             ListQualities();
             ClearNotice();
         }
-        catch (ArgumentException) { SetNotice(T("BadLink"), true); }
-        catch (OperationCanceledException) { SetNotice(T("Cancelled")); }
-        catch (Exception) { SetNotice(T("InspectError"), true); }
+        catch (ArgumentException) { SetNotice("BadLink", true); }
+        catch (OperationCanceledException) { SetNotice("Cancelled"); }
+        catch (Exception) { SetNotice("InspectError", true); }
         finally { operation = null; UpdateControls(); }
     }
 
@@ -168,7 +170,7 @@ public partial class MainPage : ContentPage
             Preferences.Default.Set("destination", folder);
             FolderLabel.Text = folder;
         }
-        catch (Exception) { SetNotice(T("FolderError"), true); }
+        catch (Exception) { SetNotice("FolderError", true); }
     }
 
     private async void SaveClicked(object? sender, EventArgs e)
@@ -180,7 +182,7 @@ public partial class MainPage : ContentPage
         Actions.IsVisible = false;
         Transfer.Progress = 0;
         Transfer.IsVisible = true;
-        SetNotice(T("Saving"));
+        SetNotice("Saving");
         UpdateControls();
         bool offerRating = false;
         try
@@ -195,13 +197,13 @@ public partial class MainPage : ContentPage
             cts.Token.ThrowIfCancellationRequested();
             int priorFreeDownloads = FreeAllowance.Limit - (allowance.Remaining() ?? FreeAllowance.Limit);
             if (subscription.Active) await SaveFile();
-            else if (!await allowance.TrySaveAsync(path, SaveFile)) { SetNotice(T("LimitReached")); return; }
+            else if (!await allowance.TrySaveAsync(path, SaveFile)) { SetNotice("LimitReached"); return; }
             offerRating = rating.RecordSuccess(priorFreeDownloads);
             Rights.IsChecked = false;
             await ShowSavedFileAsync(path);
         }
-        catch (OperationCanceledException) { SetNotice(T("Cancelled")); }
-        catch (Exception) { SetNotice(T("SaveError"), true); }
+        catch (OperationCanceledException) { SetNotice("Cancelled"); }
+        catch (Exception) { SetNotice("SaveError", true); }
         finally { operation = null; Transfer.IsVisible = false; UpdateControls(); }
         if (offerRating)
         {
@@ -221,7 +223,8 @@ public partial class MainPage : ContentPage
         savedPath = path;
         libroImport = kind == MediaKind.Audio ? LibroNestImport.ForAudio(path) : null;
         libroAvailable = libroImport is not null && await CanOpenInLibroNestAsync(libroImport);
-        ShowSaved();
+        SetNotice("Saved");
+        UpdateSavedActions();
     }
 
     private async Task<bool> CanOpenInLibroNestAsync(Uri import)
@@ -230,10 +233,8 @@ public partial class MainPage : ContentPage
         catch (Exception) { return false; } // Offer the Store link when Windows cannot resolve the protocol.
     }
 
-    private void ShowSaved()
+    private void UpdateSavedActions()
     {
-        if (savedPath is null) return;
-        SetNotice(string.Format(Strings.Culture, T("Saved"), Path.GetFileName(savedPath)));
         OpenMedia.Text = T(kind == MediaKind.Audio ? "OpenAudio" : "OpenVideo");
         Libro.IsVisible = libroImport is not null;
         Libro.Text = T(libroAvailable ? "OpenLibro" : "GetLibro");
@@ -260,8 +261,8 @@ public partial class MainPage : ContentPage
     private async Task LaunchAsync(Func<string, Task<bool>> action)
     {
         if (savedPath is null) return;
-        try { if (!await action(savedPath)) SetNotice(T("OpenError"), true); }
-        catch (Exception) { SetNotice(T("OpenError"), true); }
+        try { if (!await action(savedPath)) SetNotice("OpenError", true); }
+        catch (Exception) { SetNotice("OpenError", true); }
     }
 
     private async void UpgradeClicked(object? sender, EventArgs e)
@@ -272,21 +273,30 @@ public partial class MainPage : ContentPage
         try
         {
             var result = await subscription.PurchaseAsync(Window!);
-            if (subscription.Active) SetNotice(T("Unlimited"));
-            else if (result == PurchaseOutcome.Unavailable) SetNotice(T("StoreError"), true);
+            if (subscription.Active) SetNotice("Unlimited");
+            else if (result == PurchaseOutcome.Unavailable) SetNotice("StoreError", true);
         }
-        catch (Exception) { SetNotice(T("StoreError"), true); }
+        catch (Exception) { SetNotice("StoreError", true); }
         finally { buying = false; UpdateControls(); }
     }
 
-    private void SetNotice(string text, bool error = false)
+    private string LocalizedNotice(string key) => key == "Saved"
+        ? string.Format(Strings.Culture, T(key), Path.GetFileName(savedPath)) : T(key);
+
+    private void SetNotice(string key, bool error = false)
     {
-        Notice.Text = text;
+        noticeKey = key;
+        Notice.Text = LocalizedNotice(key);
         Notice.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb(error ? "#9B382F" : "#155748"),
             Color.FromArgb(error ? "#FFB4AA" : "#9ADBC7"));
         Notice.IsVisible = true;
-        SemanticScreenReader.Default.Announce(text);
+        SemanticScreenReader.Default.Announce(Notice.Text);
     }
 
-    private void ClearNotice() { Notice.Text = ""; Notice.IsVisible = false; }
+    private void ClearNotice()
+    {
+        noticeKey = null;
+        Notice.Text = "";
+        Notice.IsVisible = false;
+    }
 }

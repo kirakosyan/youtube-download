@@ -79,8 +79,9 @@ public partial class SettingsPage : ContentPage
             UpdateMessage.IsVisible = false;
             if (!await DisplayAlertAsync(T("UpdateAvailable"), T("UpdatePrompt"), T("CloseForUpdate"), T("Cancel"))) return;
             // Opening the listing does not install anything. The Store owns installation after we exit.
-            if (await store.OpenUpdatePageAsync()) Application.Current!.Quit();
-            else Status("UpdateUnavailable");
+            var handoff = await store.OpenUpdatePageAsync();
+            if (handoff == UpdatePageResult.Opened) Application.Current!.Quit();
+            else Status(handoff == UpdatePageResult.OtherInstance ? "OtherWindow" : "UpdateUnavailable");
         }
         catch (Exception) { Status("UpdateUnavailable"); }
         finally { SetBusy(false); }
