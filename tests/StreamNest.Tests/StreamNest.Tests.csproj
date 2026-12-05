@@ -8,5 +8,6 @@
     <ProjectReference Include="../../src/StreamNest.Video/StreamNest.Video.csproj" />
     <Compile Include="../../src/StreamNest.App/Services/FreeAllowance.cs" Link="FreeAllowance.cs" />
     <Compile Include="../../src/StreamNest.App/Services/OutputFile.cs" Link="OutputFile.cs" />
+    <Compile Include="../../src/StreamNest.App/Services/LibroNestImport.cs" Link="LibroNestImport.cs" />
   </ItemGroup>
 </Project>
