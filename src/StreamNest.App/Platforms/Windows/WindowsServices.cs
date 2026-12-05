@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Windows.Services.Store;
 using Windows.Storage;
 using Windows.Storage.Pickers;
@@ -53,6 +52,7 @@ internal sealed class StoreSubscription : IAppSubscription
 
 internal sealed class WindowsFiles : IFileActions
 {
+    private const string LibroNestFamily = "9971ArmenKirakosyan.LibroNest_5yzvegktgaz4g";
     public string Downloads => UserDataPaths.GetDefault().Downloads;
     public static nint WindowHandle(Window window) =>
         WindowNative.GetWindowHandle((Microsoft.UI.Xaml.Window)window.Handler!.PlatformView!);
@@ -74,43 +74,14 @@ internal sealed class WindowsFiles : IFileActions
     public async Task<bool> GetLibroNestAsync() => await Windows.System.Launcher.LaunchUriAsync(
         new Uri("ms-windows-store://pdp/?ProductId=9MX3S655HWN7"));
 
-    public async Task<string?> LibroNestHandlerAsync(string extension)
+    public async Task<bool> SupportsLibroNestImportAsync(Uri import) =>
+        await Windows.System.Launcher.QueryUriSupportAsync(import, LaunchQuerySupportType.Uri, LibroNestFamily)
+            == LaunchQuerySupportStatus.Available;
+
+    public async Task<bool> OpenInLibroNestAsync(Uri import, Window owner)
     {
-        var handlers = await Windows.System.Launcher.FindFileHandlersAsync(extension);
-        return handlers.FirstOrDefault(app => app.PackageFamilyName == "9971ArmenKirakosyan.LibroNest_5yzvegktgaz4g")?.AppUserModelId;
-    }
-
-    // Activate the specific file handler, including when another player is the Windows default.
-    public void OpenInLibroNest(string path, string appId)
-    {
-        var itemId = new Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE");
-        var arrayId = new Guid("B63EA76D-1F85-456F-A19C-48159EFA858B");
-        Marshal.ThrowExceptionForHR(SHCreateItemFromParsingName(path, 0, ref itemId, out var item));
-        try
-        {
-            Marshal.ThrowExceptionForHR(SHCreateShellItemArrayFromShellItem(item, ref arrayId, out var items));
-            try
-            {
-                var type = Type.GetTypeFromCLSID(new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C"), true)!;
-                var manager = (IActivationManager)Activator.CreateInstance(type)!;
-                try { Marshal.ThrowExceptionForHR(manager.ActivateForFile(appId, items, "open", out _)); }
-                finally { Marshal.ReleaseComObject(manager); }
-            }
-            finally { Marshal.Release(items); }
-        }
-        finally { Marshal.Release(item); }
-    }
-
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-    private static extern int SHCreateItemFromParsingName(string path, nint binding, ref Guid id, out nint item);
-
-    [DllImport("shell32.dll", ExactSpelling = true)]
-    private static extern int SHCreateShellItemArrayFromShellItem(nint item, ref Guid id, out nint items);
-
-    [ComImport, Guid("2E941141-7F97-4756-BA1D-9DECDE894A3D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IActivationManager
-    {
-        [PreserveSig] int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string app, [MarshalAs(UnmanagedType.LPWStr)] string args, uint options, out uint pid);
-        [PreserveSig] int ActivateForFile([MarshalAs(UnmanagedType.LPWStr)] string app, nint items, [MarshalAs(UnmanagedType.LPWStr)] string verb, out uint pid);
+        var options = new LauncherOptions { TargetApplicationPackageFamilyName = LibroNestFamily };
+        InitializeWithWindow.Initialize(options, WindowHandle(owner));
+        return await Windows.System.Launcher.LaunchUriAsync(import, options);
     }
 }

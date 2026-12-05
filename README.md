@@ -2,7 +2,9 @@
 
 A Windows x64 .NET MAUI app for saving a public YouTube video or its audio. Paste a watch, Shorts, live-video or youtu.be link, select Video or Audio only, and check the link to see the formats available for that video. Confirm your download rights, choose a folder, and save. Source availability depends on YouTube and the selected video.
 
-Audio supports native M4A and WebM when available, and MP3 conversion at selectable output bitrates. Video supports MP4 and WebM when compatible tracks are available and saves the video with sound. The app keeps completed files when a later download fails. For a supported audio file, the result includes an optional local handoff to LibroNest or its Microsoft Store listing.
+Audio supports native M4A and WebM when available, and MP3 conversion at selectable output bitrates. Video supports MP4 and WebM when compatible tracks are available and saves the video with sound. The app keeps completed files when a later download fails.
+
+For M4A or MP3 files saved to a local drive, choose **Open in LibroNest**. If you install LibroNest through **Get LibroNest**, click the same button again to open the saved file. Downloading to a network share such as `\\server\share` hides the LibroNest button because LibroNest’s import link requires a local drive path.
 
 ## Run on Windows
 

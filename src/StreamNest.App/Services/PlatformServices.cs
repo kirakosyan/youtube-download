@@ -18,6 +18,6 @@ public interface IFileActions
     Task<bool> OpenAsync(string path);
     Task<bool> ShowFolderAsync(string path);
     Task<bool> GetLibroNestAsync();
-    Task<string?> LibroNestHandlerAsync(string extension);
-    void OpenInLibroNest(string path, string handler);
+    Task<bool> SupportsLibroNestImportAsync(Uri import);
+    Task<bool> OpenInLibroNestAsync(Uri import, Window owner);
 }

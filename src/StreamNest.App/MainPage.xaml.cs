@@ -17,7 +17,8 @@ public partial class MainPage : ContentPage
     private CancellationTokenSource? operation;
     private string folder;
     private string? savedPath;
-    private string? libroHandler;
+    private Uri? libroImport;
+    private bool libroAvailable;
     private bool buying;
     private bool storeBusy;
     private static string T(string key) => Strings.Get(key);
@@ -187,30 +188,35 @@ public partial class MainPage : ContentPage
             cts.Token.ThrowIfCancellationRequested();
             if (subscription.Active) await SaveFile();
             else if (!await allowance.TrySaveAsync(path, SaveFile)) { SetNotice(T("LimitReached")); return; }
-            savedPath = path;
             Rights.IsChecked = false;
-            libroHandler = null;
-            if (kind == MediaKind.Audio && CanSuggestLibro(path))
-            {
-                try { libroHandler = await files.LibroNestHandlerAsync(Path.GetExtension(path)); }
-                catch (Exception) { /* A Store link is available when the handler cannot be resolved. */ }
-            }
-            ShowSaved();
+            await ShowSavedFileAsync(path);
         }
         catch (OperationCanceledException) { SetNotice(T("Cancelled")); }
         catch (Exception) { SetNotice(T("SaveError"), true); }
         finally { operation = null; Transfer.IsVisible = false; UpdateControls(); }
     }
 
-    private static bool CanSuggestLibro(string path) => Path.GetExtension(path).ToLowerInvariant() is ".m4a" or ".mp3" or ".m4b" or ".wav" or ".ogg" or ".flac" or ".aac";
+    private async Task ShowSavedFileAsync(string path)
+    {
+        savedPath = path;
+        libroImport = kind == MediaKind.Audio ? LibroNestImport.ForAudio(path) : null;
+        libroAvailable = libroImport is not null && await CanOpenInLibroNestAsync(libroImport);
+        ShowSaved();
+    }
+
+    private async Task<bool> CanOpenInLibroNestAsync(Uri import)
+    {
+        try { return await files.SupportsLibroNestImportAsync(import); }
+        catch (Exception) { return false; } // Offer the Store link when Windows cannot resolve the protocol.
+    }
 
     private void ShowSaved()
     {
         if (savedPath is null) return;
         SetNotice(string.Format(Strings.Culture, T("Saved"), Path.GetFileName(savedPath)));
         OpenMedia.Text = T(kind == MediaKind.Audio ? "OpenAudio" : "OpenVideo");
-        Libro.IsVisible = kind == MediaKind.Audio && CanSuggestLibro(savedPath);
-        Libro.Text = T(libroHandler is null ? "GetLibro" : "OpenLibro");
+        Libro.IsVisible = libroImport is not null;
+        Libro.Text = T(libroAvailable ? "OpenLibro" : "GetLibro");
         Actions.IsVisible = true;
     }
 
@@ -218,9 +224,17 @@ public partial class MainPage : ContentPage
     private async void ShowFolderClicked(object? sender, EventArgs e) => await LaunchAsync(files.ShowFolderAsync);
     private async void LibroClicked(object? sender, EventArgs e) => await LaunchAsync(async path =>
     {
-        if (libroHandler is null) return await files.GetLibroNestAsync();
-        files.OpenInLibroNest(path, libroHandler);
-        return true;
+        var import = libroImport;
+        if (import is null) return false;
+        if (!libroAvailable)
+        {
+            var available = await CanOpenInLibroNestAsync(import);
+            if (savedPath != path) return true; // The user has moved on to another result.
+            if (!available) return await files.GetLibroNestAsync();
+            libroAvailable = true;
+            Libro.Text = T("OpenLibro");
+        }
+        return File.Exists(path) && await files.OpenInLibroNestAsync(import, Window!);
     });
 
     private async Task LaunchAsync(Func<string, Task<bool>> action)
