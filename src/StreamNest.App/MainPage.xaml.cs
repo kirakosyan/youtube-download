@@ -78,7 +78,7 @@ public partial class MainPage : ContentPage
         var withinAllowance = subscription.Active || selectedCount <= remaining;
         QuotaHint.IsVisible = selectedCount > 1 && remaining.HasValue && !withinAllowance;
         Save.IsEnabled = idle && details is not null && selectedCount > 0 && withinAllowance &&
-            Rights.IsChecked && Qualities.SelectedItem is DownloadOption;
+            Rights.IsChecked && Qualities.SelectedItem is string;
         LinkInput.IsEnabled = SettingsButton.IsEnabled = HistoryButton.IsEnabled = ChooseFolder.IsEnabled = idle;
         ChooseItems.IsEnabled = AudioLanguages.IsEnabled = CaptionPicker.IsEnabled = idle;
         IncludePlaylist.IsEnabled = idle;
@@ -183,7 +183,7 @@ public partial class MainPage : ContentPage
 
     private async void SaveClicked(object? sender, EventArgs e)
     {
-        if (operation is not null || buying || !Rights.IsChecked || details is null || Qualities.SelectedItem is not DownloadOption selected) return;
+        if (operation is not null || buying || !Rights.IsChecked || details is null || SelectedSettings is not { } selected) return;
         StopBatchInspection();
         using var cts = new CancellationTokenSource();
         operation = cts;
@@ -195,10 +195,7 @@ public partial class MainPage : ContentPage
         UpdateControls();
         try
         {
-            var caption = CaptionPicker.SelectedIndex > 0 ? details.Captions[CaptionPicker.SelectedIndex - 1] : null;
-            var settings = new DownloadSettings(kind, selected.Extension, selected.Quality, ChosenLanguage, caption?.Code,
-                caption?.IsAutomatic ?? false);
-            await ProcessQueueAsync(settings, cts);
+            await ProcessQueueAsync(selected, cts);
         }
         catch (OperationCanceledException) { SetNotice("Cancelled"); }
         catch (Exception) { SetNotice("SaveError", true); }

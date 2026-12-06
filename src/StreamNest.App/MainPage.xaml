@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:core="clr-namespace:StreamNest.Core;assembly=StreamNest.Core" xmlns:local="clr-namespace:StreamNest.App" x:Class="StreamNest.App.MainPage"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:StreamNest.App" x:Class="StreamNest.App.MainPage"
              BackgroundColor="{DynamicResource PageColor}">
   <Grid RowDefinitions="Auto,*">
     <Border Grid.Row="0" StrokeShape="Rectangle" StrokeThickness="0" Padding="28,12">
@@ -52,7 +52,7 @@
               <Label Text="{DynamicResource Format}" Style="{StaticResource Field}"/>
               <Label Grid.Column="1" Text="{DynamicResource Quality}" Style="{StaticResource Field}"/>
               <Picker Grid.Row="1" x:Name="Formats" SemanticProperties.Description="{DynamicResource Format}" SelectedIndexChanged="FormatChanged"/>
-              <Picker Grid.Row="1" Grid.Column="1" x:Name="Qualities" ItemDisplayBinding="{Binding Quality, x:DataType=core:DownloadOption}" SelectedIndexChanged="QualityChanged" SemanticProperties.Description="{DynamicResource Quality}"/>
+              <Picker Grid.Row="1" Grid.Column="1" x:Name="Qualities" SelectedIndexChanged="QualityChanged" SemanticProperties.Description="{DynamicResource Quality}"/>
             </Grid>
             <Label x:Name="PreviewSize" FontSize="13"/>
             <CollectionView x:Name="BatchFiles" IsVisible="False" SelectionMode="None" HeightRequest="180"

@@ -64,6 +64,38 @@ public class BatchPreviewTests
     }
 
     [Theory]
+    [InlineData(54, 132, 54)]
+    [InlineData(63, 142, 63)]
+    [InlineData(65, 143, 65)]
+    [InlineData(36, 54, 54)]
+    [InlineData(48, 65, 48)]
+    [InlineData(54, 46, 46)]
+    [InlineData(54, 50, 50)]
+    public void M4aBatchPreviewAndSaveChooseTheSameClosestTrack(int first, int second, int expected)
+    {
+        DownloadOption TrackAt(int rate, string format = "m4a", string language = "en") =>
+            new(MediaKind.Audio, format, $"{rate} kb/s", new AudioOnlyStreamInfo("track", Container.Mp4,
+                new(1000 * rate), new(1000 * rate), "aac", new YoutubeExplode.Videos.ClosedCaptions.Language(language, language), true));
+        var settings = Audio with { Format = "M4A", Quality = "50 kb/s", AudioLanguage = "en" };
+        var media = new MediaDetails("Book", "Author", [TrackAt(first), TrackAt(second), TrackAt(50, "webm"), TrackAt(50, language: "fr")]);
+        var row = new QueueRow(new DownloadLink("url", media.Title));
+        row.SetMedia(media);
+        var preview = row.Estimate(settings, isBatch: true);
+        Assert.Equal($"{expected} kb/s", preview?.Quality);
+        Assert.Equal(1000L * expected, row.EstimatedBytes);
+        Assert.Same(preview, settings.SelectOptions(media, isBatch: true)!.Value.Option);
+        Assert.Null((settings with { AudioLanguage = "de" }).SelectOptions(media, isBatch: true));
+        Assert.Null(settings.SelectOptions(new MediaDetails("Book", "Author", [TrackAt(50, "webm")]), isBatch: true));
+
+        var picker = DownloadSettings.QualityChoices(media.Options.Take(2).ToArray(), MediaKind.Audio, "M4A", "50 kb/s", isBatch: true);
+        Assert.Equal("50 kb/s", picker.Selected);
+        Assert.Single(picker.Choices, quality => quality == "50 kb/s");
+        var single = DownloadSettings.QualityChoices(media.Options.Take(2).ToArray(), MediaKind.Audio, "M4A", "50 kb/s", isBatch: false);
+        Assert.Equal($"{expected} kb/s", single.Selected);
+        Assert.Contains(single.Selected, single.Choices);
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void FailedPreviewCanBeRetriedOnce(bool retrySucceeds)
