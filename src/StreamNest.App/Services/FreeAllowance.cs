@@ -28,6 +28,11 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
         try
         {
             var state = Read(month);
+            if (state.Month > month)
+            {
+                using var lease = OpenLease();
+                state = ReadUnderLease(month);
+            }
             return new(Math.Max(0, Limit - state.CountUsed()), state.Month!.Value.AddMonths(1));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
@@ -39,9 +44,8 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
     public async Task<bool> TrySaveAsync(string newFile, Func<Task> save)
     {
         Directory.CreateDirectory(directory);
-        using var lease = new FileStream(Path.Combine(directory, "usage.lock"), FileMode.OpenOrCreate,
-            FileAccess.ReadWrite, FileShare.None);
-        var state = Read(StartOfMonth(clock.GetLocalNow().DateTime));
+        using var lease = OpenLease();
+        var state = ReadUnderLease(StartOfMonth(clock.GetLocalNow().DateTime));
         var used = state.CountUsed();
         if (used >= Limit) return false;
         if (File.Exists(newFile)) throw new IOException("The destination already exists.");
@@ -51,6 +55,19 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
         catch { Write(new(used, Month: state.Month)); throw; }
         Write(new(used + 1, Month: state.Month));
         return true;
+    }
+
+    private FileStream OpenLease() => new(Path.Combine(directory, "usage.lock"), FileMode.OpenOrCreate,
+        FileAccess.ReadWrite, FileShare.None);
+
+    private State ReadUnderLease(DateOnly month)
+    {
+        var state = Read(month);
+        if (state.Month <= month) return state;
+        // Persist the corrected period even when all five credits have already been used.
+        state = state with { Month = month };
+        Write(state);
+        return state;
     }
 
     private State Read(DateOnly month)
@@ -64,7 +81,7 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
             // Older journals have no period. Date their last recorded usage from the same file handle.
             var recorded = state.Month ?? StartOfMonth(TimeZoneInfo.ConvertTimeFromUtc(
                 File.GetLastWriteTimeUtc(stream.SafeFileHandle), clock.LocalTimeZone));
-            if (recorded.Day != 1 || recorded == new DateOnly(9999, 12, 1))
+            if (recorded.Day != 1)
                 throw new InvalidDataException("Invalid allowance month.");
             return recorded < month ? new(0, Month: month) : state with { Month = recorded };
         }

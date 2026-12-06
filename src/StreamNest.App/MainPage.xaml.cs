@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using StreamNest.App.Services;
 using StreamNest.Audio;
 using StreamNest.Video;
@@ -25,6 +26,7 @@ public partial class MainPage : ContentPage
     private bool libroAvailable;
     private bool buying;
     private bool storeBusy;
+    private long? lastStoreRefresh;
     private static string T(string key) => Strings.Get(key);
     private MediaDownloader Downloader => kind == MediaKind.Audio ? audio : video;
 
@@ -39,14 +41,27 @@ public partial class MainPage : ContentPage
         UpdateControls();
         var quotaTimer = Dispatcher.CreateTimer();
         quotaTimer.Interval = TimeSpan.FromMinutes(1);
-        quotaTimer.Tick += (_, _) => UpdateDownloadControls();
+        quotaTimer.Tick += async (_, _) =>
+        {
+            UpdateDownloadControls();
+            if (!subscription.Active && string.IsNullOrWhiteSpace(subscription.Price))
+                await RefreshStoreIfDueAsync(Window);
+        };
         Loaded += (_, _) => quotaTimer.Start();
         Unloaded += (_, _) => quotaTimer.Stop();
     }
 
     internal async void WindowActivated(object? sender, EventArgs e)
     {
-        if (sender is not Window owner || buying || storeBusy || operation is not null) return;
+        UpdateDownloadControls();
+        await RefreshStoreIfDueAsync(sender as Window);
+    }
+
+    private async Task RefreshStoreIfDueAsync(Window? owner)
+    {
+        if (owner is null || buying || storeBusy || operation is not null) return;
+        if (lastStoreRefresh is long previous && Stopwatch.GetElapsedTime(previous) < TimeSpan.FromMinutes(3)) return;
+        lastStoreRefresh = Stopwatch.GetTimestamp();
         storeBusy = true;
         UpdateDownloadControls();
         try { await subscription.RefreshAsync(owner); }
@@ -84,7 +99,8 @@ public partial class MainPage : ContentPage
         var withinAllowance = active || selectedCount <= remaining;
         QuotaHint.IsVisible = !active && remaining > 0 && selectedCount > remaining;
         var price = subscription.Price;
-        Upgrade.IsVisible = idle && !storeBusy && details is not null && status.CanOfferUpgrade(selectedCount, active, price);
+        Upgrade.IsVisible = idle && details is not null && status.CanOfferUpgrade(selectedCount, active, price);
+        Upgrade.IsEnabled = !storeBusy;
         if (Upgrade.IsVisible) Upgrade.Text = F("UpgradePrice", price!);
         Save.IsVisible = !Upgrade.IsVisible;
         Save.IsEnabled = idle && details is not null && selectedCount > 0 && withinAllowance &&

@@ -36,7 +36,60 @@ public sealed class AllowanceTests
             Assert.True(await meter.TrySaveAsync(next, () => File.WriteAllTextAsync(next, "saved")));
             Assert.Equal(4, new FreeAllowance(dir.FullName, clock).GetStatus().Remaining);
             clock.Now = clock.Now.AddSeconds(-1);
-            Assert.Equal(new MonthlyAllowance(4, january.AddMonths(1)), meter.GetStatus());
+            Assert.Equal(new MonthlyAllowance(4, january), meter.GetStatus());
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CorrectingAFutureClockPreservesSpentCreditsAndResetsNextMonth(bool readStatusFirst)
+    {
+        var clock = new TestClock(new DateTimeOffset(2027, 9, 14, 8, 0, 0, TimeSpan.Zero));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var meter = new FreeAllowance(dir.FullName, clock);
+            for (var i = 0; i < FreeAllowance.Limit; i++)
+            {
+                var path = Path.Combine(dir.FullName, $"future-{i}");
+                Assert.True(await meter.TrySaveAsync(path, () => File.WriteAllTextAsync(path, "saved")));
+            }
+            clock.Now = clock.Now.AddMonths(-6);
+            if (readStatusFirst)
+                Assert.Equal(new MonthlyAllowance(0, new DateOnly(2027, 4, 1)), meter.GetStatus());
+            else
+                Assert.False(await meter.TrySaveAsync(Path.Combine(dir.FullName, "blocked"), () => throw new InvalidOperationException()));
+
+            // No intervening save to persist a correction. A new window must still reset in April.
+            clock.Now = new DateTimeOffset(2027, 4, 1, 0, 0, 0, TimeSpan.Zero);
+            var reopened = new FreeAllowance(dir.FullName, clock);
+            Assert.Equal(new MonthlyAllowance(5, new DateOnly(2027, 5, 1)), reopened.GetStatus());
+            var next = Path.Combine(dir.FullName, "next");
+            Assert.True(await reopened.TrySaveAsync(next, () => File.WriteAllTextAsync(next, "saved")));
+            Assert.Equal(4, reopened.GetStatus().Remaining);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CorrectingTheClockKeepsAnInterruptedReservation(bool completed)
+    {
+        var clock = new TestClock(new DateTimeOffset(2027, 3, 12, 12, 0, 0, TimeSpan.Zero));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var file = Path.Combine(dir.FullName, "audio.m4a");
+            if (completed) await File.WriteAllTextAsync(file, "saved");
+            var journal = Path.Combine(dir.FullName, "usage.json");
+            await File.WriteAllTextAsync(journal, JsonSerializer.Serialize(new { Used = 4, Pending = file, Month = new DateOnly(2027, 9, 1) }));
+            var meter = new FreeAllowance(dir.FullName, clock);
+            var expected = new MonthlyAllowance(completed ? 0 : 1, new DateOnly(2027, 4, 1));
+            Assert.Equal(expected, meter.GetStatus());
+            Assert.Equal(expected, new FreeAllowance(dir.FullName, clock).GetStatus());
         }
         finally { dir.Delete(true); }
     }
