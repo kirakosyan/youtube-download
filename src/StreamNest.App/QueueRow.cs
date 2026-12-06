@@ -40,9 +40,9 @@ public sealed class QueueRow(DownloadLink link) : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new(nameof(Title)));
     }
 
-    internal DownloadOption? Estimate(DownloadSettings? settings)
+    internal DownloadOption? Estimate(DownloadSettings? settings, bool isBatch = false)
     {
-        var option = Media is null ? null : settings?.Match(Media);
+        var option = Media is null ? null : settings?.Match(Media, isBatch);
         EstimatedBytes = option?.EstimateBytes(Duration);
         return option;
     }

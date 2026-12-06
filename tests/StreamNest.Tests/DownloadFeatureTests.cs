@@ -77,6 +77,7 @@ public class DownloadFeatureTests
     [Theory]
     [InlineData("m4a", 129, 130, 48, 130)]
     [InlineData("webm", 129, 130, 128, 128)]
+    [InlineData("webm", 50, 65, 54, 0)]
     [InlineData("m4a", 129, 192, 48, 48)]
     [InlineData("m4a", 129, 192, 160, 0)]
     [InlineData("mp3", 128, 130, 96, 96)]
@@ -85,8 +86,11 @@ public class DownloadFeatureTests
         DownloadOption Option(int kbps) => new(MediaKind.Audio, format, $"{kbps} kb/s",
             new AudioOnlyStreamInfo("track", Container.Mp4, new(10000), new(1000L * kbps), "aac", null, null));
         var settings = new DownloadSettings(MediaKind.Audio, format, Option(target).Quality, null, null, false);
-        Assert.Equal(expected == 0 ? null : Option(expected).Quality,
-            settings.Match(new MediaDetails("Next video", "Channel", [Option(high), Option(low)]))?.Quality);
+        var details = new MediaDetails("Next video", "Channel", [Option(high), Option(low)]);
+        var expectedQuality = expected == 0 ? null : $"{expected} kb/s";
+        Assert.Equal(expectedQuality, settings.Match(details)?.Quality);
+        if (format != "m4a")
+            Assert.Equal(expectedQuality, settings.SelectOptions(details, isBatch: true)?.Option.Quality);
     }
 
     [Fact]

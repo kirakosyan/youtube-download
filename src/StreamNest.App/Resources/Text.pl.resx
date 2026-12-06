@@ -107,4 +107,5 @@
   <data name="PartialDuration" xml:space="preserve"><value>Czas trwania {1} z {2} plików: {0}</value></data>
   <data name="SizeNotChecked" xml:space="preserve"><value>Nie sprawdzono rozmiaru</value></data>
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Nie znaleziono formatów dla pierwszych wybranych plików. Wybierz inne pliki do podglądu.</value></data>
+  <data name="BatchM4aQuality" xml:space="preserve"><value>Przy każdym pliku widać przepływność M4A najbliższą wybranej wartości.</value></data>
 </root>

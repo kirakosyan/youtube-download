@@ -107,4 +107,5 @@
   <data name="PartialDuration" xml:space="preserve"><value>ระยะเวลา {0} สำหรับ {1} จาก {2} ไฟล์</value></data>
   <data name="SizeNotChecked" xml:space="preserve"><value>ยังไม่ได้ตรวจสอบขนาด</value></data>
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>ไม่พบรูปแบบสำหรับไฟล์แรก ๆ ที่เลือก โปรดเลือกไฟล์อื่นเพื่อดูตัวอย่าง</value></data>
+  <data name="BatchM4aQuality" xml:space="preserve"><value>แต่ละไฟล์จะแสดงบิตเรต M4A ที่ใกล้เคียงกับค่าที่เลือกที่สุด</value></data>
 </root>

@@ -16,6 +16,7 @@ public partial class MainPage
     private CancellationTokenSource? batchInspection;
     private List<QueueRow> previewScope = [];
     private int selectedCount;
+    private string? m4aTargetQuality;
     private static string F(string key, params object[] values) => string.Format(Strings.Culture, T(key), values);
 
     private string SelectionSummary()
@@ -49,10 +50,12 @@ public partial class MainPage
             StopBatchInspection();
             RefreshSelection();
             if (previewRow?.Selected != true)
-                await InspectSelectionAsync();
+                await InspectSelectionAsync(SelectedSettings);
             else
             {
-                UpdateSize();
+                populating = true;
+                try { ListQualities(Qualities.SelectedItem as string); }
+                finally { populating = false; }
                 StartBatchInspection();
             }
             UpdateControls();
@@ -60,18 +63,18 @@ public partial class MainPage
         await Navigation.PushModalAsync(page);
     }
 
-    private async Task InspectSelectionAsync()
+    private async Task InspectSelectionAsync(DownloadSettings? preferred)
     {
         using var cts = new CancellationTokenSource();
         operation = cts;
         UpdateControls();
-        try { await LoadPreviewAsync(cts.Token); }
+        try { await LoadPreviewAsync(cts.Token, preferred); }
         catch (OperationCanceledException) { SetNotice("Cancelled"); }
         catch (Exception) { SetNotice("InspectError", true); }
         finally { operation = null; UpdateControls(); }
     }
 
-    private async Task LoadPreviewAsync(CancellationToken ct)
+    private async Task LoadPreviewAsync(CancellationToken ct, DownloadSettings? preferred = null)
     {
         details = null;
         previewRow = null;
@@ -87,7 +90,7 @@ public partial class MainPage
             if (item.Media is not { Options.Count: > 0 } media) continue;
             details = media;
             previewRow = item;
-            PopulatePreview();
+            PopulatePreview(preferred);
             ClearNotice();
             StartBatchInspection(previewScope.Skip(index + 1));
             return;
@@ -159,26 +162,26 @@ public partial class MainPage
         }
     }
 
-    private void PopulatePreview()
+    private void PopulatePreview(DownloadSettings? preferred = null)
     {
         if (details is null) return;
         previewCulture = Strings.Culture.Name;
         populating = true;
         try
         {
+            preferred ??= retryJob?.Settings;
             var languages = details.AllAudioLanguages.Where(o => o.AudioLanguageCode != null).DistinctBy(o => o.AudioLanguageCode).ToList();
             languageCodes = [null, .. languages.Select(o => o.AudioLanguageCode)];
             AudioLanguages.ItemsSource = new[] { T("SourceDefault") }.Concat(languages.Select(o => o.AudioLanguageName)).ToList();
-            AudioLanguages.SelectedIndex = Math.Max(0, languageCodes.IndexOf(retryJob?.Settings.AudioLanguage));
+            AudioLanguages.SelectedIndex = Math.Max(0, languageCodes.IndexOf(preferred?.AudioLanguage));
             LanguagePanel.IsVisible = languages.Count > 0 && (rows.Count > 1 || languages.Count > 1 ||
                 languages[0].AudioLanguageCode != details.Options[0].AudioLanguageCode);
             CaptionPicker.ItemsSource = new[] { T("CaptionOff") }.Concat(details.Captions.Select(x =>
                 x.IsAutomatic ? F("AutoCaption", x.Name) : x.Name)).ToList();
-            var retry = retryJob?.Settings;
-            CaptionPicker.SelectedIndex = retry?.CaptionCode is null ? 0 : 1 + details.Captions.ToList()
-                .FindIndex(x => x.Code == retry.CaptionCode && x.IsAutomatic == retry.AutomaticCaption);
+            CaptionPicker.SelectedIndex = preferred?.CaptionCode is null ? 0 : 1 + details.Captions.ToList()
+                .FindIndex(x => x.Code == preferred.CaptionCode && x.IsAutomatic == preferred.AutomaticCaption);
             CaptionPanel.IsVisible = kind == MediaKind.Video && details.Captions.Count > 0;
-            SetFormats(retry?.Format, retry?.Quality);
+            SetFormats(preferred?.Format, preferred?.Quality);
             OptionsCard.IsVisible = true;
         }
         finally { populating = false; }
@@ -202,7 +205,7 @@ public partial class MainPage
     {
         if (populating || details is null) return;
         populating = true;
-        try { SetFormats(Formats.SelectedItem as string, (Qualities.SelectedItem as DownloadOption)?.Quality); }
+        try { SetFormats(Formats.SelectedItem as string, Qualities.SelectedItem as string); }
         finally { populating = false; }
         UpdateControls();
     }
@@ -221,28 +224,44 @@ public partial class MainPage
     {
         var format = Formats.SelectedItem as string;
         var options = LanguageOptions.Where(o => o.Extension.Equals(format, StringComparison.OrdinalIgnoreCase)).ToList();
+        var isM4a = DownloadSettings.IsM4a(kind, format);
+        if (isM4a) preferred = m4aTargetQuality ?? preferred;
         preferred ??= Preferences.Default.Get($"quality-{kind}-{format}", "");
-        Qualities.ItemsSource = options;
-        Qualities.SelectedItem = DownloadSettings.MatchQuality(options, kind, format ?? "", preferred) ?? options.FirstOrDefault();
+        var (choices, selected) = DownloadSettings.QualityChoices(options, kind, format ?? "", preferred, selectedCount > 1);
+        // A single-file picker displays the actual track. Keep the target for later batch selections.
+        if (isM4a && selected is not null)
+            m4aTargetQuality = selectedCount > 1 || preferred.Length == 0 ? selected : preferred;
+        Qualities.ItemsSource = choices;
+        Qualities.SelectedItem = selected;
         UpdateSize();
     }
 
     private void QualityChanged(object? sender, EventArgs e)
     {
-        if (populating || Qualities.SelectedItem is not DownloadOption option) return;
-        Preferences.Default.Set($"quality-{kind}-{Formats.SelectedItem}", option.Quality);
+        if (populating || Qualities.SelectedItem is not string quality) return;
+        if (DownloadSettings.IsM4a(kind, Formats.SelectedItem as string)) m4aTargetQuality = quality;
+        Preferences.Default.Set($"quality-{kind}-{Formats.SelectedItem}", quality);
         UpdateSize();
         UpdateControls();
+    }
+
+    private DownloadSettings? SelectedSettings
+    {
+        get
+        {
+            if (Formats.SelectedItem is not string format || Qualities.SelectedItem is not string quality) return null;
+            var caption = CaptionPicker.SelectedIndex > 0 ? details?.Captions.ElementAtOrDefault(CaptionPicker.SelectedIndex - 1) : null;
+            return new(kind, format.ToLowerInvariant(), quality, ChosenLanguage, caption?.Code, caption?.IsAutomatic ?? false);
+        }
     }
 
     private void UpdateSize(IEnumerable<QueueRow>? changed = null)
     {
         if (details is null) return;
-        var selected = Qualities.SelectedItem as DownloadOption;
-        var settings = selected is null ? null : new DownloadSettings(kind, selected.Extension, selected.Quality, ChosenLanguage, null, false);
+        var settings = SelectedSettings;
         foreach (var row in changed ?? rows)
         {
-            var option = row.Estimate(settings);
+            var option = row.Estimate(settings, isBatch: selectedCount > 1);
             var parts = new List<string>();
             if (row.Media is { Author.Length: > 0 } media) parts.Add(media.Author);
             if (row.Duration is { } duration) parts.Add(FormatDuration(duration));
@@ -259,7 +278,8 @@ public partial class MainPage
             var duration = FormatDuration(total.Duration);
             var durationLabel = total.KnownDurations == total.Count ? F("TotalDuration", duration) :
                 total.KnownDurations > 0 ? F("PartialDuration", duration, total.KnownDurations, total.Count) : null;
-            MediaByline.Text = durationLabel is null ? T("BatchQuality") : durationLabel + "  ·  " + T("BatchQuality");
+            var hint = T(DownloadSettings.IsM4a(kind, settings?.Format) ? "BatchM4aQuality" : "BatchQuality");
+            MediaByline.Text = durationLabel is null ? hint : durationLabel + "  ·  " + hint;
             PreviewSize.Text = total.KnownSizes == total.Count ? F("BatchSize", FormatSize(total.Bytes)) :
                 total.KnownSizes > 0 ? F("PartialSize", FormatSize(total.Bytes), total.KnownSizes, total.Count) :
                 T(previewScope.Any(row => row.InspectedAt is null) ? "EstimatePending" : "SizeUnavailable");
@@ -271,7 +291,7 @@ public partial class MainPage
             if (previewRow?.Duration is { } duration) bits.Add(FormatDuration(duration));
             if (details.Chapters.Count > 0 && kind == MediaKind.Audio) bits.Add(F("ChapterCount", details.Chapters.Count));
             MediaByline.Text = string.Join("  ·  ", bits);
-            PreviewSize.Text = selected?.EstimateBytes(previewRow?.Duration) is long bytes ? F("EstimatedSize", FormatSize(bytes)) : "";
+            PreviewSize.Text = previewRow?.EstimatedBytes is long bytes ? F("EstimatedSize", FormatSize(bytes)) : "";
         }
         MediaByline.IsVisible = MediaByline.Text.Length > 0;
         PreviewSize.IsVisible = PreviewSize.Text.Length > 0;

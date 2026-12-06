@@ -6,15 +6,35 @@ namespace StreamNest.App.Services;
 internal sealed record DownloadSettings(MediaKind Kind, string Format, string Quality, string? AudioLanguage,
     string? CaptionCode, bool AutomaticCaption)
 {
-    public DownloadOption? Match(MediaDetails details)
+    public DownloadOption? Match(MediaDetails details, bool isBatch = false)
     {
         var options = AudioLanguage is null ? details.Options :
             details.AllAudioLanguages.Where(x => x.AudioLanguageCode == AudioLanguage);
         var format = options.Where(x => x.Extension.Equals(Format, StringComparison.OrdinalIgnoreCase));
-        return MatchQuality(format, Kind, Format, Quality);
+        return MatchQuality(format, Kind, Format, Quality, closestM4a: isBatch && IsM4a(Kind, Format));
     }
 
-    internal static DownloadOption? MatchQuality(IEnumerable<DownloadOption> options, MediaKind kind, string format, string quality)
+    internal static bool IsM4a(MediaKind kind, string? format) =>
+        kind == MediaKind.Audio && string.Equals(format, "m4a", StringComparison.OrdinalIgnoreCase);
+
+    // The picker shows a target for an M4A batch, even when its first file lacks that exact bitrate.
+    internal static (List<string> Choices, string? Selected) QualityChoices(
+        IReadOnlyList<DownloadOption> options, MediaKind kind, string format, string preferred, bool isBatch)
+    {
+        var choices = options.Select(option => option.Quality).Distinct().ToList();
+        var m4a = IsM4a(kind, format);
+        var preferredRate = QualityRank(preferred).Level;
+        if (m4a && isBatch && choices.Count > 0 && !choices.Contains(preferred) &&
+            preferredRate > 0 && preferred == $"{preferredRate} kb/s")
+        {
+            choices.Add(preferred);
+            choices = choices.OrderByDescending(choice => QualityRank(choice).Level).ToList();
+            return (choices, preferred);
+        }
+        return (choices, MatchQuality(options, kind, format, preferred, closestM4a: m4a)?.Quality ?? choices.FirstOrDefault());
+    }
+
+    private static DownloadOption? MatchQuality(IEnumerable<DownloadOption> options, MediaKind kind, string format, string quality, bool closestM4a)
     {
         var target = QualityRank(quality);
         if (target.Level <= 0) return null;
@@ -22,7 +42,8 @@ internal sealed record DownloadSettings(MediaKind Kind, string Format, string Qu
         // Native streams in the same encoding tier can vary slightly in average bitrate between videos.
         var tolerance = nativeAudio ? Math.Max(2, target.Level / 20) : 0;
         return options.Select(option => (Option: option, Rank: QualityRank(option.Quality)))
-            .Where(x => x.Rank.CompareTo(target) <= 0 || (nativeAudio && x.Rank.Level - target.Level <= tolerance))
+            .Where(x => x.Rank.Level > 0 && (closestM4a || x.Rank.CompareTo(target) <= 0 ||
+                (nativeAudio && x.Rank.Level - target.Level <= tolerance)))
             .OrderBy(x => Math.Abs(x.Rank.Level - target.Level))
             .ThenBy(x => x.Rank.Level > target.Level)
             .ThenByDescending(x => x.Rank.FrameRate)
@@ -31,7 +52,7 @@ internal sealed record DownloadSettings(MediaKind Kind, string Format, string Qu
 
     public (DownloadOption Option, CaptionChoice? Caption, bool CaptionsMissing)? SelectOptions(MediaDetails details, bool isBatch)
     {
-        var option = Match(details);
+        var option = Match(details, isBatch);
         var caption = CaptionCode is null ? null :
             details.Captions.FirstOrDefault(x => x.Code == CaptionCode && x.IsAutomatic == AutomaticCaption);
         var missing = CaptionCode is not null && caption is null;
