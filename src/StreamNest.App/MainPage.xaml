@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:core="clr-namespace:StreamNest.Core;assembly=StreamNest.Core" x:Class="StreamNest.App.MainPage"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:core="clr-namespace:StreamNest.Core;assembly=StreamNest.Core" xmlns:local="clr-namespace:StreamNest.App" x:Class="StreamNest.App.MainPage"
              BackgroundColor="{DynamicResource PageColor}">
   <Grid RowDefinitions="Auto,*">
     <Border Grid.Row="0" StrokeShape="Rectangle" StrokeThickness="0" Padding="28,12">
@@ -55,6 +55,17 @@
               <Picker Grid.Row="1" Grid.Column="1" x:Name="Qualities" ItemDisplayBinding="{Binding Quality, x:DataType=core:DownloadOption}" SelectedIndexChanged="QualityChanged" SemanticProperties.Description="{DynamicResource Quality}"/>
             </Grid>
             <Label x:Name="PreviewSize" FontSize="13"/>
+            <CollectionView x:Name="BatchFiles" IsVisible="False" SelectionMode="None" HeightRequest="180"
+                            VerticalScrollBarVisibility="Always" SemanticProperties.Description="{DynamicResource SelectedFiles}">
+              <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:QueueRow">
+                  <VerticalStackLayout Padding="0,4,14,6" Spacing="2">
+                    <Label Text="{Binding Title}" FontAttributes="Bold" LineBreakMode="WordWrap"/>
+                    <Label Text="{Binding PreviewText}" FontSize="12" TextColor="{DynamicResource MutedInk}"/>
+                  </VerticalStackLayout>
+                </DataTemplate>
+              </CollectionView.ItemTemplate>
+            </CollectionView>
             <VerticalStackLayout x:Name="CaptionPanel" IsVisible="False" Spacing="2">
               <Label Text="{DynamicResource Captions}" Style="{StaticResource Field}"/>
               <Picker x:Name="CaptionPicker" SemanticProperties.Description="{DynamicResource Captions}"/>

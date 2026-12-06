@@ -13,7 +13,8 @@ public partial class MainPage
     private List<string?> languageCodes = [];
     private bool populating;
     private string? previewCulture;
-    private DateTimeOffset inspectedAt;
+    private CancellationTokenSource? batchInspection;
+    private List<QueueRow> previewScope = [];
     private int selectedCount;
     private static string F(string key, params object[] values) => string.Format(Strings.Culture, T(key), values);
 
@@ -45,12 +46,15 @@ public partial class MainPage
         page.Disappearing += async (_, _) =>
         {
             Rights.IsChecked = false;
-            selectedCount = rows.Count(r => r.Selected);
-            QueueCount.Text = SelectionSummary();
+            StopBatchInspection();
+            RefreshSelection();
             if (previewRow?.Selected != true)
                 await InspectSelectionAsync();
             else
+            {
                 UpdateSize();
+                StartBatchInspection();
+            }
             UpdateControls();
         };
         await Navigation.PushModalAsync(page);
@@ -74,24 +78,85 @@ public partial class MainPage
         OptionsCard.IsVisible = false;
         if (selectedCount == 0) { ClearNotice(); return; }
         SetNotice("Inspecting");
-        foreach (var item in rows.Where(r => r.Selected))
+        for (var index = 0; index < previewScope.Count; index++)
         {
             ct.ThrowIfCancellationRequested();
-            try
-            {
-                var media = await Downloader.InspectDetailsAsync(item.Url, ct);
-                if (media.Options.Count == 0) continue;
-                details = media;
-            }
-            catch (Exception) when (!ct.IsCancellationRequested && selectedCount > 1) { continue; }
+            var item = previewScope[index];
+            if (item.NeedsPreview)
+                await InspectRowAsync(item, ct, tolerateFailure: selectedCount > 1);
+            if (item.Media is not { Options.Count: > 0 } media) continue;
+            details = media;
             previewRow = item;
-            inspectedAt = DateTimeOffset.UtcNow;
-            item.Title = details.Title;
             PopulatePreview();
             ClearNotice();
+            StartBatchInspection(previewScope.Skip(index + 1));
             return;
         }
-        SetNotice("NoFormats", true);
+        SetNotice(selectedCount > previewScope.Count ? "ChooseOtherPreviewItems" : "NoFormats", true);
+    }
+
+    private void RefreshSelection()
+    {
+        var selected = rows.Where(row => row.Selected).ToList();
+        previewScope = BatchEstimate.AutomaticPreview(selected);
+        selectedCount = selected.Count;
+        QueueCount.Text = SelectionSummary();
+        BatchFiles.ItemsSource = selectedCount > 1 ? selected : null;
+        BatchFiles.IsVisible = selectedCount > 1;
+    }
+
+    private async Task InspectRowAsync(QueueRow row, CancellationToken ct, bool tolerateFailure)
+    {
+        MediaDetails? media;
+        try { media = await Downloader.InspectDetailsAsync(row.Url, ct); }
+        catch (Exception) when (tolerateFailure) { media = null; }
+        ct.ThrowIfCancellationRequested();
+        row.SetMedia(media);
+    }
+
+    private void StopBatchInspection()
+    {
+        batchInspection?.Cancel();
+        batchInspection = null;
+    }
+
+    private void StartBatchInspection(IEnumerable<QueueRow>? candidates = null)
+    {
+        StopBatchInspection();
+        if (selectedCount == 0 || (selectedCount == 1 && details is not null)) return;
+        var pending = (candidates ?? previewScope).Where(row => row.NeedsPreview).ToArray();
+        if (pending.Length == 0) return;
+        var cts = new CancellationTokenSource();
+        batchInspection = cts;
+        _ = InspectBatchAsync(pending, cts);
+    }
+
+    private async Task InspectBatchAsync(QueueRow[] pending, CancellationTokenSource cts)
+    {
+        try
+        {
+            // Limit concurrent source requests. The selectors and download button stay usable during inspection.
+            foreach (var group in pending.Chunk(3))
+            {
+                cts.Token.ThrowIfCancellationRequested();
+                await Task.WhenAll(group.Select(row => InspectRowAsync(row, cts.Token, tolerateFailure: true)));
+                cts.Token.ThrowIfCancellationRequested();
+                if (details is null && group.FirstOrDefault(row => row.Selected && row.Media is { Options.Count: > 0 }) is { } first)
+                {
+                    previewRow = first;
+                    details = first.Media;
+                    PopulatePreview();
+                    UpdateControls();
+                }
+                else UpdateSize(group);
+            }
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested) { }
+        finally
+        {
+            if (batchInspection == cts) batchInspection = null;
+            cts.Dispose();
+        }
     }
 
     private void PopulatePreview()
@@ -101,12 +166,6 @@ public partial class MainPage
         populating = true;
         try
         {
-            MediaTitle.Text = details.Title;
-            var bits = new List<string> { details.Author };
-            if (details.Duration is { } duration)
-                bits.Add(duration.ToString(duration.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss", Strings.Culture));
-            if (details.Chapters.Count > 0 && kind == MediaKind.Audio) bits.Add(F("ChapterCount", details.Chapters.Count));
-            MediaByline.Text = string.Join("  ·  ", bits);
             var languages = details.AllAudioLanguages.Where(o => o.AudioLanguageCode != null).DistinctBy(o => o.AudioLanguageCode).ToList();
             languageCodes = [null, .. languages.Select(o => o.AudioLanguageCode)];
             AudioLanguages.ItemsSource = new[] { T("SourceDefault") }.Concat(languages.Select(o => o.AudioLanguageName)).ToList();
@@ -176,19 +235,55 @@ public partial class MainPage
         UpdateControls();
     }
 
-    private void UpdateSize()
+    private void UpdateSize(IEnumerable<QueueRow>? changed = null)
     {
-        var bytes = (Qualities.SelectedItem as DownloadOption)?.EstimateBytes(details?.Duration);
-        var size = bytes switch
+        if (details is null) return;
+        var selected = Qualities.SelectedItem as DownloadOption;
+        var settings = selected is null ? null : new DownloadSettings(kind, selected.Extension, selected.Quality, ChosenLanguage, null, false);
+        foreach (var row in changed ?? rows)
         {
-            null => null,
-            >= 1_000_000_000 => string.Format(Strings.Culture, "{0:0.#} GB", bytes / 1_000_000_000d),
-            _ => string.Format(Strings.Culture, "{0:0.#} MB", bytes / 1_000_000d)
-        };
-        var estimate = size is null ? "" : F("EstimatedSize", size);
-        PreviewSize.Text = selectedCount > 1 ? string.Join("  ·  ", new[] { estimate, T("BatchQuality") }.Where(x => x.Length > 0)) : estimate;
+            var option = row.Estimate(settings);
+            var parts = new List<string>();
+            if (row.Media is { Author.Length: > 0 } media) parts.Add(media.Author);
+            if (row.Duration is { } duration) parts.Add(FormatDuration(duration));
+            if (option is not null) parts.Add(option.Quality);
+            var unavailable = option is null && row.Media is not null ? "FormatUnavailable" : "SizeUnavailable";
+            parts.Add(row.EstimatedBytes is long size ? FormatSize(size) : row.InspectedAt is null
+                ? T(previewScope.Contains(row) ? "EstimatePending" : "SizeNotChecked") : T(unavailable));
+            row.PreviewText = string.Join("  ·  ", parts);
+        }
+        if (selectedCount > 1)
+        {
+            var total = BatchEstimate.For(rows);
+            MediaTitle.Text = T("SelectedFiles");
+            var duration = FormatDuration(total.Duration);
+            var durationLabel = total.KnownDurations == total.Count ? F("TotalDuration", duration) :
+                total.KnownDurations > 0 ? F("PartialDuration", duration, total.KnownDurations, total.Count) : null;
+            MediaByline.Text = durationLabel is null ? T("BatchQuality") : durationLabel + "  ·  " + T("BatchQuality");
+            PreviewSize.Text = total.KnownSizes == total.Count ? F("BatchSize", FormatSize(total.Bytes)) :
+                total.KnownSizes > 0 ? F("PartialSize", FormatSize(total.Bytes), total.KnownSizes, total.Count) :
+                T(previewScope.Any(row => row.InspectedAt is null) ? "EstimatePending" : "SizeUnavailable");
+        }
+        else
+        {
+            MediaTitle.Text = details.Title;
+            var bits = new List<string> { details.Author };
+            if (previewRow?.Duration is { } duration) bits.Add(FormatDuration(duration));
+            if (details.Chapters.Count > 0 && kind == MediaKind.Audio) bits.Add(F("ChapterCount", details.Chapters.Count));
+            MediaByline.Text = string.Join("  ·  ", bits);
+            PreviewSize.Text = selected?.EstimateBytes(previewRow?.Duration) is long bytes ? F("EstimatedSize", FormatSize(bytes)) : "";
+        }
+        MediaByline.IsVisible = MediaByline.Text.Length > 0;
         PreviewSize.IsVisible = PreviewSize.Text.Length > 0;
     }
+
+    private static string FormatSize(long bytes) => bytes >= 1_000_000_000
+        ? string.Format(Strings.Culture, "{0:0.#} GB", bytes / 1_000_000_000d)
+        : string.Format(Strings.Culture, "{0:0.#} MB", bytes / 1_000_000d);
+
+    private static string FormatDuration(TimeSpan duration) => duration.TotalHours >= 1
+        ? string.Format(Strings.Culture, "{0}:{1:00}:{2:00}", (long)duration.TotalHours, duration.Minutes, duration.Seconds)
+        : duration.ToString(@"m\:ss", Strings.Culture);
 
     private async Task ProcessQueueAsync(DownloadSettings settings, CancellationTokenSource cts)
     {
@@ -227,9 +322,10 @@ public partial class MainPage
                     Transfer.Progress = 0;
                     Notice.IsVisible = true;
                     Notice.Text = F("QueueProgress", saved + failed + 1, jobs.Count, job.Title);
-                    // Other entries are inspected just before transfer so signed source URLs stay fresh.
-                    var freshPreview = row == previewRow && DateTimeOffset.UtcNow - inspectedAt < TimeSpan.FromMinutes(5);
-                    var media = freshPreview && details != null ? details : await Downloader.InspectDetailsAsync(job.Url, cts.Token);
+                    // Only reuse recent manifests because signed stream URLs expire.
+                    var media = row.Media is { } cached && DateTimeOffset.UtcNow - row.InspectedAt < TimeSpan.FromMinutes(5)
+                        ? cached : await Downloader.InspectDetailsAsync(job.Url, cts.Token);
+                    if (!ReferenceEquals(media, row.Media)) row.SetMedia(media);
                     error = "OptionsUnavailable";
                     var (option, caption, captionsMissing) = settings.SelectOptions(media, jobs.Count > 1)
                         ?? throw new InvalidOperationException();
@@ -287,8 +383,15 @@ public partial class MainPage
             try { history.CancelUnstarted(jobs.Skip(started).Select(item => item.Job)); }
             finally { foreach (var lease in leases) lease.Dispose(); }
             retryJob = null;
-            selectedCount = rows.Count(r => r.Selected);
-            if (rows.Count > 1) QueueCount.Text = SelectionSummary();
+            RefreshSelection();
+            if (rows.Count > 1)
+            {
+                previewRow = rows.FirstOrDefault(row => row.Selected && row.Media is { Options.Count: > 0 });
+                details = previewRow?.Media;
+                OptionsCard.IsVisible = details is not null;
+                if (details is not null) PopulatePreview();
+                StartBatchInspection();
+            }
             Rights.IsChecked = false;
             if (offerRating)
             {

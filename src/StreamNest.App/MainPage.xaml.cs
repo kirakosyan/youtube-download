@@ -107,11 +107,15 @@ public partial class MainPage : ContentPage
     private void PlaylistChanged(object? sender, CheckedChangedEventArgs e) => ResetSelection();
     private void ResetSelection()
     {
+        StopBatchInspection();
         details = null;
         savedPath = null;
         previewRow = null;
         selectedCount = 0;
+        previewScope.Clear();
         rows.Clear();
+        BatchFiles.ItemsSource = null;
+        BatchFiles.IsVisible = false;
         QueueBar.IsVisible = false;
         OptionsCard.IsVisible = Actions.IsVisible = false;
         Qualities.ItemsSource = null;
@@ -145,9 +149,8 @@ public partial class MainPage : ContentPage
         {
             await foreach (var item in links.ExpandAsync(LinkInput.Text ?? "", cts.Token, IncludePlaylist.IsChecked))
                 rows.Add(new QueueRow(item));
-            selectedCount = rows.Count;
             QueueBar.IsVisible = rows.Count > 1;
-            QueueCount.Text = SelectionSummary();
+            RefreshSelection();
             if (rows.Count == 0) { SetNotice("EmptyPlaylist", true); return; }
             await LoadPreviewAsync(cts.Token);
         }
@@ -181,6 +184,7 @@ public partial class MainPage : ContentPage
     private async void SaveClicked(object? sender, EventArgs e)
     {
         if (operation is not null || buying || !Rights.IsChecked || details is null || Qualities.SelectedItem is not DownloadOption selected) return;
+        StopBatchInspection();
         using var cts = new CancellationTokenSource();
         operation = cts;
         savedPath = null;

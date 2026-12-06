@@ -97,4 +97,14 @@
   <data name="EmptyPlaylist" xml:space="preserve"><value>Diese Playlist enthält keine verfügbaren Videos.</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>Dieser Eintrag wurde bereits gespeichert.</value></data>
   <data name="IncludePlaylist" xml:space="preserve"><value>Verknüpfte Playlist einbeziehen</value></data>
+  <data name="SelectedFiles" xml:space="preserve"><value>Ausgewählte Dateien</value></data>
+  <data name="TotalDuration" xml:space="preserve"><value>Gesamtdauer {0}</value></data>
+  <data name="BatchSize" xml:space="preserve"><value>Geschätzte Gesamtgröße {0}</value></data>
+  <data name="PartialSize" xml:space="preserve"><value>{0} geschätzt für {1} von {2} Dateien</value></data>
+  <data name="EstimatePending" xml:space="preserve"><value>Größe wird ermittelt…</value></data>
+  <data name="SizeUnavailable" xml:space="preserve"><value>Größe unbekannt</value></data>
+  <data name="FormatUnavailable" xml:space="preserve"><value>Format nicht verfügbar</value></data>
+  <data name="PartialDuration" xml:space="preserve"><value>Dauer für {1} von {2} Dateien: {0}</value></data>
+  <data name="SizeNotChecked" xml:space="preserve"><value>Größe nicht geprüft</value></data>
+  <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Für die ersten ausgewählten Dateien wurden keine Formate gefunden. Wähle andere Dateien für die Vorschau aus.</value></data>
 </root>

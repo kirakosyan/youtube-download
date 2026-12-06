@@ -97,4 +97,14 @@
   <data name="EmptyPlaylist" xml:space="preserve"><value>इस प्लेलिस्ट में कोई उपलब्ध वीडियो नहीं है।</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>यह आइटम पहले ही सहेजा जा चुका है।</value></data>
   <data name="IncludePlaylist" xml:space="preserve"><value>लिंक की गई प्लेलिस्ट शामिल करें</value></data>
+  <data name="SelectedFiles" xml:space="preserve"><value>चुनी गई फ़ाइलें</value></data>
+  <data name="TotalDuration" xml:space="preserve"><value>कुल अवधि {0}</value></data>
+  <data name="BatchSize" xml:space="preserve"><value>अनुमानित कुल आकार {0}</value></data>
+  <data name="PartialSize" xml:space="preserve"><value>{2} में से {1} फ़ाइलों का अनुमानित आकार {0}</value></data>
+  <data name="EstimatePending" xml:space="preserve"><value>आकार की जाँच हो रही है…</value></data>
+  <data name="SizeUnavailable" xml:space="preserve"><value>आकार उपलब्ध नहीं है</value></data>
+  <data name="FormatUnavailable" xml:space="preserve"><value>फ़ॉर्मैट उपलब्ध नहीं है</value></data>
+  <data name="PartialDuration" xml:space="preserve"><value>{2} में से {1} फ़ाइलों की अवधि {0}</value></data>
+  <data name="SizeNotChecked" xml:space="preserve"><value>आकार की जाँच नहीं हुई</value></data>
+  <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>पहले चुनी गई फ़ाइलों के लिए कोई फ़ॉर्मैट नहीं मिला। प्रीव्यू देखने के लिए दूसरी फ़ाइलें चुनें।</value></data>
 </root>

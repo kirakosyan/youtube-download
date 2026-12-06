@@ -97,4 +97,14 @@
   <data name="EmptyPlaylist" xml:space="preserve"><value>Playlist ini tidak berisi video yang tersedia.</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>Item ini sudah disimpan.</value></data>
   <data name="IncludePlaylist" xml:space="preserve"><value>Sertakan playlist tertaut</value></data>
+  <data name="SelectedFiles" xml:space="preserve"><value>File terpilih</value></data>
+  <data name="TotalDuration" xml:space="preserve"><value>Durasi total {0}</value></data>
+  <data name="BatchSize" xml:space="preserve"><value>Perkiraan ukuran total {0}</value></data>
+  <data name="PartialSize" xml:space="preserve"><value>Perkiraan {0} untuk {1} dari {2} file</value></data>
+  <data name="EstimatePending" xml:space="preserve"><value>Memeriksa ukuran…</value></data>
+  <data name="SizeUnavailable" xml:space="preserve"><value>Ukuran tidak tersedia</value></data>
+  <data name="FormatUnavailable" xml:space="preserve"><value>Format tidak tersedia</value></data>
+  <data name="PartialDuration" xml:space="preserve"><value>Durasi {1} dari {2} file: {0}</value></data>
+  <data name="SizeNotChecked" xml:space="preserve"><value>Ukuran belum diperiksa</value></data>
+  <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Format tidak ditemukan untuk file-file pertama yang dipilih. Pilih file lain untuk melihat pratinjau.</value></data>
 </root>

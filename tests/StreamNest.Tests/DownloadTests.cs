@@ -55,6 +55,20 @@ public sealed class DownloadTests
     }
 
     [LiveFact]
+    public async Task MarkVeynUploadsIncludeDurationBeforeStreamInspection()
+    {
+        const string playlist = "https://www.youtube.com/playlist?list=UUJZ74cLXJDdVkAdWfSUdYTw";
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+        var uploads = new List<DownloadLink>();
+        await foreach (var link in new DownloadLinks().ExpandAsync(playlist, timeout.Token))
+        {
+            uploads.Add(link);
+            if (uploads.Count == 12) break;
+        }
+        Assert.Contains(uploads, link => link.Duration > TimeSpan.Zero);
+    }
+
+    [LiveFact]
     public async Task MarkVeynShortDownloadsAudioAndVideo()
     {
         const string link = "https://www.youtube.com/shorts/" + VideoId;

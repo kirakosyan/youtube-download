@@ -97,4 +97,14 @@
   <data name="EmptyPlaylist" xml:space="preserve"><value>เพลย์ลิสต์นี้ไม่มีวิดีโอที่พร้อมใช้งาน</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>บันทึกรายการนี้แล้ว</value></data>
   <data name="IncludePlaylist" xml:space="preserve"><value>รวมเพลย์ลิสต์ที่ลิงก์ไว้</value></data>
+  <data name="SelectedFiles" xml:space="preserve"><value>ไฟล์ที่เลือก</value></data>
+  <data name="TotalDuration" xml:space="preserve"><value>ระยะเวลารวม {0}</value></data>
+  <data name="BatchSize" xml:space="preserve"><value>ขนาดรวมโดยประมาณ {0}</value></data>
+  <data name="PartialSize" xml:space="preserve"><value>ประมาณ {0} สำหรับ {1} จาก {2} ไฟล์</value></data>
+  <data name="EstimatePending" xml:space="preserve"><value>กำลังตรวจสอบขนาด…</value></data>
+  <data name="SizeUnavailable" xml:space="preserve"><value>ไม่ทราบขนาด</value></data>
+  <data name="FormatUnavailable" xml:space="preserve"><value>ไม่มีรูปแบบที่เลือก</value></data>
+  <data name="PartialDuration" xml:space="preserve"><value>ระยะเวลา {0} สำหรับ {1} จาก {2} ไฟล์</value></data>
+  <data name="SizeNotChecked" xml:space="preserve"><value>ยังไม่ได้ตรวจสอบขนาด</value></data>
+  <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>ไม่พบรูปแบบสำหรับไฟล์แรก ๆ ที่เลือก โปรดเลือกไฟล์อื่นเพื่อดูตัวอย่าง</value></data>
 </root>

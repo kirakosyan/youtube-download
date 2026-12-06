@@ -10,11 +10,12 @@
     <CollectionView Grid.Row="2" x:Name="Rows" SelectionMode="None">
       <CollectionView.ItemTemplate><DataTemplate x:DataType="local:QueueRow">
         <Border Padding="10,5" Margin="0,0,5,5">
-          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-            <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" SemanticProperties.Description="{Binding Title}"/>
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+            <CheckBox Grid.RowSpan="2" IsChecked="{Binding Selected, Mode=TwoWay}" SemanticProperties.Description="{Binding Title}"/>
             <Label Grid.Column="1" Text="{Binding Title}" VerticalOptions="Center" LineBreakMode="WordWrap">
               <Label.GestureRecognizers><TapGestureRecognizer Tapped="ToggleClicked"/></Label.GestureRecognizers>
             </Label>
+            <Label Grid.Column="1" Grid.Row="1" Text="{Binding PreviewText}" FontSize="12" TextColor="{DynamicResource MutedInk}"/>
           </Grid>
         </Border>
       </DataTemplate></CollectionView.ItemTemplate>
