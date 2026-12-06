@@ -1,20 +1,6 @@
 using StreamNest.App.Services;
-using StreamNest.Core;
 
 namespace StreamNest.App;
-
-public sealed class QueueRow(DownloadLink link) : BindableObject
-{
-    public string Url => link.Url;
-    internal Guid? UnfinishedJob { get; set; }
-    public string Title { get; set; } = link.Title;
-    private bool selected = true;
-    public bool Selected
-    {
-        get => selected;
-        set { if (selected == value) return; selected = value; OnPropertyChanged(); }
-    }
-}
 
 public partial class SelectionPage : ContentPage
 {
@@ -30,7 +16,10 @@ public partial class SelectionPage : ContentPage
         Count.Text = countLabel();
     }
 
-    private void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Count.Text = countLabel();
+    private void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(QueueRow.Selected)) Count.Text = countLabel();
+    }
     protected override void OnDisappearing()
     {
         foreach (var row in rows) row.PropertyChanged -= Changed;

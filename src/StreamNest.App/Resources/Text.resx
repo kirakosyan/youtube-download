@@ -97,4 +97,11 @@
   <data name="EmptyPlaylist" xml:space="preserve"><value>This playlist contains no available videos.</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>This item has already been saved.</value></data>
   <data name="IncludePlaylist" xml:space="preserve"><value>Include the linked playlist</value></data>
+  <data name="SelectedFiles" xml:space="preserve"><value>Selected files</value></data>
+  <data name="TotalDuration" xml:space="preserve"><value>Total duration {0}</value></data>
+  <data name="BatchSize" xml:space="preserve"><value>Estimated total {0}</value></data>
+  <data name="PartialSize" xml:space="preserve"><value>{0} estimated for {1} of {2} files</value></data>
+  <data name="EstimatePending" xml:space="preserve"><value>Checking size…</value></data>
+  <data name="SizeUnavailable" xml:space="preserve"><value>Size unavailable</value></data>
+  <data name="FormatUnavailable" xml:space="preserve"><value>Format unavailable</value></data>
 </root>

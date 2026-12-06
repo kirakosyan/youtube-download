@@ -97,4 +97,11 @@
   <data name="EmptyPlaylist" xml:space="preserve"><value>Bu oynatma listesinde kullanılabilir video yok.</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>Bu öğe zaten kaydedildi.</value></data>
   <data name="IncludePlaylist" xml:space="preserve"><value>Bağlantıdaki oynatma listesini ekle</value></data>
+  <data name="SelectedFiles" xml:space="preserve"><value>Seçilen dosyalar</value></data>
+  <data name="TotalDuration" xml:space="preserve"><value>Toplam süre {0}</value></data>
+  <data name="BatchSize" xml:space="preserve"><value>Tahmini toplam boyut {0}</value></data>
+  <data name="PartialSize" xml:space="preserve"><value>{2} dosyanın {1} tanesi için tahmini boyut {0}</value></data>
+  <data name="EstimatePending" xml:space="preserve"><value>Boyut kontrol ediliyor…</value></data>
+  <data name="SizeUnavailable" xml:space="preserve"><value>Boyut bilinmiyor</value></data>
+  <data name="FormatUnavailable" xml:space="preserve"><value>Biçim kullanılamıyor</value></data>
 </root>
