@@ -1,0 +1,27 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:StreamNest.App"
+             x:Class="StreamNest.App.SelectionPage" BackgroundColor="{AppThemeBinding Light=#F4F7F5, Dark=#111D1B}">
+  <Grid Padding="24" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" MaximumWidthRequest="800">
+    <Label Text="{DynamicResource ChooseItems}" FontSize="28" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
+    <HorizontalStackLayout Grid.Row="1" Spacing="8">
+      <Button Text="{DynamicResource SelectAll}" Clicked="SelectAllClicked"/>
+      <Button Text="{DynamicResource SelectNone}" Clicked="SelectNoneClicked"/>
+    </HorizontalStackLayout>
+    <CollectionView Grid.Row="2" x:Name="Rows" SelectionMode="None">
+      <CollectionView.ItemTemplate><DataTemplate x:DataType="local:QueueRow">
+        <Border Padding="10,5" Margin="0,0,5,5">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" SemanticProperties.Description="{Binding Title}"/>
+            <Label Grid.Column="1" Text="{Binding Title}" VerticalOptions="Center" LineBreakMode="WordWrap">
+              <Label.GestureRecognizers><TapGestureRecognizer Tapped="ToggleClicked"/></Label.GestureRecognizers>
+            </Label>
+          </Grid>
+        </Border>
+      </DataTemplate></CollectionView.ItemTemplate>
+    </CollectionView>
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <Label x:Name="Count" VerticalOptions="Center"/>
+      <Button Grid.Column="1" Text="{DynamicResource Done}" Style="{StaticResource Primary}" Clicked="DoneClicked"/>
+    </Grid>
+  </Grid>
+</ContentPage>

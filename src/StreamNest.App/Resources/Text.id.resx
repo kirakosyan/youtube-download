@@ -60,4 +60,35 @@
   <data name="RatePrompt" xml:space="preserve"><value>Ingin memberi nilai StreamNest di Microsoft Store?</value></data>
   <data name="NotNow" xml:space="preserve"><value>Nanti saja</value></data>
   <data name="ReviewUnavailable" xml:space="preserve"><value>Ulasan Microsoft Store tidak tersedia. Coba lagi nanti.</value></data>
+  <data name="Recent" xml:space="preserve"><value>Unduhan terbaru</value></data>
+  <data name="ClearHistory" xml:space="preserve"><value>Hapus riwayat</value></data>
+  <data name="ClearPrompt" xml:space="preserve"><value>Hapus entri ini dari perangkat? File unduhan akan tetap ada di foldernya.</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>File yang disimpan dan unduhan yang belum selesai akan muncul di sini.</value></data>
+  <data name="HistoryError" xml:space="preserve"><value>Riwayat unduhan lokal tidak dapat dibaca atau diperbarui.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Coba lagi</value></data>
+  <data name="Complete" xml:space="preserve"><value>Tersimpan</value></data>
+  <data name="FileMissing" xml:space="preserve"><value>File dipindahkan atau dihapus</value></data>
+  <data name="Pending" xml:space="preserve"><value>Menunggu unduhan</value></data>
+  <data name="Links" xml:space="preserve"><value>Tautan video atau playlist</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>Tempel satu atau beberapa tautan YouTube</value></data>
+  <data name="ChooseItems" xml:space="preserve"><value>Pilih item</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Pilih semua</value></data>
+  <data name="SelectNone" xml:space="preserve"><value>Batalkan semua pilihan</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>{0} dipilih</value></data>
+  <data name="SelectedFree" xml:space="preserve"><value>{0} dipilih · {1} unduhan gratis tersisa</value></data>
+  <data name="AudioLanguage" xml:space="preserve"><value>Bahasa audio</value></data>
+  <data name="SourceDefault" xml:space="preserve"><value>Bahasa default video</value></data>
+  <data name="Captions" xml:space="preserve"><value>Subtitel (.srt)</value></data>
+  <data name="CaptionOff" xml:space="preserve"><value>Nonaktif</value></data>
+  <data name="AutoCaption" xml:space="preserve"><value>{0} (otomatis)</value></data>
+  <data name="ChapterCount" xml:space="preserve"><value>{0} bab</value></data>
+  <data name="EstimatedSize" xml:space="preserve"><value>Sekitar {0}</value></data>
+  <data name="BatchQuality" xml:space="preserve"><value>Setiap item menggunakan kualitas pilihan atau kualitas di bawahnya yang paling dekat dan tersedia.</value></data>
+  <data name="QueueProgress" xml:space="preserve"><value>{0} dari {1} · {2}</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>{0} tersimpan · {1} gagal</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>Pilih lebih sedikit item atau berlangganan untuk mengunduh pilihan ini.</value></data>
+  <data name="OptionsUnavailable" xml:space="preserve"><value>Format, bahasa, atau subtitel pilihan tidak tersedia untuk item ini. Coba lagi dengan pilihan lain.</value></data>
+  <data name="EmptyPlaylist" xml:space="preserve"><value>Playlist ini tidak berisi video yang tersedia.</value></data>
+  <data name="AlreadySaved" xml:space="preserve"><value>Item ini sudah disimpan.</value></data>
+  <data name="IncludePlaylist" xml:space="preserve"><value>Sertakan playlist tertaut</value></data>
 </root>

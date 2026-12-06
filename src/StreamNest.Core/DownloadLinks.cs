@@ -1,0 +1,68 @@
+using System.Runtime.CompilerServices;
+using System.Web;
+using YoutubeExplode;
+using YoutubeExplode.Playlists;
+
+namespace StreamNest.Core;
+
+public sealed record DownloadLink(string Url, string Title);
+
+public sealed class DownloadLinks
+{
+    private readonly YoutubeClient client = new();
+    private static readonly HttpClient MetadataHttp = new();
+
+    public static string? GetPlaylistId(string input, bool includeVideoPlaylist = false)
+    {
+        if (!Uri.TryCreate(input, UriKind.Absolute, out var uri))
+            Uri.TryCreate("https://" + input, UriKind.Absolute, out uri);
+        if (uri is null || uri.Scheme is not ("https" or "http") || !uri.IsDefaultPort ||
+            uri.UserInfo.Length > 0 || uri.Host is not ("youtube.com" or "www.youtube.com" or "m.youtube.com" or "music.youtube.com" or "youtu.be"))
+            return null;
+        if (uri.AbsolutePath.TrimEnd('/') != "/playlist" || uri.Host == "youtu.be")
+        {
+            if (!includeVideoPlaylist) return null;
+            try { YouTubeLink.GetVideoId(input); } catch (ArgumentException) { return null; }
+        }
+        var id = HttpUtility.ParseQueryString(uri.Query)["list"];
+        return id is { Length: > 0 } && id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_') &&
+            PlaylistId.TryParse(id) is not null ? id : null;
+    }
+
+    public async IAsyncEnumerable<DownloadLink> ExpandAsync(string input,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default, bool includeVideoPlaylists = false)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var links = input.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        foreach (var link in links)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (GetPlaylistId(link, includeVideoPlaylists) is { } playlist)
+            {
+                await foreach (var video in client.Playlists.GetVideosAsync(playlist, cancellationToken).ConfigureAwait(false))
+                    if (seen.Add(video.Id.Value)) yield return new(video.Url, video.Title);
+            }
+            else
+            {
+                var id = YouTubeLink.GetVideoId(link);
+                if (!seen.Add(id)) continue;
+                var url = "https://www.youtube.com/watch?v=" + id;
+                var title = url;
+                if (links.Length > 1)
+                {
+                    try
+                    {
+                        var metadata = await PublicVideoMetadata.GetAsync(MetadataHttp, id, async (videoId, ct) =>
+                        {
+                            var video = await client.Videos.GetAsync(videoId, ct).ConfigureAwait(false);
+                            return new(video.Title, video.Author.ChannelTitle);
+                        }, cancellationToken).ConfigureAwait(false);
+                        title = metadata.Title;
+                    }
+                    catch (Exception) when (!cancellationToken.IsCancellationRequested) { /* Keep the link selectable. */ }
+                }
+                yield return new(url, title);
+            }
+        }
+    }
+}

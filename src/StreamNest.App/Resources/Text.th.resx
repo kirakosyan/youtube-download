@@ -60,4 +60,35 @@
   <data name="RatePrompt" xml:space="preserve"><value>คุณต้องการให้คะแนน StreamNest ใน Microsoft Store หรือไม่</value></data>
   <data name="NotNow" xml:space="preserve"><value>ไว้ภายหลัง</value></data>
   <data name="ReviewUnavailable" xml:space="preserve"><value>ไม่สามารถให้คะแนนใน Microsoft Store ได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง</value></data>
+  <data name="Recent" xml:space="preserve"><value>รายการดาวน์โหลดล่าสุด</value></data>
+  <data name="ClearHistory" xml:space="preserve"><value>ล้างประวัติ</value></data>
+  <data name="ClearPrompt" xml:space="preserve"><value>นำรายการเหล่านี้ออกจากอุปกรณ์หรือไม่ ไฟล์ที่ดาวน์โหลดจะยังอยู่ในโฟลเดอร์เดิม</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>ไฟล์ที่บันทึกและรายการที่ยังดาวน์โหลดไม่เสร็จจะปรากฏที่นี่</value></data>
+  <data name="HistoryError" xml:space="preserve"><value>ไม่สามารถอ่านหรืออัปเดตประวัติการดาวน์โหลดในอุปกรณ์ได้</value></data>
+  <data name="Retry" xml:space="preserve"><value>ลองอีกครั้ง</value></data>
+  <data name="Complete" xml:space="preserve"><value>บันทึกแล้ว</value></data>
+  <data name="FileMissing" xml:space="preserve"><value>ไฟล์ถูกย้ายหรือลบแล้ว</value></data>
+  <data name="Pending" xml:space="preserve"><value>รอดาวน์โหลด</value></data>
+  <data name="Links" xml:space="preserve"><value>ลิงก์วิดีโอหรือเพลย์ลิสต์</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>วางลิงก์ YouTube หนึ่งลิงก์ขึ้นไป</value></data>
+  <data name="ChooseItems" xml:space="preserve"><value>เลือกรายการ</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>เลือกทั้งหมด</value></data>
+  <data name="SelectNone" xml:space="preserve"><value>ยกเลิกการเลือกทั้งหมด</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>เลือกแล้ว {0} รายการ</value></data>
+  <data name="SelectedFree" xml:space="preserve"><value>เลือกแล้ว {0} รายการ · ดาวน์โหลดฟรีได้อีก {1} ครั้ง</value></data>
+  <data name="AudioLanguage" xml:space="preserve"><value>ภาษาของเสียง</value></data>
+  <data name="SourceDefault" xml:space="preserve"><value>ภาษาเริ่มต้นของวิดีโอ</value></data>
+  <data name="Captions" xml:space="preserve"><value>คำบรรยาย (.srt)</value></data>
+  <data name="CaptionOff" xml:space="preserve"><value>ปิด</value></data>
+  <data name="AutoCaption" xml:space="preserve"><value>{0} (อัตโนมัติ)</value></data>
+  <data name="ChapterCount" xml:space="preserve"><value>{0} บท</value></data>
+  <data name="EstimatedSize" xml:space="preserve"><value>ประมาณ {0}</value></data>
+  <data name="BatchQuality" xml:space="preserve"><value>แต่ละรายการจะใช้คุณภาพที่เลือกหรือคุณภาพที่ต่ำกว่าที่ใกล้เคียงที่สุดที่มีให้เลือก</value></data>
+  <data name="QueueProgress" xml:space="preserve"><value>{0} จาก {1} · {2}</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>บันทึกแล้ว {0} รายการ · ไม่สำเร็จ {1} รายการ</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>เลือกรายการให้น้อยลงหรือสมัครสมาชิกเพื่อดาวน์โหลดรายการที่เลือก</value></data>
+  <data name="OptionsUnavailable" xml:space="preserve"><value>ไม่มีรูปแบบ ภาษา หรือคำบรรยายที่เลือกสำหรับรายการนี้ โปรดลองอีกครั้งด้วยตัวเลือกอื่น</value></data>
+  <data name="EmptyPlaylist" xml:space="preserve"><value>เพลย์ลิสต์นี้ไม่มีวิดีโอที่พร้อมใช้งาน</value></data>
+  <data name="AlreadySaved" xml:space="preserve"><value>บันทึกรายการนี้แล้ว</value></data>
+  <data name="IncludePlaylist" xml:space="preserve"><value>รวมเพลย์ลิสต์ที่ลิงก์ไว้</value></data>
 </root>

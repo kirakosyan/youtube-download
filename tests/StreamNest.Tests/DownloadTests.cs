@@ -91,6 +91,26 @@ public sealed class DownloadTests
         finally { dir.Delete(true); }
     }
 
+    [LiveFact]
+    public async Task MarkVeynCaptionedVideoSavesMatchingSrt()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+            var video = new VideoDownloader();
+            var media = await video.InspectDetailsAsync("https://youtu.be/eQMxjDPPrdY", timeout.Token);
+            Assert.Equal("Mark Veyn", media.Author);
+            var caption = media.Captions.First(x => x.Code == "en" && !x.IsAutomatic);
+            var output = Path.Combine(dir.FullName, "captioned.mp4");
+            await video.SaveWithDetailsAsync(media, media.Options.Last(x => x.Extension == "mp4"),
+                output, caption, cancellationToken: timeout.Token);
+            Assert.Contains(" --> ", await File.ReadAllTextAsync(Path.ChangeExtension(output, ".srt"), timeout.Token));
+            Assert.Equal(new[] { "audio", "video" }, await Probe(output, timeout.Token));
+        }
+        finally { dir.Delete(true); }
+    }
+
     private static async Task<string[]> Probe(string path, CancellationToken ct)
     {
         var start = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "ffmpeg", "win-x64", "ffprobe.exe"))

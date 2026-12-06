@@ -60,4 +60,35 @@
   <data name="RatePrompt" xml:space="preserve"><value>क्या आप Microsoft Store में StreamNest को रेटिंग देना चाहेंगे?</value></data>
   <data name="NotNow" xml:space="preserve"><value>अभी नहीं</value></data>
   <data name="ReviewUnavailable" xml:space="preserve"><value>Microsoft Store में रेटिंग अभी उपलब्ध नहीं हैं। बाद में फिर प्रयास करें।</value></data>
+  <data name="Recent" xml:space="preserve"><value>हाल के डाउनलोड</value></data>
+  <data name="ClearHistory" xml:space="preserve"><value>इतिहास साफ़ करें</value></data>
+  <data name="ClearPrompt" xml:space="preserve"><value>इस डिवाइस से ये प्रविष्टियाँ हटाएँ? डाउनलोड की गई फ़ाइलें अपने फ़ोल्डर में रहेंगी।</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>आपकी सहेजी गई फ़ाइलें और अधूरे डाउनलोड यहाँ दिखाई देंगे।</value></data>
+  <data name="HistoryError" xml:space="preserve"><value>स्थानीय डाउनलोड इतिहास पढ़ा या अपडेट नहीं किया जा सका।</value></data>
+  <data name="Retry" xml:space="preserve"><value>फिर कोशिश करें</value></data>
+  <data name="Complete" xml:space="preserve"><value>सहेजा गया</value></data>
+  <data name="FileMissing" xml:space="preserve"><value>फ़ाइल हटाई या स्थानांतरित की गई</value></data>
+  <data name="Pending" xml:space="preserve"><value>डाउनलोड की प्रतीक्षा में</value></data>
+  <data name="Links" xml:space="preserve"><value>वीडियो या प्लेलिस्ट के लिंक</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>एक या अधिक YouTube लिंक पेस्ट करें</value></data>
+  <data name="ChooseItems" xml:space="preserve"><value>आइटम चुनें</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>सभी चुनें</value></data>
+  <data name="SelectNone" xml:space="preserve"><value>चयन हटाएँ</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>{0} चुने गए</value></data>
+  <data name="SelectedFree" xml:space="preserve"><value>{0} चुने गए · {1} मुफ़्त डाउनलोड शेष</value></data>
+  <data name="AudioLanguage" xml:space="preserve"><value>ऑडियो की भाषा</value></data>
+  <data name="SourceDefault" xml:space="preserve"><value>वीडियो की डिफ़ॉल्ट भाषा</value></data>
+  <data name="Captions" xml:space="preserve"><value>सबटाइटल (.srt)</value></data>
+  <data name="CaptionOff" xml:space="preserve"><value>बंद</value></data>
+  <data name="AutoCaption" xml:space="preserve"><value>{0} (स्वचालित)</value></data>
+  <data name="ChapterCount" xml:space="preserve"><value>{0} अध्याय</value></data>
+  <data name="EstimatedSize" xml:space="preserve"><value>लगभग {0}</value></data>
+  <data name="BatchQuality" xml:space="preserve"><value>हर आइटम चुनी गई गुणवत्ता या उससे कम की निकटतम उपलब्ध गुणवत्ता में डाउनलोड होगा।</value></data>
+  <data name="QueueProgress" xml:space="preserve"><value>{1} में से {0} · {2}</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>{0} सहेजे गए · {1} विफल</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>कम आइटम चुनें या इस चयन को डाउनलोड करने के लिए सदस्यता लें।</value></data>
+  <data name="OptionsUnavailable" xml:space="preserve"><value>इस आइटम के लिए चुना गया फ़ॉर्मेट, भाषा या सबटाइटल उपलब्ध नहीं है। दूसरे विकल्पों के साथ फिर कोशिश करें।</value></data>
+  <data name="EmptyPlaylist" xml:space="preserve"><value>इस प्लेलिस्ट में कोई उपलब्ध वीडियो नहीं है।</value></data>
+  <data name="AlreadySaved" xml:space="preserve"><value>यह आइटम पहले ही सहेजा जा चुका है।</value></data>
+  <data name="IncludePlaylist" xml:space="preserve"><value>लिंक की गई प्लेलिस्ट शामिल करें</value></data>
 </root>
