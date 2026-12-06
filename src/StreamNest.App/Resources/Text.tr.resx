@@ -20,11 +20,11 @@
   <data name="Download" xml:space="preserve"><value>İndir</value></data>
   <data name="Cancel" xml:space="preserve"><value>İptal</value></data>
   <data name="ShowFolder" xml:space="preserve"><value>Klasörde göster</value></data>
-  <data name="Subscribe" xml:space="preserve"><value>Aboneliği görüntüle</value></data>
   <data name="Unlimited" xml:space="preserve"><value>Sınırsız indirme · Abonelik etkin</value></data>
   <data name="CounterError" xml:space="preserve"><value>Ücretsiz indirmeler kullanılamıyor. Uygulama depolamasını kontrol edin.</value></data>
-  <data name="Allowance" xml:space="preserve"><value>Kalan ücretsiz indirme: {0}/{1}</value></data>
-  <data name="SubscribePrice" xml:space="preserve"><value>Aylık abonelik · {0}</value></data>
+  <data name="Allowance" xml:space="preserve"><value>Bu ay kalan ücretsiz indirme hakkı: {0}/{1}</value></data>
+  <data name="AllowanceReset" xml:space="preserve"><value>Yenilenme tarihi: {0:D}</value></data>
+  <data name="UpgradePrice" xml:space="preserve"><value>Sınırsız indirmeye geç · {0}/ay</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Kullanılabilir biçimler kontrol ediliyor…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Bu video için uyumlu biçim yok.</value></data>
   <data name="BadLink" xml:space="preserve"><value>Bir YouTube videosu veya Shorts bağlantısı yapıştırın.</value></data>
@@ -32,7 +32,7 @@
   <data name="InspectError" xml:space="preserve"><value>Video yüklenemedi. Bağlantıyı ve internet erişiminizi kontrol edip tekrar deneyin.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Klasör seçici açılamadı.</value></data>
   <data name="Saving" xml:space="preserve"><value>Dosya kaydediliyor…</value></data>
-  <data name="LimitReached" xml:space="preserve"><value>Beş ücretsiz indirmenizi kullandınız.</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>Bu ayki beş ücretsiz indirme hakkınızı kullandınız.</value></data>
   <data name="SaveError" xml:space="preserve"><value>Dosya kaydedilemedi. Disk alanını, klasör izinlerini ve devam eden indirmeleri kontrol edin.</value></data>
   <data name="Saved" xml:space="preserve"><value>Kaydedildi · {0}</value></data>
   <data name="OpenAudio" xml:space="preserve"><value>Sesi aç</value></data>
@@ -94,7 +94,7 @@
   <data name="BatchMissingCaptions" xml:space="preserve"><value>Seçilen altyazılar olmadan kaydedilen: {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} / {1} · {2}</value></data>
   <data name="BatchResult" xml:space="preserve"><value>{0} kaydedildi · {1} başarısız</value></data>
-  <data name="SelectFewer" xml:space="preserve"><value>Daha az öğe seçin veya bu seçimi indirmek için abone olun.</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>Kalan ücretsiz indirme hakkını aşmamak için daha az öğe seçin.</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>Seçilen biçim, dil veya altyazı bu öğede yok. Başka seçeneklerle yeniden deneyin.</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>Bu oynatma listesinde kullanılabilir video yok.</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>Bu öğe zaten kaydedildi.</value></data>

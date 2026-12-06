@@ -20,11 +20,11 @@
   <data name="Download" xml:space="preserve"><value>Herunterladen</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="ShowFolder" xml:space="preserve"><value>Ordner anzeigen</value></data>
-  <data name="Subscribe" xml:space="preserve"><value>Abo ansehen</value></data>
   <data name="Unlimited" xml:space="preserve"><value>Unbegrenzte Downloads · Abo aktiv</value></data>
   <data name="CounterError" xml:space="preserve"><value>Kostenlose Downloads nicht verfügbar. App-Speicher prüfen.</value></data>
-  <data name="Allowance" xml:space="preserve"><value>Kostenlose Downloads übrig: {0} von {1}</value></data>
-  <data name="SubscribePrice" xml:space="preserve"><value>Monatsabo · {0}</value></data>
+  <data name="Allowance" xml:space="preserve"><value>Diesen Monat noch {0} von {1} kostenlosen Downloads verfügbar</value></data>
+  <data name="AllowanceReset" xml:space="preserve"><value>Wieder verfügbar ab {0:D}</value></data>
+  <data name="UpgradePrice" xml:space="preserve"><value>Unbegrenzte Downloads freischalten · {0}/Monat</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Verfügbare Formate werden geprüft…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Für dieses Video sind keine kompatiblen Formate verfügbar.</value></data>
   <data name="BadLink" xml:space="preserve"><value>Füge einen Link zu einem YouTube-Video oder Short ein.</value></data>
@@ -32,7 +32,7 @@
   <data name="InspectError" xml:space="preserve"><value>Das Video konnte nicht geladen werden. Link und Verbindung prüfen und erneut versuchen.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Die Ordnerauswahl konnte nicht geöffnet werden.</value></data>
   <data name="Saving" xml:space="preserve"><value>Datei wird gespeichert…</value></data>
-  <data name="LimitReached" xml:space="preserve"><value>Alle fünf kostenlosen Downloads sind verbraucht.</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>Du hast alle fünf kostenlosen Downloads für diesen Monat verbraucht.</value></data>
   <data name="SaveError" xml:space="preserve"><value>Speichern fehlgeschlagen. Speicherplatz, Ordnerzugriff und laufende Downloads prüfen.</value></data>
   <data name="Saved" xml:space="preserve"><value>Gespeichert · {0}</value></data>
   <data name="OpenAudio" xml:space="preserve"><value>Audio öffnen</value></data>
@@ -94,7 +94,7 @@
   <data name="BatchMissingCaptions" xml:space="preserve"><value>Ohne gewählte Untertitel gespeichert: {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} von {1} · {2}</value></data>
   <data name="BatchResult" xml:space="preserve"><value>{0} gespeichert · {1} fehlgeschlagen</value></data>
-  <data name="SelectFewer" xml:space="preserve"><value>Wähle weniger Einträge oder schließe ein Abo ab.</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>Wähle weniger Einträge, um mit deinen verbleibenden kostenlosen Downloads auszukommen.</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>Format, Sprache oder Untertitel fehlen für diesen Eintrag. Wähle beim erneuten Versuch andere Optionen.</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>Diese Playlist enthält keine verfügbaren Videos.</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>Dieser Eintrag wurde bereits gespeichert.</value></data>

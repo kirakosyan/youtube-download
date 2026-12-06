@@ -20,11 +20,11 @@
   <data name="Download" xml:space="preserve"><value>Unduh</value></data>
   <data name="Cancel" xml:space="preserve"><value>Batal</value></data>
   <data name="ShowFolder" xml:space="preserve"><value>Tampilkan di folder</value></data>
-  <data name="Subscribe" xml:space="preserve"><value>Lihat langganan</value></data>
   <data name="Unlimited" xml:space="preserve"><value>Unduhan tak terbatas · Langganan aktif</value></data>
   <data name="CounterError" xml:space="preserve"><value>Unduhan gratis tidak tersedia. Periksa penyimpanan aplikasi.</value></data>
-  <data name="Allowance" xml:space="preserve"><value>Sisa unduhan gratis: {0} dari {1}</value></data>
-  <data name="SubscribePrice" xml:space="preserve"><value>Langganan bulanan · {0}</value></data>
+  <data name="Allowance" xml:space="preserve"><value>Sisa unduhan gratis bulan ini: {0} dari {1}</value></data>
+  <data name="AllowanceReset" xml:space="preserve"><value>Kuota diperbarui pada {0:D}</value></data>
+  <data name="UpgradePrice" xml:space="preserve"><value>Aktifkan unduhan tanpa batas · {0}/bulan</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Memeriksa format yang tersedia…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Tidak ada format yang cocok untuk video ini.</value></data>
   <data name="BadLink" xml:space="preserve"><value>Tempel tautan video YouTube atau Shorts.</value></data>
@@ -32,7 +32,7 @@
   <data name="InspectError" xml:space="preserve"><value>Video gagal dimuat. Periksa tautan dan koneksi, lalu coba lagi.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Pemilih folder tidak dapat dibuka.</value></data>
   <data name="Saving" xml:space="preserve"><value>Menyimpan berkas…</value></data>
-  <data name="LimitReached" xml:space="preserve"><value>Kelima unduhan gratis Anda telah digunakan.</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>Anda telah menggunakan kelima unduhan gratis bulan ini.</value></data>
   <data name="SaveError" xml:space="preserve"><value>Berkas gagal disimpan. Periksa ruang disk, akses folder, dan unduhan yang sedang berjalan.</value></data>
   <data name="Saved" xml:space="preserve"><value>Tersimpan · {0}</value></data>
   <data name="OpenAudio" xml:space="preserve"><value>Buka audio</value></data>
@@ -94,7 +94,7 @@
   <data name="BatchMissingCaptions" xml:space="preserve"><value>Disimpan tanpa subtitel pilihan: {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} dari {1} · {2}</value></data>
   <data name="BatchResult" xml:space="preserve"><value>{0} tersimpan · {1} gagal</value></data>
-  <data name="SelectFewer" xml:space="preserve"><value>Pilih lebih sedikit item atau berlangganan untuk mengunduh pilihan ini.</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>Pilih lebih sedikit item agar sesuai dengan sisa kuota unduhan gratis.</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>Format, bahasa, atau subtitel pilihan tidak tersedia untuk item ini. Coba lagi dengan pilihan lain.</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>Playlist ini tidak berisi video yang tersedia.</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>Item ini sudah disimpan.</value></data>

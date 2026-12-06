@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using StreamNest.App.Services;
 using StreamNest.Audio;
 using StreamNest.Video;
@@ -25,6 +26,7 @@ public partial class MainPage : ContentPage
     private bool libroAvailable;
     private bool buying;
     private bool storeBusy;
+    private long? lastStoreRefresh;
     private static string T(string key) => Strings.Get(key);
     private MediaDownloader Downloader => kind == MediaKind.Audio ? audio : video;
 
@@ -37,13 +39,34 @@ public partial class MainPage : ContentPage
         preferredFolder = Preferences.Default.Get("destination", files.Downloads);
         InitializeComponent();
         UpdateControls();
-        Loaded += async (_, _) =>
+        var quotaTimer = Dispatcher.CreateTimer();
+        quotaTimer.Interval = TimeSpan.FromMinutes(1);
+        quotaTimer.Tick += async (_, _) =>
         {
-            storeBusy = true;
-            try { await subscription.RefreshAsync(Window!); }
-            catch (Exception) { /* Store services can be offline or have no product for a development identity. */ }
-            finally { storeBusy = false; UpdateControls(); }
+            UpdateDownloadControls();
+            if (!subscription.Active && string.IsNullOrWhiteSpace(subscription.Price))
+                await RefreshStoreIfDueAsync(Window);
         };
+        Loaded += (_, _) => quotaTimer.Start();
+        Unloaded += (_, _) => quotaTimer.Stop();
+    }
+
+    internal async void WindowActivated(object? sender, EventArgs e)
+    {
+        UpdateDownloadControls();
+        await RefreshStoreIfDueAsync(sender as Window);
+    }
+
+    private async Task RefreshStoreIfDueAsync(Window? owner)
+    {
+        if (owner is null || buying || storeBusy || operation is not null) return;
+        if (lastStoreRefresh is long previous && Stopwatch.GetElapsedTime(previous) < TimeSpan.FromMinutes(3)) return;
+        lastStoreRefresh = Stopwatch.GetTimestamp();
+        storeBusy = true;
+        UpdateDownloadControls();
+        try { await subscription.RefreshAsync(owner); }
+        catch (Exception) { /* Store services can be offline or have no product for a development identity. */ }
+        finally { storeBusy = false; UpdateDownloadControls(); }
     }
 
     protected override void OnAppearing()
@@ -51,7 +74,6 @@ public partial class MainPage : ContentPage
         base.OnAppearing();
         if (previewCulture != Strings.Culture.Name && details is not null)
             PopulatePreview();
-        if (QueueBar.IsVisible) QueueCount.Text = SelectionSummary();
         if (noticeKey is not null) Notice.Text = LocalizedNotice(noticeKey);
         if (savedPath is not null) UpdateSavedActions();
         UpdateControls();
@@ -63,22 +85,34 @@ public partial class MainPage : ContentPage
         await Navigation.PushModalAsync(new SettingsPage(storeFeatures));
     }
 
-    private void UpdateControls()
+    private void UpdateDownloadControls()
     {
-        FolderLabel.Text = DestinationFolder;
         var idle = operation is null && !buying;
-        var remaining = allowance.Remaining();
-        Allowance.Text = subscription.Active ? T("Unlimited") : remaining is null ? T("CounterError") :
-            string.Format(Strings.Culture, T("Allowance"), remaining, FreeAllowance.Limit);
-        Upgrade.IsVisible = !subscription.Active;
-        Upgrade.Text = subscription.Price is { Length: > 0 } price ?
-            string.Format(Strings.Culture, T("SubscribePrice"), price) : T("Subscribe");
-        Upgrade.IsEnabled = idle && !storeBusy;
-        Inspect.IsEnabled = idle && !string.IsNullOrWhiteSpace(LinkInput.Text);
-        var withinAllowance = subscription.Active || selectedCount <= remaining;
-        QuotaHint.IsVisible = selectedCount > 1 && remaining.HasValue && !withinAllowance;
+        var status = allowance.GetStatus();
+        var remaining = status.Remaining;
+        var active = subscription.Active;
+        Allowance.Text = active ? T("Unlimited") : remaining is null ? T("CounterError") :
+            F("Allowance", remaining.Value, FreeAllowance.Limit);
+        ResetDate.IsVisible = !active && remaining.HasValue;
+        if (ResetDate.IsVisible) ResetDate.Text = F("AllowanceReset", status.ResetsOn);
+        if (QueueBar.IsVisible) QueueCount.Text = FormatSelection(selectedCount, remaining);
+        var withinAllowance = active || selectedCount <= remaining;
+        QuotaHint.IsVisible = !active && remaining > 0 && selectedCount > remaining;
+        var price = subscription.Price;
+        Upgrade.IsVisible = idle && details is not null && status.CanOfferUpgrade(selectedCount, active, price);
+        Upgrade.IsEnabled = !storeBusy;
+        if (Upgrade.IsVisible) Upgrade.Text = F("UpgradePrice", price!);
+        Save.IsVisible = !Upgrade.IsVisible;
         Save.IsEnabled = idle && details is not null && selectedCount > 0 && withinAllowance &&
             Rights.IsChecked && Qualities.SelectedItem is string;
+    }
+
+    private void UpdateControls()
+    {
+        UpdateDownloadControls();
+        FolderLabel.Text = DestinationFolder;
+        var idle = operation is null && !buying;
+        Inspect.IsEnabled = idle && !string.IsNullOrWhiteSpace(LinkInput.Text);
         LinkInput.IsEnabled = SettingsButton.IsEnabled = HistoryButton.IsEnabled = ChooseFolder.IsEnabled = idle;
         ChooseItems.IsEnabled = AudioLanguages.IsEnabled = CaptionPicker.IsEnabled = idle;
         IncludePlaylist.IsEnabled = idle;
@@ -263,6 +297,11 @@ public partial class MainPage : ContentPage
     private async void UpgradeClicked(object? sender, EventArgs e)
     {
         if (buying || operation is not null || storeBusy) return;
+        if (details is null || !allowance.GetStatus().CanOfferUpgrade(selectedCount, subscription.Active, subscription.Price))
+        {
+            UpdateDownloadControls();
+            return;
+        }
         buying = true;
         UpdateControls();
         try

@@ -61,10 +61,9 @@ internal sealed class StoreSubscription : IAppSubscription
     // Match the Product ID of this app's subscription add-on in Partner Center.
     private const string ProductId = "streamnest_monthly";
     private StoreContext? context;
-    private StoreProduct? product;
     private DateTimeOffset paidUntil;
     public bool Active => paidUntil > DateTimeOffset.UtcNow;
-    public string? Price => product?.Price.FormattedRecurrencePrice is { Length: > 0 } price ? price : product?.Price.FormattedPrice;
+    public string? Price { get; private set; }
 
     public async Task RefreshLicenseAsync(Window owner)
     {
@@ -74,20 +73,35 @@ internal sealed class StoreSubscription : IAppSubscription
             .Select(x => x.ExpirationDate).DefaultIfEmpty(DateTimeOffset.MinValue).Max();
     }
 
-    public async Task RefreshAsync(Window owner)
+    public Task RefreshAsync(Window owner) => FindOfferAsync(owner);
+
+    private async Task<StoreProduct?> FindOfferAsync(Window owner)
     {
         await RefreshLicenseAsync(owner);
-        if (Active) return;
+        if (Active)
+        {
+            Price = null;
+            return null;
+        }
         var products = await context!.GetAssociatedStoreProductsAsync(new[] { "Durable" });
-        product = products.Products.Values.FirstOrDefault(p => p.InAppOfferToken == ProductId &&
-            p.Skus.Any(s => s.IsSubscription));
+        // Preserve the displayed price on a transient failure. Checkout needs a fresh offer.
+        if (products.ExtendedError is not null) return null;
+        var plan = products.Products.Values.FirstOrDefault(p => p.InAppOfferToken == ProductId);
+        if (plan is null || !plan.Skus.Any(s => s.IsSubscription))
+        {
+            Price = null;
+            return null;
+        }
+        Price = plan.Skus.Where(s => s.IsSubscription).Select(s => s.Price.FormattedRecurrencePrice)
+            .FirstOrDefault(p => !string.IsNullOrWhiteSpace(p)) ?? plan.Price.FormattedRecurrencePrice;
+        return plan;
     }
 
     public async Task<PurchaseOutcome> PurchaseAsync(Window owner)
     {
-        await RefreshAsync(owner);
+        var product = await FindOfferAsync(owner);
         if (Active) return PurchaseOutcome.Active;
-        if (product is null) return PurchaseOutcome.Unavailable;
+        if (product is null || string.IsNullOrWhiteSpace(Price)) return PurchaseOutcome.Unavailable;
         var result = await product.RequestPurchaseAsync();
         await RefreshAsync(owner);
         if (Active) return PurchaseOutcome.Active;

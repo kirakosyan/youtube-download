@@ -44,5 +44,10 @@ public partial class App : Application
     private void ApplyPalette() => ColorPalette.Apply(Resources, SelectedColorTheme, RequestedTheme);
 
     protected override Window CreateWindow(IActivationState? activationState)
-        => new(services.GetRequiredService<MainPage>()) { Title = "StreamNest", Width = 1000, Height = 840, MinimumWidth = 570, MinimumHeight = 540 };
+    {
+        var page = services.GetRequiredService<MainPage>();
+        var window = new Window(page) { Title = "StreamNest", Width = 1000, Height = 840, MinimumWidth = 570, MinimumHeight = 540 };
+        window.Activated += page.WindowActivated;
+        return window;
+    }
 }

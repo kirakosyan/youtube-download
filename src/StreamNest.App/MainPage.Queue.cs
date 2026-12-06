@@ -19,12 +19,11 @@ public partial class MainPage
     private string? m4aTargetQuality;
     private static string F(string key, params object[] values) => string.Format(Strings.Culture, T(key), values);
 
-    private string SelectionSummary()
-    {
-        var count = rows.Count(r => r.Selected);
-        return subscription.Active || allowance.Remaining() is not int left
+    private string SelectionSummary() => FormatSelection(rows.Count(r => r.Selected), allowance.GetStatus().Remaining);
+
+    private string FormatSelection(int count, int? remaining) =>
+        subscription.Active || remaining is not int left
             ? F("SelectedCount", count) : F("SelectedFree", count, left);
-    }
 
     private async void HistoryClicked(object? sender, EventArgs e)
     {
@@ -316,8 +315,9 @@ public partial class MainPage
         {
             try { await subscription.RefreshLicenseAsync(Window!); } catch (Exception) { }
             cts.Token.ThrowIfCancellationRequested();
-            if (!subscription.Active && (allowance.Remaining() ?? 0) < selection.Count)
-            { SetNotice("SelectFewer", true); return; }
+            var remaining = allowance.GetStatus().Remaining;
+            if (!subscription.Active && (remaining ?? 0) < selection.Count)
+            { SetNotice(remaining is null ? "CounterError" : remaining == 0 ? "LimitReached" : "SelectFewer", true); return; }
 
             foreach (var row in selection)
             {
@@ -358,17 +358,19 @@ public partial class MainPage
                     var progress = new Progress<double>(value => { if (operation == cts && activeJob == job.Id) Transfer.Progress = value; });
                     activeJob = job.Id;
                     Task Save() => Downloader.SaveWithDetailsAsync(media, option, path, caption, progress, cts.Token);
-                    var prior = FreeAllowance.Limit - (allowance.Remaining() ?? FreeAllowance.Limit);
+                    var prior = FreeAllowance.Limit - (allowance.GetStatus().Remaining ?? FreeAllowance.Limit);
                     if (subscription.Active) await Save();
                     else if (!await allowance.TrySaveAsync(path, Save))
                     {
                         history.Write(job with { State = JobState.Cancelled, Path = null });
-                        SetNotice("SelectFewer", true);
+                        SetNotice("LimitReached", true);
                         return;
                     }
                     saved++;
                     if (captionsMissing) missingCaptions++;
                     row.Selected = false;
+                    selectedCount--;
+                    UpdateDownloadControls();
                     row.UnfinishedJob = null;
                     offerRating |= rating.RecordSuccess(prior);
                     history.Write(job with { State = JobState.Saved });

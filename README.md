@@ -46,7 +46,7 @@ Windows-targeted consumers (`net8.0-windows10.0.19041.0` or compatible) on x64 r
 
 ## Microsoft Store
 
-Five successful free downloads are shared across audio and video per local installation. Failures and cancellations do not use the allowance. App data reset also resets this local meter. A subscription unlocks the official app on the purchasing Store account. Open-source clients can be modified.
+Each installation gets five successful free downloads per calendar month, shared across audio and video. The allowance resets at local midnight on the first day of the month. A download that crosses midnight uses the month in which it started. Failures and cancellations leave the allowance available. The main screen shows the remaining downloads and the next reset date. When a selection exceeds the remaining allowance, the app offers unlimited downloads if Microsoft Store supplies the monthly price. Subscribers get unlimited downloads on the purchasing Store account. Resetting app data also resets the local meter.
 
 The Windows package is associated with **StreamNest - Video and Audio Downloader** (Store ID `9N8P1H96CQXF`). Its monthly subscription add-on, `streamnest_monthly` (Store ID `9PDTVGB6XS2F`), is configured at the €2.99 base price. The app reads the local price and active license from Microsoft Store, which handles payment. Purchase, renewal and cancellation require testing with a Store-distributed build and an available add-on.
 
