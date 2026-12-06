@@ -41,7 +41,11 @@
   <data name="StoreError" xml:space="preserve"><value>ยังชำระเงินผ่าน Microsoft Store ไม่ได้ โปรดลองอีกครั้งในภายหลัง</value></data>
   <data name="Settings" xml:space="preserve"><value>การตั้งค่า</value></data>
   <data name="Done" xml:space="preserve"><value>เสร็จสิ้น</value></data>
-  <data name="Theme" xml:space="preserve"><value>ธีม</value></data>
+  <data name="Appearance" xml:space="preserve"><value>รูปลักษณ์</value></data>
+  <data name="Theme" xml:space="preserve"><value>ธีมสี</value></data>
+  <data name="DisplayMode" xml:space="preserve"><value>โหมดการแสดงผล</value></data>
+  <data name="StreamNestGreen" xml:space="preserve"><value>สีเขียว StreamNest</value></data>
+  <data name="GlossyRed" xml:space="preserve"><value>สีแดงมันวาว</value></data>
   <data name="SystemTheme" xml:space="preserve"><value>ใช้การตั้งค่าระบบ</value></data>
   <data name="LightTheme" xml:space="preserve"><value>สว่าง</value></data>
   <data name="DarkTheme" xml:space="preserve"><value>มืด</value></data>

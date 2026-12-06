@@ -48,7 +48,7 @@ Five successful free downloads are shared across audio and video per local insta
 
 The Windows package is associated with **StreamNest - Video and Audio Downloader** (Store ID `9N8P1H96CQXF`). Its monthly subscription add-on, `streamnest_monthly` (Store ID `9PDTVGB6XS2F`), is configured at the €2.99 base price. The app reads the local price and active license from Microsoft Store, which handles payment. Purchase, renewal and cancellation require testing with a Store-distributed build and an available add-on.
 
-After the second completed download, StreamNest offers to open the Microsoft Store rating dialog. The invitation appears once per installation. **Settings** shows the installed version and lets users change the language and theme (system, light or dark), send feedback on GitHub, or rate the app at any time.
+After the second completed download, StreamNest offers to open the Microsoft Store rating dialog. The invitation appears once per installation. In **Settings → Appearance**, choose **StreamNest Green** (the default) or **Glossy Red** independently of the system, light, or dark display mode. Both choices apply immediately and are remembered on this device. Settings also shows the installed version, language selection, feedback, and rating controls.
 
 **Settings → Check for updates** checks the current Store package. When an update is available, **Close and open Store** opens the app’s Store page and exits StreamNest. Select **Update** there to install it. Settings is available when the downloader is idle. An unpackaged development build cannot check Store updates.
 

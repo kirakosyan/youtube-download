@@ -1,6 +1,6 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:StreamNest.App"
-             x:Class="StreamNest.App.SelectionPage" BackgroundColor="{AppThemeBinding Light=#F4F7F5, Dark=#111D1B}">
+             x:Class="StreamNest.App.SelectionPage" BackgroundColor="{DynamicResource PageColor}">
   <Grid Padding="24" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" MaximumWidthRequest="800">
     <Label Text="{DynamicResource ChooseItems}" FontSize="28" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
     <HorizontalStackLayout Grid.Row="1" Spacing="8">

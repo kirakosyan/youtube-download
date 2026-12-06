@@ -41,7 +41,11 @@
   <data name="StoreError" xml:space="preserve"><value>Der Kauf über den Microsoft Store ist derzeit nicht möglich. Später erneut versuchen.</value></data>
   <data name="Settings" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Done" xml:space="preserve"><value>Fertig</value></data>
-  <data name="Theme" xml:space="preserve"><value>Design</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Darstellung</value></data>
+  <data name="Theme" xml:space="preserve"><value>Farbdesign</value></data>
+  <data name="DisplayMode" xml:space="preserve"><value>Anzeigemodus</value></data>
+  <data name="StreamNestGreen" xml:space="preserve"><value>StreamNest-Grün</value></data>
+  <data name="GlossyRed" xml:space="preserve"><value>Glanzrot</value></data>
   <data name="SystemTheme" xml:space="preserve"><value>Systemeinstellung verwenden</value></data>
   <data name="LightTheme" xml:space="preserve"><value>Hell</value></data>
   <data name="DarkTheme" xml:space="preserve"><value>Dunkel</value></data>

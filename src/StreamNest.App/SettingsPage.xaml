@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" x:Class="StreamNest.App.SettingsPage"
-             BackgroundColor="{AppThemeBinding Light=#F4F7F5, Dark=#111D1B}" Title="{DynamicResource Settings}">
+             BackgroundColor="{DynamicResource PageColor}" Title="{DynamicResource Settings}">
   <Grid RowDefinitions="Auto,*">
     <Border StrokeShape="Rectangle" StrokeThickness="0" Padding="28,12">
       <Grid ColumnDefinitions="*,Auto">
@@ -14,8 +14,32 @@
         <Label Text="{DynamicResource Settings}" FontSize="34" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
         <Border Padding="22,17">
           <VerticalStackLayout Spacing="10">
+            <Label Text="{DynamicResource Appearance}" FontSize="20" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level2"/>
             <Label Text="{DynamicResource Theme}" Style="{StaticResource Field}"/>
-            <Picker x:Name="Themes" SemanticProperties.Description="{DynamicResource Theme}" SelectedIndexChanged="ThemeChanged"/>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+              <Border x:Name="GreenCard" Padding="10,9,10,3" StrokeThickness="2">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="GreenTapped"/></Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="3">
+                  <Border Background="{StaticResource GreenSwatch}" HeightRequest="28" StrokeThickness="0" StrokeShape="RoundRectangle 5"/>
+                  <RadioButton x:Name="GreenChoice" GroupName="ColorTheme" Content="{DynamicResource StreamNestGreen}"
+                               TextColor="{DynamicResource BodyInk}" CheckedChanged="ColorChanged"/>
+                </VerticalStackLayout>
+              </Border>
+              <Border x:Name="RedCard" Grid.Column="1" Padding="10,9,10,3" StrokeThickness="2">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="RedTapped"/></Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="3">
+                  <Border Background="{StaticResource GlossyRedSwatch}" HeightRequest="28" StrokeThickness="0" StrokeShape="RoundRectangle 5"/>
+                  <RadioButton x:Name="RedChoice" GroupName="ColorTheme" Content="{DynamicResource GlossyRed}"
+                               TextColor="{DynamicResource BodyInk}" CheckedChanged="ColorChanged"/>
+                </VerticalStackLayout>
+              </Border>
+            </Grid>
+            <Label Text="{DynamicResource DisplayMode}" Style="{StaticResource Field}" Margin="0,4,0,0"/>
+            <Picker x:Name="Themes" SemanticProperties.Description="{DynamicResource DisplayMode}" SelectedIndexChanged="ThemeChanged"/>
+          </VerticalStackLayout>
+        </Border>
+        <Border Padding="22,17">
+          <VerticalStackLayout Spacing="10">
             <Label Text="{DynamicResource Language}" Style="{StaticResource Field}"/>
             <Picker x:Name="Languages" SemanticProperties.Description="{DynamicResource Language}" SelectedIndexChanged="LanguageChanged"/>
           </VerticalStackLayout>

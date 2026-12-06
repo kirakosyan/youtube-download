@@ -91,9 +91,8 @@ public partial class MainPage : ContentPage
 
     private static void StyleMode(Button button, bool selected)
     {
-        button.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb(selected ? "#21574F" : "#EFF3F1"),
-            Color.FromArgb(selected ? "#356D60" : "#293C37"));
-        button.SetAppThemeColor(Button.TextColorProperty, selected ? Colors.White : Color.FromArgb("#39534D"), Colors.White);
+        button.SetDynamicResource(VisualElement.BackgroundProperty, selected ? "ModeSelectedBrush" : "ModeIdleBrush");
+        button.SetDynamicResource(Button.TextColorProperty, selected ? "OnPrimaryInk" : "ModeIdleInk");
         button.FontAttributes = selected ? FontAttributes.Bold : FontAttributes.None;
     }
 
@@ -271,8 +270,7 @@ public partial class MainPage : ContentPage
     {
         noticeKey = key;
         Notice.Text = LocalizedNotice(key);
-        Notice.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb(error ? "#9B382F" : "#155748"),
-            Color.FromArgb(error ? "#FFB4AA" : "#9ADBC7"));
+        Notice.SetDynamicResource(Label.TextColorProperty, error ? "ErrorInk" : "NoticeInk");
         Notice.IsVisible = true;
         SemanticScreenReader.Default.Announce(Notice.Text);
     }

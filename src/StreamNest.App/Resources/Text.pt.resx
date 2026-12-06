@@ -41,7 +41,11 @@
   <data name="StoreError" xml:space="preserve"><value>O pagamento pela Microsoft Store está indisponível. Tente novamente mais tarde.</value></data>
   <data name="Settings" xml:space="preserve"><value>Configurações</value></data>
   <data name="Done" xml:space="preserve"><value>Concluído</value></data>
-  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Aparência</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema de cores</value></data>
+  <data name="DisplayMode" xml:space="preserve"><value>Modo de exibição</value></data>
+  <data name="StreamNestGreen" xml:space="preserve"><value>Verde StreamNest</value></data>
+  <data name="GlossyRed" xml:space="preserve"><value>Vermelho brilhante</value></data>
   <data name="SystemTheme" xml:space="preserve"><value>Usar configuração do sistema</value></data>
   <data name="LightTheme" xml:space="preserve"><value>Claro</value></data>
   <data name="DarkTheme" xml:space="preserve"><value>Escuro</value></data>

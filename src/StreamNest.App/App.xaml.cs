@@ -5,12 +5,16 @@ namespace StreamNest.App;
 public partial class App : Application
 {
     private readonly IServiceProvider services;
+    internal ColorTheme SelectedColorTheme { get; private set; }
 
     public App(IServiceProvider services)
     {
         this.services = services;
         InitializeComponent();
+        SelectedColorTheme = Preferences.Default.Get("color-theme", "green") == "glossy-red" ? ColorTheme.GlossyRed : ColorTheme.Green;
         UserAppTheme = SavedTheme;
+        ApplyPalette();
+        RequestedThemeChanged += (_, _) => ApplyPalette();
         Strings.Apply(Preferences.Default.Get("ui-language", ""));
     }
 
@@ -24,8 +28,20 @@ public partial class App : Application
     internal static void SetTheme(AppTheme theme)
     {
         Preferences.Default.Set("theme", theme switch { AppTheme.Light => "light", AppTheme.Dark => "dark", _ => "system" });
-        Current!.UserAppTheme = theme;
+        var app = (App)Current!;
+        app.UserAppTheme = theme;
+        app.ApplyPalette();
     }
+
+    internal void SetColorTheme(ColorTheme theme)
+    {
+        if (SelectedColorTheme == theme) return;
+        SelectedColorTheme = theme;
+        Preferences.Default.Set("color-theme", theme == ColorTheme.GlossyRed ? "glossy-red" : "green");
+        ApplyPalette();
+    }
+
+    private void ApplyPalette() => ColorPalette.Apply(Resources, SelectedColorTheme, RequestedTheme);
 
     protected override Window CreateWindow(IActivationState? activationState)
         => new(services.GetRequiredService<MainPage>()) { Title = "StreamNest", Width = 1000, Height = 840, MinimumWidth = 570, MinimumHeight = 540 };

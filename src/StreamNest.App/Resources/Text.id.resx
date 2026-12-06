@@ -41,7 +41,11 @@
   <data name="StoreError" xml:space="preserve"><value>Pembayaran Microsoft Store tidak tersedia. Coba lagi nanti.</value></data>
   <data name="Settings" xml:space="preserve"><value>Pengaturan</value></data>
   <data name="Done" xml:space="preserve"><value>Selesai</value></data>
-  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Tampilan</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema warna</value></data>
+  <data name="DisplayMode" xml:space="preserve"><value>Mode tampilan</value></data>
+  <data name="StreamNestGreen" xml:space="preserve"><value>Hijau StreamNest</value></data>
+  <data name="GlossyRed" xml:space="preserve"><value>Merah mengilap</value></data>
   <data name="SystemTheme" xml:space="preserve"><value>Ikuti pengaturan sistem</value></data>
   <data name="LightTheme" xml:space="preserve"><value>Terang</value></data>
   <data name="DarkTheme" xml:space="preserve"><value>Gelap</value></data>
