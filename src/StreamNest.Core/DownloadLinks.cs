@@ -5,7 +5,10 @@ using YoutubeExplode.Playlists;
 
 namespace StreamNest.Core;
 
-public sealed record DownloadLink(string Url, string Title);
+public sealed record DownloadLink(string Url, string Title)
+{
+    public TimeSpan? Duration { get; init; }
+}
 
 public sealed class DownloadLinks
 {
@@ -40,7 +43,7 @@ public sealed class DownloadLinks
             if (GetPlaylistId(link, includeVideoPlaylists) is { } playlist)
             {
                 await foreach (var video in client.Playlists.GetVideosAsync(playlist, cancellationToken).ConfigureAwait(false))
-                    if (seen.Add(video.Id.Value)) yield return new(video.Url, video.Title);
+                    if (seen.Add(video.Id.Value)) yield return new(video.Url, video.Title) { Duration = video.Duration };
             }
             else
             {

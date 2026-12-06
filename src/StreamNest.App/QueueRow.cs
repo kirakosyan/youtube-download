@@ -11,7 +11,10 @@ public sealed class QueueRow(DownloadLink link) : INotifyPropertyChanged
     public string Title => Media?.Title ?? link.Title;
     internal Guid? UnfinishedJob { get; set; }
     internal MediaDetails? Media { get; private set; }
+    internal TimeSpan? Duration => Media?.Duration ?? link.Duration;
     internal DateTimeOffset? InspectedAt { get; private set; }
+    private int failedInspections;
+    internal bool NeedsPreview => Media is null && failedInspections < 2;
     internal long? EstimatedBytes { get; private set; }
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -32,6 +35,7 @@ public sealed class QueueRow(DownloadLink link) : INotifyPropertyChanged
     internal void SetMedia(MediaDetails? media)
     {
         Media = media;
+        failedInspections = media is null ? failedInspections + 1 : 0;
         InspectedAt = DateTimeOffset.UtcNow;
         PropertyChanged?.Invoke(this, new(nameof(Title)));
     }
@@ -39,7 +43,7 @@ public sealed class QueueRow(DownloadLink link) : INotifyPropertyChanged
     internal DownloadOption? Estimate(DownloadSettings? settings)
     {
         var option = Media is null ? null : settings?.Match(Media);
-        EstimatedBytes = option?.EstimateBytes(Media?.Duration);
+        EstimatedBytes = option?.EstimateBytes(Duration);
         return option;
     }
 
@@ -51,19 +55,23 @@ public sealed class QueueRow(DownloadLink link) : INotifyPropertyChanged
     }
 }
 
-internal sealed record BatchEstimate(int Count, int KnownSizes, long Bytes, TimeSpan? Duration)
+internal sealed record BatchEstimate(int Count, int KnownSizes, long Bytes, int KnownDurations, TimeSpan Duration)
 {
+    // Apply the cap before considering cached results, so reopening the chooser cannot walk a whole playlist.
+    internal static List<QueueRow> AutomaticPreview(IEnumerable<QueueRow> rows) =>
+        rows.Where(row => row.Selected).Take(25).ToList();
+
     internal static BatchEstimate For(IEnumerable<QueueRow> rows)
     {
-        int count = 0, known = 0;
+        int count = 0, known = 0, knownDurations = 0;
         long bytes = 0;
-        TimeSpan? duration = TimeSpan.Zero;
+        var duration = TimeSpan.Zero;
         foreach (var row in rows.Where(row => row.Selected))
         {
             count++;
             if (row.EstimatedBytes is long size) { known++; bytes += size; }
-            duration += row.Media?.Duration;
+            if (row.Duration is { } time) { knownDurations++; duration += time; }
         }
-        return new(count, known, bytes, count == 0 ? null : duration);
+        return new(count, known, bytes, knownDurations, duration);
     }
 }

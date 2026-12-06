@@ -104,4 +104,7 @@
   <data name="EstimatePending" xml:space="preserve"><value>Определяем размер…</value></data>
   <data name="SizeUnavailable" xml:space="preserve"><value>Размер неизвестен</value></data>
   <data name="FormatUnavailable" xml:space="preserve"><value>Формат недоступен</value></data>
+  <data name="PartialDuration" xml:space="preserve"><value>Длительность {1} из {2} файлов — {0}</value></data>
+  <data name="SizeNotChecked" xml:space="preserve"><value>Размер не проверен</value></data>
+  <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Для первых выбранных файлов не удалось найти доступные форматы. Выберите другие файлы для предпросмотра.</value></data>
 </root>

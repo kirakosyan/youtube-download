@@ -25,10 +25,10 @@ public class BatchPreviewTests
     public void TwelveDifferentFilesUseTheirOwnSizesAndRespondToSelectionAndFormat()
     {
         var rows = Enumerable.Range(1, 12).Select(Track).ToArray();
-        Assert.Equal(new BatchEstimate(12, 12, 780000, TimeSpan.FromMinutes(78)), BatchEstimate.For(rows));
+        Assert.Equal(new BatchEstimate(12, 12, 780000, 12, TimeSpan.FromMinutes(78)), BatchEstimate.For(rows));
         rows[0].Selected = false;
         foreach (var row in rows) row.Estimate(Audio with { Format = "mp3" });
-        Assert.Equal(new BatchEstimate(11, 11, 77 * 60 * 16000, TimeSpan.FromMinutes(77)), BatchEstimate.For(rows));
+        Assert.Equal(new BatchEstimate(11, 11, 77 * 60 * 16000, 11, TimeSpan.FromMinutes(77)), BatchEstimate.For(rows));
     }
 
     [Fact]
@@ -41,10 +41,38 @@ public class BatchPreviewTests
         var unavailable = new QueueRow(new DownloadLink("url2", "Unavailable"));
         unavailable.SetMedia(null);
         QueueRow[] rows = [ready, incompatible, pending, unavailable];
-        Assert.Equal(new BatchEstimate(4, 1, 10000, null), BatchEstimate.For(rows));
+        Assert.Equal(new BatchEstimate(4, 1, 10000, 2, TimeSpan.FromMinutes(3)), BatchEstimate.For(rows));
         ready.Selected = false;
-        Assert.Equal(new BatchEstimate(3, 0, 0, null), BatchEstimate.For(rows));
+        Assert.Equal(new BatchEstimate(3, 0, 0, 1, TimeSpan.FromMinutes(2)), BatchEstimate.For(rows));
         foreach (var row in rows) row.Selected = false;
-        Assert.Equal(new BatchEstimate(0, 0, 0, null), BatchEstimate.For(rows));
+        Assert.Equal(new BatchEstimate(0, 0, 0, 0, TimeSpan.Zero), BatchEstimate.For(rows));
+    }
+
+    [Fact]
+    public void LargePlaylistCapsAutomaticInspectionAndKeepsAllListedDurations()
+    {
+        var rows = Enumerable.Range(1, 300).Select(i => new QueueRow(
+            new DownloadLink($"url-{i}", $"Track {i}") { Duration = TimeSpan.FromMinutes(1) })).ToArray();
+        var scope = BatchEstimate.AutomaticPreview(rows);
+        Assert.Equal(rows.Take(25), scope);
+        foreach (var row in scope) row.SetMedia(new MediaDetails(row.Title, "Author", []));
+        Assert.DoesNotContain(BatchEstimate.AutomaticPreview(rows), row => row.NeedsPreview);
+        Assert.Equal(new BatchEstimate(300, 0, 0, 300, TimeSpan.FromHours(5)), BatchEstimate.For(rows));
+
+        rows[0].Selected = false;
+        Assert.Same(rows[25], Assert.Single(BatchEstimate.AutomaticPreview(rows), row => row.NeedsPreview));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void FailedPreviewCanBeRetriedOnce(bool retrySucceeds)
+    {
+        var row = new QueueRow(new DownloadLink("url", "Track"));
+        row.SetMedia(null);
+        Assert.True(row.NeedsPreview);
+        row.SetMedia(retrySucceeds ? new MediaDetails("Recovered", "Author", []) : null);
+        Assert.False(row.NeedsPreview);
+        Assert.Equal(retrySucceeds ? "Recovered" : "Track", row.Title);
     }
 }

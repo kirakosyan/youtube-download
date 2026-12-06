@@ -104,4 +104,7 @@
   <data name="EstimatePending" xml:space="preserve"><value>Boyut kontrol ediliyor…</value></data>
   <data name="SizeUnavailable" xml:space="preserve"><value>Boyut bilinmiyor</value></data>
   <data name="FormatUnavailable" xml:space="preserve"><value>Biçim kullanılamıyor</value></data>
+  <data name="PartialDuration" xml:space="preserve"><value>{2} dosyanın {1} tanesinin süresi: {0}</value></data>
+  <data name="SizeNotChecked" xml:space="preserve"><value>Boyut kontrol edilmedi</value></data>
+  <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Seçilen ilk dosyalar için biçim bulunamadı. Önizleme için başka dosyalar seçin.</value></data>
 </root>

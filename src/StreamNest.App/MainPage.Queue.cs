@@ -14,6 +14,7 @@ public partial class MainPage
     private bool populating;
     private string? previewCulture;
     private CancellationTokenSource? batchInspection;
+    private List<QueueRow> previewScope = [];
     private int selectedCount;
     private static string F(string key, params object[] values) => string.Format(Strings.Culture, T(key), values);
 
@@ -77,25 +78,27 @@ public partial class MainPage
         OptionsCard.IsVisible = false;
         if (selectedCount == 0) { ClearNotice(); return; }
         SetNotice("Inspecting");
-        foreach (var item in rows.Where(r => r.Selected))
+        for (var index = 0; index < previewScope.Count; index++)
         {
             ct.ThrowIfCancellationRequested();
-            if (item.Media is null)
+            var item = previewScope[index];
+            if (item.NeedsPreview)
                 await InspectRowAsync(item, ct, tolerateFailure: selectedCount > 1);
             if (item.Media is not { Options.Count: > 0 } media) continue;
             details = media;
             previewRow = item;
             PopulatePreview();
             ClearNotice();
-            StartBatchInspection();
+            StartBatchInspection(previewScope.Skip(index + 1));
             return;
         }
-        SetNotice("NoFormats", true);
+        SetNotice(selectedCount > previewScope.Count ? "ChooseOtherPreviewItems" : "NoFormats", true);
     }
 
     private void RefreshSelection()
     {
         var selected = rows.Where(row => row.Selected).ToList();
+        previewScope = BatchEstimate.AutomaticPreview(selected);
         selectedCount = selected.Count;
         QueueCount.Text = SelectionSummary();
         BatchFiles.ItemsSource = selectedCount > 1 ? selected : null;
@@ -117,10 +120,11 @@ public partial class MainPage
         batchInspection = null;
     }
 
-    private void StartBatchInspection()
+    private void StartBatchInspection(IEnumerable<QueueRow>? candidates = null)
     {
+        StopBatchInspection();
         if (selectedCount == 0 || (selectedCount == 1 && details is not null)) return;
-        var pending = rows.Where(row => row.Selected && row.InspectedAt is null).ToArray();
+        var pending = (candidates ?? previewScope).Where(row => row.NeedsPreview).ToArray();
         if (pending.Length == 0) return;
         var cts = new CancellationTokenSource();
         batchInspection = cts;
@@ -240,38 +244,37 @@ public partial class MainPage
         {
             var option = row.Estimate(settings);
             var parts = new List<string>();
-            if (row.Media is { } media)
-            {
-                if (media.Author.Length > 0) parts.Add(media.Author);
-                if (media.Duration is { } duration) parts.Add(FormatDuration(duration));
-            }
+            if (row.Media is { Author.Length: > 0 } media) parts.Add(media.Author);
+            if (row.Duration is { } duration) parts.Add(FormatDuration(duration));
             if (option is not null) parts.Add(option.Quality);
             var unavailable = option is null && row.Media is not null ? "FormatUnavailable" : "SizeUnavailable";
-            parts.Add(row.EstimatedBytes is long size ? FormatSize(size) :
-                T(row.Selected && row.InspectedAt is null ? "EstimatePending" : unavailable));
+            parts.Add(row.EstimatedBytes is long size ? FormatSize(size) : row.InspectedAt is null
+                ? T(previewScope.Contains(row) ? "EstimatePending" : "SizeNotChecked") : T(unavailable));
             row.PreviewText = string.Join("  ·  ", parts);
         }
         if (selectedCount > 1)
         {
             var total = BatchEstimate.For(rows);
             MediaTitle.Text = T("SelectedFiles");
-            MediaByline.Text = total.Duration is { } duration
-                ? F("TotalDuration", FormatDuration(duration)) + "  ·  " + T("BatchQuality")
-                : T("BatchQuality");
+            var duration = FormatDuration(total.Duration);
+            var durationLabel = total.KnownDurations == total.Count ? F("TotalDuration", duration) :
+                total.KnownDurations > 0 ? F("PartialDuration", duration, total.KnownDurations, total.Count) : null;
+            MediaByline.Text = durationLabel is null ? T("BatchQuality") : durationLabel + "  ·  " + T("BatchQuality");
             PreviewSize.Text = total.KnownSizes == total.Count ? F("BatchSize", FormatSize(total.Bytes)) :
                 total.KnownSizes > 0 ? F("PartialSize", FormatSize(total.Bytes), total.KnownSizes, total.Count) :
-                T(rows.Any(row => row.Selected && row.InspectedAt is null) ? "EstimatePending" : "SizeUnavailable");
+                T(previewScope.Any(row => row.InspectedAt is null) ? "EstimatePending" : "SizeUnavailable");
         }
         else
         {
             MediaTitle.Text = details.Title;
             var bits = new List<string> { details.Author };
-            if (details.Duration is { } duration) bits.Add(FormatDuration(duration));
+            if (previewRow?.Duration is { } duration) bits.Add(FormatDuration(duration));
             if (details.Chapters.Count > 0 && kind == MediaKind.Audio) bits.Add(F("ChapterCount", details.Chapters.Count));
             MediaByline.Text = string.Join("  ·  ", bits);
-            PreviewSize.Text = selected?.EstimateBytes(details.Duration) is long bytes ? F("EstimatedSize", FormatSize(bytes)) : T("SizeUnavailable");
+            PreviewSize.Text = selected?.EstimateBytes(previewRow?.Duration) is long bytes ? F("EstimatedSize", FormatSize(bytes)) : "";
         }
         MediaByline.IsVisible = MediaByline.Text.Length > 0;
+        PreviewSize.IsVisible = PreviewSize.Text.Length > 0;
     }
 
     private static string FormatSize(long bytes) => bytes >= 1_000_000_000
