@@ -14,6 +14,8 @@
   <data name="Quality" xml:space="preserve"><value>Kalite</value></data>
   <data name="Destination" xml:space="preserve"><value>Kayıt konumu</value></data>
   <data name="Change" xml:space="preserve"><value>Klasörü değiştir</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Klasörü aç</value></data>
+  <data name="OpenFolderError" xml:space="preserve"><value>Bu klasör açılamadı. Klasörün erişilebilir olduğundan emin olun veya başka bir klasör seçin.</value></data>
   <data name="RightsText" xml:space="preserve"><value>Bu içeriği indirme hakkım olduğunu onaylıyorum.</value></data>
   <data name="Download" xml:space="preserve"><value>İndir</value></data>
   <data name="Cancel" xml:space="preserve"><value>İptal</value></data>

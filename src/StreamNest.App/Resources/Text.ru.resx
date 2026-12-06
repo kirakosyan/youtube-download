@@ -14,6 +14,8 @@
   <data name="Quality" xml:space="preserve"><value>Качество</value></data>
   <data name="Destination" xml:space="preserve"><value>Сохранить в</value></data>
   <data name="Change" xml:space="preserve"><value>Изменить папку</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Открыть папку</value></data>
+  <data name="OpenFolderError" xml:space="preserve"><value>Не удалось открыть эту папку. Проверьте, доступна ли она, или выберите другую.</value></data>
   <data name="RightsText" xml:space="preserve"><value>Я подтверждаю, что имею право скачать этот материал.</value></data>
   <data name="Download" xml:space="preserve"><value>Скачать</value></data>
   <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>

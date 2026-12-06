@@ -165,6 +165,16 @@ public partial class MainPage : ContentPage
     private void RightsTapped(object? sender, TappedEventArgs e) { if (Rights.IsEnabled) Rights.IsChecked = !Rights.IsChecked; }
     private void CancelClicked(object? sender, EventArgs e) => operation?.Cancel();
 
+    private async void OpenFolderClicked(object? sender, EventArgs e)
+    {
+        OpenFolder.IsEnabled = false;
+        bool opened;
+        try { opened = await files.OpenFolderAsync(DestinationFolder); }
+        catch (Exception) { opened = false; }
+        finally { OpenFolder.IsEnabled = true; }
+        if (!opened) await DisplayAlertAsync(T("OpenFolder"), T("OpenFolderError"), T("Done"));
+    }
+
     private async void FolderClicked(object? sender, EventArgs e)
     {
         try

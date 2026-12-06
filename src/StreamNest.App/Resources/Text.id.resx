@@ -14,6 +14,8 @@
   <data name="Quality" xml:space="preserve"><value>Kualitas</value></data>
   <data name="Destination" xml:space="preserve"><value>Simpan ke</value></data>
   <data name="Change" xml:space="preserve"><value>Ubah folder</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Buka folder</value></data>
+  <data name="OpenFolderError" xml:space="preserve"><value>Folder ini tidak dapat dibuka. Pastikan folder tersedia atau pilih folder lain.</value></data>
   <data name="RightsText" xml:space="preserve"><value>Saya menyatakan bahwa saya berhak mengunduh konten ini.</value></data>
   <data name="Download" xml:space="preserve"><value>Unduh</value></data>
   <data name="Cancel" xml:space="preserve"><value>Batal</value></data>

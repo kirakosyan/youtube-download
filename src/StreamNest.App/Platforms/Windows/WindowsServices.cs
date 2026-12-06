@@ -113,8 +113,11 @@ internal sealed class WindowsFiles : IFileActions
     public async Task<bool> OpenAsync(string path) =>
         await Windows.System.Launcher.LaunchFileAsync(await StorageFile.GetFileFromPathAsync(path));
 
+    public async Task<bool> OpenFolderAsync(string folder) =>
+        await Windows.System.Launcher.LaunchFolderAsync(await StorageFolder.GetFolderFromPathAsync(folder));
+
     public async Task<bool> ShowFolderAsync(string path) =>
-        await Windows.System.Launcher.LaunchFolderPathAsync(Path.GetDirectoryName(path));
+        Path.GetDirectoryName(path) is { } folder && await OpenFolderAsync(folder);
 
     public async Task<bool> GetLibroNestAsync() => await Windows.System.Launcher.LaunchUriAsync(
         new Uri("ms-windows-store://pdp/?ProductId=9MX3S655HWN7"));

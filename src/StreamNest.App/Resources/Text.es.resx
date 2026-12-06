@@ -14,6 +14,8 @@
   <data name="Quality" xml:space="preserve"><value>Calidad</value></data>
   <data name="Destination" xml:space="preserve"><value>Guardar en</value></data>
   <data name="Change" xml:space="preserve"><value>Cambiar carpeta</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Abrir carpeta</value></data>
+  <data name="OpenFolderError" xml:space="preserve"><value>No se pudo abrir esta carpeta. Comprueba que esté disponible o elige otra.</value></data>
   <data name="RightsText" xml:space="preserve"><value>Confirmo que tengo derecho a descargar este contenido.</value></data>
   <data name="Download" xml:space="preserve"><value>Descargar</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>

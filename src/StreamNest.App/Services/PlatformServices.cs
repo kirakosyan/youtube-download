@@ -16,6 +16,7 @@ public interface IFileActions
     string Downloads { get; }
     Task<string?> PickFolderAsync(Window owner);
     Task<bool> OpenAsync(string path);
+    Task<bool> OpenFolderAsync(string folder);
     Task<bool> ShowFolderAsync(string path);
     Task<bool> GetLibroNestAsync();
     Task<bool> SupportsLibroNestImportAsync(Uri import);
