@@ -20,11 +20,11 @@
   <data name="Download" xml:space="preserve"><value>ดาวน์โหลด</value></data>
   <data name="Cancel" xml:space="preserve"><value>ยกเลิก</value></data>
   <data name="ShowFolder" xml:space="preserve"><value>แสดงในโฟลเดอร์</value></data>
-  <data name="Subscribe" xml:space="preserve"><value>ดูการสมัครสมาชิก</value></data>
   <data name="Unlimited" xml:space="preserve"><value>ดาวน์โหลดไม่จำกัด · สมาชิกใช้งานอยู่</value></data>
   <data name="CounterError" xml:space="preserve"><value>ดาวน์โหลดฟรีไม่ได้ โปรดตรวจสอบพื้นที่เก็บข้อมูลของแอป</value></data>
-  <data name="Allowance" xml:space="preserve"><value>ดาวน์โหลดฟรีคงเหลือ {0} จาก {1} ครั้ง</value></data>
-  <data name="SubscribePrice" xml:space="preserve"><value>สมาชิกรายเดือน · {0}</value></data>
+  <data name="Allowance" xml:space="preserve"><value>เดือนนี้เหลือสิทธิ์ดาวน์โหลดฟรี {0} จาก {1} ครั้ง</value></data>
+  <data name="AllowanceReset" xml:space="preserve"><value>เริ่มนับสิทธิ์ใหม่วันที่ {0:D}</value></data>
+  <data name="UpgradePrice" xml:space="preserve"><value>ปลดล็อกการดาวน์โหลดไม่จำกัด · {0}/เดือน</value></data>
   <data name="Inspecting" xml:space="preserve"><value>กำลังตรวจสอบรูปแบบ…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>ไม่มีรูปแบบที่รองรับสำหรับวิดีโอนี้</value></data>
   <data name="BadLink" xml:space="preserve"><value>วางลิงก์วิดีโอ YouTube หรือ Shorts</value></data>
@@ -32,7 +32,7 @@
   <data name="InspectError" xml:space="preserve"><value>โหลดวิดีโอไม่ได้ โปรดตรวจสอบลิงก์และการเชื่อมต่อแล้วลองอีกครั้ง</value></data>
   <data name="FolderError" xml:space="preserve"><value>เปิดตัวเลือกโฟลเดอร์ไม่ได้</value></data>
   <data name="Saving" xml:space="preserve"><value>กำลังบันทึกไฟล์…</value></data>
-  <data name="LimitReached" xml:space="preserve"><value>คุณใช้สิทธิ์ดาวน์โหลดฟรีครบห้าครั้งแล้ว</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>คุณใช้สิทธิ์ดาวน์โหลดฟรีครบห้าครั้งในเดือนนี้แล้ว</value></data>
   <data name="SaveError" xml:space="preserve"><value>บันทึกไฟล์ไม่ได้ โปรดตรวจสอบพื้นที่ดิสก์ สิทธิ์เข้าถึงโฟลเดอร์ และการดาวน์โหลดที่กำลังทำงานอยู่</value></data>
   <data name="Saved" xml:space="preserve"><value>บันทึกแล้ว · {0}</value></data>
   <data name="OpenAudio" xml:space="preserve"><value>เปิดเสียง</value></data>
@@ -94,7 +94,7 @@
   <data name="BatchMissingCaptions" xml:space="preserve"><value>บันทึกโดยไม่มีคำบรรยายที่เลือก {0} รายการ</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} จาก {1} · {2}</value></data>
   <data name="BatchResult" xml:space="preserve"><value>บันทึกแล้ว {0} รายการ · ไม่สำเร็จ {1} รายการ</value></data>
-  <data name="SelectFewer" xml:space="preserve"><value>เลือกรายการให้น้อยลงหรือสมัครสมาชิกเพื่อดาวน์โหลดรายการที่เลือก</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>เลือกรายการให้น้อยลงเพื่อให้ไม่เกินจำนวนครั้งที่ดาวน์โหลดฟรีได้</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>ไม่มีรูปแบบ ภาษา หรือคำบรรยายที่เลือกสำหรับรายการนี้ โปรดลองอีกครั้งด้วยตัวเลือกอื่น</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>เพลย์ลิสต์นี้ไม่มีวิดีโอที่พร้อมใช้งาน</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>บันทึกรายการนี้แล้ว</value></data>

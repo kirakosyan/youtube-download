@@ -42,7 +42,7 @@ public sealed class DownloadTests
             var meter = new FreeAllowance(dir.FullName);
             var path = Path.Combine(dir.FullName, "test.mp3");
             await Assert.ThrowsAsync<OperationCanceledException>(() => meter.TrySaveAsync(path, () => throw new OperationCanceledException()));
-            Assert.Equal(5, meter.Remaining());
+            Assert.Equal(5, meter.GetStatus().Remaining);
             for (var i = 0; i < 5; i++)
             {
                 var dest = OutputFile.NewPath(dir.FullName, "CON", "mp3");

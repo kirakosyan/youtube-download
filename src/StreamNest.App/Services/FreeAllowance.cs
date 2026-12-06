@@ -3,23 +3,36 @@ using System.Text.Json.Serialization;
 
 namespace StreamNest.App.Services;
 
+internal readonly record struct MonthlyAllowance(int? Remaining, DateOnly ResetsOn)
+{
+    public bool CanOfferUpgrade(int selectedCount, bool subscribed, string? price) =>
+        !subscribed && Remaining is int left && selectedCount > left && !string.IsNullOrWhiteSpace(price);
+}
+
 // Hold the exclusive lease through the transfer so two windows cannot spend the last credit.
-internal sealed class FreeAllowance(string directory)
+internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider = null)
 {
     public const int Limit = 5;
+    private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     private string StateFile => Path.Combine(directory, "usage.json");
-    private sealed record State([property: JsonRequired] int Used, string? Pending = null);
-
-    public int? Remaining()
+    private sealed record State([property: JsonRequired] int Used, string? Pending = null, DateOnly? Month = null)
     {
+        public int CountUsed() => Used + (Pending is not null && File.Exists(Pending) ? 1 : 0);
+    }
+
+    private static DateOnly StartOfMonth(DateTime date) => new(date.Year, date.Month, 1);
+
+    public MonthlyAllowance GetStatus()
+    {
+        var month = StartOfMonth(clock.GetLocalNow().DateTime);
         try
         {
-            var s = Read();
-            return Math.Max(0, Limit - s.Used - (s.Pending is not null && File.Exists(s.Pending) ? 1 : 0));
+            var state = Read(month);
+            return new(Math.Max(0, Limit - state.CountUsed()), state.Month!.Value.AddMonths(1));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
         {
-            return null;
+            return new(null, month.AddMonths(1));
         }
     }
 
@@ -28,22 +41,35 @@ internal sealed class FreeAllowance(string directory)
         Directory.CreateDirectory(directory);
         using var lease = new FileStream(Path.Combine(directory, "usage.lock"), FileMode.OpenOrCreate,
             FileAccess.ReadWrite, FileShare.None);
-        var s = Read();
-        var used = s.Used + (s.Pending is not null && File.Exists(s.Pending) ? 1 : 0);
+        var state = Read(StartOfMonth(clock.GetLocalNow().DateTime));
+        var used = state.CountUsed();
         if (used >= Limit) return false;
         if (File.Exists(newFile)) throw new IOException("The destination already exists.");
-        Write(new(used, newFile));
+        // A successful transfer uses the month in which its credit was reserved.
+        Write(new(used, newFile, state.Month));
         try { await save(); }
-        catch { Write(new(used)); throw; }
-        Write(new(used + 1));
+        catch { Write(new(used, Month: state.Month)); throw; }
+        Write(new(used + 1, Month: state.Month));
         return true;
     }
 
-    private State Read()
+    private State Read(DateOnly month)
     {
-        if (!File.Exists(StateFile)) return new(0);
-        var s = JsonSerializer.Deserialize<State>(File.ReadAllText(StateFile));
-        return s is { Used: >= 0 and <= Limit } ? s : throw new InvalidDataException("Invalid usage state.");
+        try
+        {
+            using var stream = new FileStream(StateFile, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            var state = JsonSerializer.Deserialize<State>(stream);
+            if (state is not { Used: >= 0 and <= Limit })
+                throw new InvalidDataException("Invalid usage state.");
+            // Older journals have no period. Date their last recorded usage from the same file handle.
+            var recorded = state.Month ?? StartOfMonth(TimeZoneInfo.ConvertTimeFromUtc(
+                File.GetLastWriteTimeUtc(stream.SafeFileHandle), clock.LocalTimeZone));
+            if (recorded.Day != 1 || recorded == new DateOnly(9999, 12, 1))
+                throw new InvalidDataException("Invalid allowance month.");
+            return recorded < month ? new(0, Month: month) : state with { Month = recorded };
+        }
+        catch (FileNotFoundException) { return new(0, Month: month); }
+        catch (DirectoryNotFoundException) { return new(0, Month: month); }
     }
 
     private void Write(State s)

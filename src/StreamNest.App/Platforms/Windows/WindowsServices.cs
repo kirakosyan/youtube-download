@@ -64,7 +64,7 @@ internal sealed class StoreSubscription : IAppSubscription
     private StoreProduct? product;
     private DateTimeOffset paidUntil;
     public bool Active => paidUntil > DateTimeOffset.UtcNow;
-    public string? Price => product?.Price.FormattedRecurrencePrice is { Length: > 0 } price ? price : product?.Price.FormattedPrice;
+    public string? Price { get; private set; }
 
     public async Task RefreshLicenseAsync(Window owner)
     {
@@ -76,18 +76,24 @@ internal sealed class StoreSubscription : IAppSubscription
 
     public async Task RefreshAsync(Window owner)
     {
+        product = null;
+        Price = null;
         await RefreshLicenseAsync(owner);
         if (Active) return;
         var products = await context!.GetAssociatedStoreProductsAsync(new[] { "Durable" });
-        product = products.Products.Values.FirstOrDefault(p => p.InAppOfferToken == ProductId &&
-            p.Skus.Any(s => s.IsSubscription));
+        if (products.ExtendedError is not null) return;
+        var plan = products.Products.Values.FirstOrDefault(p => p.InAppOfferToken == ProductId);
+        if (plan is null || !plan.Skus.Any(s => s.IsSubscription)) return;
+        Price = plan.Skus.Where(s => s.IsSubscription).Select(s => s.Price.FormattedRecurrencePrice)
+            .FirstOrDefault(p => !string.IsNullOrWhiteSpace(p)) ?? plan.Price.FormattedRecurrencePrice;
+        product = plan;
     }
 
     public async Task<PurchaseOutcome> PurchaseAsync(Window owner)
     {
         await RefreshAsync(owner);
         if (Active) return PurchaseOutcome.Active;
-        if (product is null) return PurchaseOutcome.Unavailable;
+        if (product is null || string.IsNullOrWhiteSpace(Price)) return PurchaseOutcome.Unavailable;
         var result = await product.RequestPurchaseAsync();
         await RefreshAsync(owner);
         if (Active) return PurchaseOutcome.Active;

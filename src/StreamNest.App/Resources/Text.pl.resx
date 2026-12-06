@@ -20,11 +20,11 @@
   <data name="Download" xml:space="preserve"><value>Pobierz</value></data>
   <data name="Cancel" xml:space="preserve"><value>Anuluj</value></data>
   <data name="ShowFolder" xml:space="preserve"><value>Pokaż w folderze</value></data>
-  <data name="Subscribe" xml:space="preserve"><value>Zobacz subskrypcję</value></data>
   <data name="Unlimited" xml:space="preserve"><value>Pobieranie bez limitu · Subskrypcja aktywna</value></data>
   <data name="CounterError" xml:space="preserve"><value>Bezpłatne pobieranie niedostępne. Sprawdź pamięć aplikacji.</value></data>
-  <data name="Allowance" xml:space="preserve"><value>Pozostałe bezpłatne pobrania: {0} z {1}</value></data>
-  <data name="SubscribePrice" xml:space="preserve"><value>Subskrypcja miesięczna · {0}</value></data>
+  <data name="Allowance" xml:space="preserve"><value>Pozostałe bezpłatne pobrania w tym miesiącu: {0} z {1}</value></data>
+  <data name="AllowanceReset" xml:space="preserve"><value>Odnowienie limitu: {0:D}</value></data>
+  <data name="UpgradePrice" xml:space="preserve"><value>Odblokuj pobieranie bez limitu · {0}/mies.</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Sprawdzanie dostępnych formatów…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Brak zgodnych formatów dla tego filmu.</value></data>
   <data name="BadLink" xml:space="preserve"><value>Wklej link do filmu lub Shorta w YouTube.</value></data>
@@ -32,7 +32,7 @@
   <data name="InspectError" xml:space="preserve"><value>Nie udało się wczytać filmu. Sprawdź link i połączenie, a następnie spróbuj ponownie.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Nie udało się otworzyć okna wyboru folderu.</value></data>
   <data name="Saving" xml:space="preserve"><value>Zapisywanie pliku…</value></data>
-  <data name="LimitReached" xml:space="preserve"><value>Wykorzystano pięć bezpłatnych pobrań.</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>Limit pięciu bezpłatnych pobrań na ten miesiąc został wykorzystany.</value></data>
   <data name="SaveError" xml:space="preserve"><value>Nie udało się zapisać pliku. Sprawdź miejsce na dysku, dostęp do folderu i trwające pobrania.</value></data>
   <data name="Saved" xml:space="preserve"><value>Zapisano · {0}</value></data>
   <data name="OpenAudio" xml:space="preserve"><value>Otwórz dźwięk</value></data>
@@ -94,7 +94,7 @@
   <data name="BatchMissingCaptions" xml:space="preserve"><value>Zapisano bez wybranych napisów: {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} z {1} · {2}</value></data>
   <data name="BatchResult" xml:space="preserve"><value>Zapisane: {0} · Nieudane: {1}</value></data>
-  <data name="SelectFewer" xml:space="preserve"><value>Zaznacz mniej elementów lub wykup subskrypcję.</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>Wybierz mniej elementów, aby zmieścić się w pozostałym limicie bezpłatnych pobrań.</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>Wybrany format, język lub napisy są niedostępne. Ponów próbę i wybierz inne opcje.</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>Ta playlista nie zawiera dostępnych filmów.</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>Ten element został już zapisany.</value></data>

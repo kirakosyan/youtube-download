@@ -20,11 +20,11 @@
   <data name="Download" xml:space="preserve"><value>डाउनलोड करें</value></data>
   <data name="Cancel" xml:space="preserve"><value>रद्द करें</value></data>
   <data name="ShowFolder" xml:space="preserve"><value>फ़ोल्डर में दिखाएँ</value></data>
-  <data name="Subscribe" xml:space="preserve"><value>सदस्यता देखें</value></data>
   <data name="Unlimited" xml:space="preserve"><value>असीमित डाउनलोड · सदस्यता सक्रिय है</value></data>
   <data name="CounterError" xml:space="preserve"><value>मुफ़्त डाउनलोड उपलब्ध नहीं हैं। ऐप का संग्रहण जाँचें।</value></data>
-  <data name="Allowance" xml:space="preserve"><value>शेष मुफ़्त डाउनलोड: {1} में से {0}</value></data>
-  <data name="SubscribePrice" xml:space="preserve"><value>मासिक सदस्यता · {0}</value></data>
+  <data name="Allowance" xml:space="preserve"><value>इस महीने शेष मुफ़्त डाउनलोड: {1} में से {0}</value></data>
+  <data name="AllowanceReset" xml:space="preserve"><value>सीमा {0:D} को रीसेट होगी</value></data>
+  <data name="UpgradePrice" xml:space="preserve"><value>असीमित डाउनलोड पाएँ · {0}/माह</value></data>
   <data name="Inspecting" xml:space="preserve"><value>उपलब्ध फ़ॉर्मैट जाँचे जा रहे हैं…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>इस वीडियो के लिए कोई संगत फ़ॉर्मैट उपलब्ध नहीं है।</value></data>
   <data name="BadLink" xml:space="preserve"><value>YouTube वीडियो या Shorts का लिंक पेस्ट करें।</value></data>
@@ -32,7 +32,7 @@
   <data name="InspectError" xml:space="preserve"><value>वीडियो लोड नहीं हो सका। लिंक और कनेक्शन जाँचें और फिर कोशिश करें।</value></data>
   <data name="FolderError" xml:space="preserve"><value>फ़ोल्डर चयन विंडो नहीं खुल सकी।</value></data>
   <data name="Saving" xml:space="preserve"><value>फ़ाइल सहेजी जा रही है…</value></data>
-  <data name="LimitReached" xml:space="preserve"><value>आपके पाँचों मुफ़्त डाउनलोड पूरे हो गए हैं।</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>आपने इस महीने के सभी पाँच मुफ़्त डाउनलोड इस्तेमाल कर लिए हैं।</value></data>
   <data name="SaveError" xml:space="preserve"><value>फ़ाइल सहेजी नहीं जा सकी। खाली जगह, फ़ोल्डर की अनुमति और चल रहे डाउनलोड जाँचें।</value></data>
   <data name="Saved" xml:space="preserve"><value>सहेजा गया · {0}</value></data>
   <data name="OpenAudio" xml:space="preserve"><value>ऑडियो खोलें</value></data>
@@ -94,7 +94,7 @@
   <data name="BatchMissingCaptions" xml:space="preserve"><value>चुने गए सबटाइटल के बिना सहेजे गए: {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{1} में से {0} · {2}</value></data>
   <data name="BatchResult" xml:space="preserve"><value>{0} सहेजे गए · {1} विफल</value></data>
-  <data name="SelectFewer" xml:space="preserve"><value>कम आइटम चुनें या इस चयन को डाउनलोड करने के लिए सदस्यता लें।</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>अपनी शेष मुफ़्त डाउनलोड सीमा में रहने के लिए कम आइटम चुनें।</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>इस आइटम के लिए चुना गया फ़ॉर्मेट, भाषा या सबटाइटल उपलब्ध नहीं है। दूसरे विकल्पों के साथ फिर कोशिश करें।</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>इस प्लेलिस्ट में कोई उपलब्ध वीडियो नहीं है।</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>यह आइटम पहले ही सहेजा जा चुका है।</value></data>

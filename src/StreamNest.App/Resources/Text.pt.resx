@@ -20,11 +20,11 @@
   <data name="Download" xml:space="preserve"><value>Baixar</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
   <data name="ShowFolder" xml:space="preserve"><value>Mostrar na pasta</value></data>
-  <data name="Subscribe" xml:space="preserve"><value>Ver assinatura</value></data>
   <data name="Unlimited" xml:space="preserve"><value>Downloads ilimitados · Assinatura ativa</value></data>
   <data name="CounterError" xml:space="preserve"><value>Downloads gratuitos indisponíveis. Verifique o armazenamento.</value></data>
-  <data name="Allowance" xml:space="preserve"><value>Downloads gratuitos restantes: {0} de {1}</value></data>
-  <data name="SubscribePrice" xml:space="preserve"><value>Assinatura mensal · {0}</value></data>
+  <data name="Allowance" xml:space="preserve"><value>Downloads gratuitos restantes neste mês: {0} de {1}</value></data>
+  <data name="AllowanceReset" xml:space="preserve"><value>O limite é renovado em {0:D}</value></data>
+  <data name="UpgradePrice" xml:space="preserve"><value>Desbloquear downloads ilimitados · {0}/mês</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Verificando formatos…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Nenhum formato compatível disponível para este vídeo.</value></data>
   <data name="BadLink" xml:space="preserve"><value>Cole um link de vídeo ou Short do YouTube.</value></data>
@@ -32,7 +32,7 @@
   <data name="InspectError" xml:space="preserve"><value>Não foi possível carregar o vídeo. Verifique o link e a conexão e tente novamente.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Não foi possível abrir o seletor de pastas.</value></data>
   <data name="Saving" xml:space="preserve"><value>Salvando arquivo…</value></data>
-  <data name="LimitReached" xml:space="preserve"><value>Você usou seus cinco downloads gratuitos.</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>Você já usou os cinco downloads gratuitos deste mês.</value></data>
   <data name="SaveError" xml:space="preserve"><value>Não foi possível salvar. Verifique o espaço, as permissões e se outro download está em andamento.</value></data>
   <data name="Saved" xml:space="preserve"><value>Salvo · {0}</value></data>
   <data name="OpenAudio" xml:space="preserve"><value>Abrir áudio</value></data>
@@ -94,7 +94,7 @@
   <data name="BatchMissingCaptions" xml:space="preserve"><value>Itens salvos sem as legendas selecionadas: {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} de {1} · {2}</value></data>
   <data name="BatchResult" xml:space="preserve"><value>{0} salvos · {1} com falha</value></data>
-  <data name="SelectFewer" xml:space="preserve"><value>Selecione menos itens ou assine para baixar esta seleção.</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>Selecione menos itens para ficar dentro do limite gratuito restante.</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>O formato, idioma ou legenda que você escolheu não está disponível. Tente novamente com outras opções.</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>Esta playlist não contém vídeos disponíveis.</value></data>
   <data name="AlreadySaved" xml:space="preserve"><value>Este item já foi salvo.</value></data>
