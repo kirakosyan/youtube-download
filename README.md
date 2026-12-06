@@ -1,10 +1,14 @@
 # StreamNest
 
-A Windows x64 .NET MAUI app for saving a public YouTube video or its audio. Paste a watch, Shorts, live-video or youtu.be link, select Video or Audio only, and check the link to see the formats available for that video. Confirm your download rights, choose a folder, and save. Source availability depends on YouTube and the selected video.
+A Windows x64 .NET MAUI app for saving public YouTube videos or their audio. Paste an individual link, several links, or a playlist and choose **Check link**. For a video shared from a playlist, **Include the linked playlist** expands the list. **Choose items** shows the titles and the number of free downloads remaining before you start. Confirm your download rights, choose a folder, and save.
 
 Audio supports native M4A and WebM when available, and MP3 conversion at selectable output bitrates. Video supports MP4 and WebM when compatible tracks are available and saves the video with sound. The app keeps completed files when a later download fails.
 
+The preview shows duration and estimated size when available. Audio and video remember quality separately for each format. Batch downloads match small differences in native audio bitrate between videos and use the next available lower quality when needed. Each successful item uses one free download. When YouTube supplies more than one audio language, you can choose a track. For video, select an available subtitle language to save an SRT alongside the media. A batch item missing the selected subtitles still saves its video. The batch summary and download history identify missing subtitles. Items missing the selected audio language or format can be retried with different choices.
+
 For M4A or MP3 files saved to a local drive, choose **Open in LibroNest**. If you install LibroNest through **Get LibroNest**, click the same button again to open the saved file. Downloading to a network share such as `\\server\share` hides the LibroNest button because LibroNest’s import link requires a local drive path.
+
+M4A and MP3 exports include the title, available cover artwork and named chapters from timestamped video descriptions. **Recent downloads** lets you open an earlier file, show its folder, send supported audio to LibroNest or retry an unfinished item after restarting. Clearing history removes local entries and keeps downloaded files.
 
 ## Run on Windows
 
@@ -34,6 +38,8 @@ await audio.SaveAsync(choice, destination, progress, cancellationToken);
 
 `VideoDownloader` in `StreamNest.Video` exposes the same inspection and save methods. `CopyToAsync` accepts a caller-owned writable stream and leaves it open. A cancelled stream copy can leave partial bytes in the caller's stream. File saves refuse to overwrite existing files and rename a staged file only after successful completion. Use options soon after inspection as source URLs can expire.
 
+The source version also provides `InspectDetailsAsync` for duration, chapter markers, cover art, language-specific options and caption tracks. Use `option.EstimateBytes(details.Duration)` for a size preview. Pass the inspected details and option to `SaveWithDetailsAsync` to preserve audiobook metadata with FFmpeg, or pass one of the inspected video's captions to save a matching SRT. `DownloadLinks.ExpandAsync` enumerates individual and playlist entries in input order and deduplicates video IDs.
+
 Windows-targeted consumers (`net8.0-windows10.0.19041.0` or compatible) on x64 receive the FFmpeg runtime transitively. Portable desktop targets can pass an absolute FFmpeg executable path to either downloader. Without a processor the libraries offer native audio and available videos that already contain sound. Mobile export requiring a native muxer or encoder is future work.
 
 ## Microsoft Store
@@ -48,7 +54,7 @@ After the second completed download, StreamNest offers to open the Microsoft Sto
 
 ## Privacy and distribution
 
-Media downloads run between the user's device and YouTube. StreamNest has no analytics or billing backend. Rights confirmation stays in the UI. The local meter briefly journals a pending destination during a transfer so an interruption can be reconciled. Theme, language and rating-prompt progress stay on the device. Microsoft handles subscriptions and Store reviews. The feedback button opens GitHub, where users choose what to share publicly. Opening a compatible file in LibroNest passes the local file only when the user chooses the action.
+Media downloads run between the user's device and YouTube. StreamNest has no analytics or billing backend. Rights confirmation stays in the UI. The local meter briefly journals a pending destination during a transfer so an interruption can be reconciled. Download history stores source links, titles, chosen settings, status and destination paths on the device. Use **Recent downloads → Clear history** to remove these records. Theme, language and rating-prompt progress stay on the device. Microsoft handles subscriptions and Store reviews. The feedback button opens GitHub, where users choose what to share publicly. Opening a compatible file in LibroNest passes the local file only when the user chooses the action.
 
 The MIT license covers StreamNest code. YoutubeExplode and the bundled FFmpeg distribution retain their own terms. The Windows runtime package includes its license alongside the binaries. See [FFmpeg's distribution guidance](https://ffmpeg.org/legal.html) before publishing a different build. The app's consent prompt records the user's assertion in the current workflow. YouTube's source-access terms also apply.
 

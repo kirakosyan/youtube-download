@@ -3,7 +3,7 @@ using YoutubeExplode.Videos.Streams;
 
 namespace StreamNest.Core;
 
-public abstract class MediaDownloader
+public abstract partial class MediaDownloader
 {
     private static readonly HttpClient MetadataHttp = new();
     private readonly YoutubeClient client;

@@ -60,4 +60,37 @@
   <data name="RatePrompt" xml:space="preserve"><value>StreamNest’i Microsoft Store’da değerlendirmek ister misiniz?</value></data>
   <data name="NotNow" xml:space="preserve"><value>Şimdi değil</value></data>
   <data name="ReviewUnavailable" xml:space="preserve"><value>Microsoft Store değerlendirmeleri kullanılamıyor. Daha sonra yeniden deneyin.</value></data>
+  <data name="Recent" xml:space="preserve"><value>Son indirmeler</value></data>
+  <data name="ClearHistory" xml:space="preserve"><value>Geçmişi temizle</value></data>
+  <data name="ClearPrompt" xml:space="preserve"><value>Bu kayıtlar cihazdan kaldırılsın mı? İndirilen dosyalar klasörlerinde kalır.</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>Kaydedilen dosyalar ve tamamlanmamış indirmeler burada görünür.</value></data>
+  <data name="HistoryError" xml:space="preserve"><value>Yerel indirme geçmişi okunamadı veya güncellenemedi.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Yeniden dene</value></data>
+  <data name="Complete" xml:space="preserve"><value>Kaydedildi</value></data>
+  <data name="FileMissing" xml:space="preserve"><value>Dosya taşındı veya kaldırıldı</value></data>
+  <data name="Pending" xml:space="preserve"><value>İndirme bekleniyor</value></data>
+  <data name="Links" xml:space="preserve"><value>Video veya oynatma listesi bağlantıları</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>Bir veya daha fazla YouTube bağlantısı yapıştırın</value></data>
+  <data name="ChooseItems" xml:space="preserve"><value>Öğeleri seç</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Tümünü seç</value></data>
+  <data name="SelectNone" xml:space="preserve"><value>Seçimi kaldır</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>{0} öğe seçildi</value></data>
+  <data name="SelectedFree" xml:space="preserve"><value>{0} öğe seçildi · {1} ücretsiz indirme kaldı</value></data>
+  <data name="AudioLanguage" xml:space="preserve"><value>Ses dili</value></data>
+  <data name="SourceDefault" xml:space="preserve"><value>Videonun varsayılan dili</value></data>
+  <data name="Captions" xml:space="preserve"><value>Altyazılar (.srt)</value></data>
+  <data name="CaptionOff" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="AutoCaption" xml:space="preserve"><value>{0} (otomatik)</value></data>
+  <data name="ChapterCount" xml:space="preserve"><value>{0} bölüm</value></data>
+  <data name="EstimatedSize" xml:space="preserve"><value>Yaklaşık {0}</value></data>
+  <data name="BatchQuality" xml:space="preserve"><value>Her öğe için yakın bir ses bit hızı veya seçilen ya da daha düşük bir video kalitesi kullanılır.</value></data>
+  <data name="CaptionsMissing" xml:space="preserve"><value>Seçilen altyazılar kullanılamıyor</value></data>
+  <data name="BatchMissingCaptions" xml:space="preserve"><value>Seçilen altyazılar olmadan kaydedilen: {0}</value></data>
+  <data name="QueueProgress" xml:space="preserve"><value>{0} / {1} · {2}</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>{0} kaydedildi · {1} başarısız</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>Daha az öğe seçin veya bu seçimi indirmek için abone olun.</value></data>
+  <data name="OptionsUnavailable" xml:space="preserve"><value>Seçilen biçim, dil veya altyazı bu öğede yok. Başka seçeneklerle yeniden deneyin.</value></data>
+  <data name="EmptyPlaylist" xml:space="preserve"><value>Bu oynatma listesinde kullanılabilir video yok.</value></data>
+  <data name="AlreadySaved" xml:space="preserve"><value>Bu öğe zaten kaydedildi.</value></data>
+  <data name="IncludePlaylist" xml:space="preserve"><value>Bağlantıdaki oynatma listesini ekle</value></data>
 </root>

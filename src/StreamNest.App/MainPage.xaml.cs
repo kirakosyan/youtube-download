@@ -17,14 +17,14 @@ public partial class MainPage : ContentPage
     private MediaDetails? details;
     private MediaKind kind = MediaKind.Video;
     private CancellationTokenSource? operation;
-    private string folder;
+    private string preferredFolder;
+    private string DestinationFolder => retryJob?.Folder ?? preferredFolder;
     private string? savedPath;
     private string? noticeKey;
     private Uri? libroImport;
     private bool libroAvailable;
     private bool buying;
     private bool storeBusy;
-    private bool reviewing;
     private static string T(string key) => Strings.Get(key);
     private MediaDownloader Downloader => kind == MediaKind.Audio ? audio : video;
 
@@ -34,9 +34,8 @@ public partial class MainPage : ContentPage
         this.subscription = subscription;
         this.files = files;
         this.storeFeatures = storeFeatures;
-        folder = Preferences.Default.Get("destination", files.Downloads);
+        preferredFolder = Preferences.Default.Get("destination", files.Downloads);
         InitializeComponent();
-        FolderLabel.Text = folder;
         UpdateControls();
         Loaded += async (_, _) =>
         {
@@ -50,6 +49,9 @@ public partial class MainPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        if (previewCulture != Strings.Culture.Name && details is not null)
+            PopulatePreview();
+        if (QueueBar.IsVisible) QueueCount.Text = SelectionSummary();
         if (noticeKey is not null) Notice.Text = LocalizedNotice(noticeKey);
         if (savedPath is not null) UpdateSavedActions();
         UpdateControls();
@@ -63,7 +65,8 @@ public partial class MainPage : ContentPage
 
     private void UpdateControls()
     {
-        var idle = operation is null && !buying && !reviewing;
+        FolderLabel.Text = DestinationFolder;
+        var idle = operation is null && !buying;
         var remaining = allowance.Remaining();
         Allowance.Text = subscription.Active ? T("Unlimited") : remaining is null ? T("CounterError") :
             string.Format(Strings.Culture, T("Allowance"), remaining, FreeAllowance.Limit);
@@ -72,9 +75,13 @@ public partial class MainPage : ContentPage
             string.Format(Strings.Culture, T("SubscribePrice"), price) : T("Subscribe");
         Upgrade.IsEnabled = idle && !storeBusy;
         Inspect.IsEnabled = idle && !string.IsNullOrWhiteSpace(LinkInput.Text);
-        Save.IsEnabled = idle && Rights.IsChecked && Qualities.SelectedItem is DownloadOption &&
-            (subscription.Active || remaining > 0);
-        LinkInput.IsEnabled = SettingsButton.IsEnabled = ChooseFolder.IsEnabled = idle;
+        var withinAllowance = subscription.Active || selectedCount <= remaining;
+        QuotaHint.IsVisible = selectedCount > 1 && remaining.HasValue && !withinAllowance;
+        Save.IsEnabled = idle && details is not null && selectedCount > 0 && withinAllowance &&
+            Rights.IsChecked && Qualities.SelectedItem is DownloadOption;
+        LinkInput.IsEnabled = SettingsButton.IsEnabled = HistoryButton.IsEnabled = ChooseFolder.IsEnabled = idle;
+        ChooseItems.IsEnabled = AudioLanguages.IsEnabled = CaptionPicker.IsEnabled = idle;
+        IncludePlaylist.IsEnabled = idle;
         Formats.IsEnabled = Qualities.IsEnabled = Rights.IsEnabled = idle;
         VideoMode.IsEnabled = AudioMode.IsEnabled = idle;
         StyleMode(VideoMode, kind == MediaKind.Video);
@@ -90,11 +97,23 @@ public partial class MainPage : ContentPage
         button.FontAttributes = selected ? FontAttributes.Bold : FontAttributes.None;
     }
 
-    private void LinkChanged(object? sender, TextChangedEventArgs e) => ResetSelection();
+    private void LinkChanged(object? sender, TextChangedEventArgs e)
+    {
+        retryJob = null;
+        IncludePlaylist.IsChecked = false;
+        PlaylistContext.IsVisible = (e.NewTextValue ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Any(link => DownloadLinks.GetPlaylistId(link) is null && DownloadLinks.GetPlaylistId(link, true) is not null);
+        ResetSelection();
+    }
+    private void PlaylistChanged(object? sender, CheckedChangedEventArgs e) => ResetSelection();
     private void ResetSelection()
     {
         details = null;
         savedPath = null;
+        previewRow = null;
+        selectedCount = 0;
+        rows.Clear();
+        QueueBar.IsVisible = false;
         OptionsCard.IsVisible = Actions.IsVisible = false;
         Qualities.ItemsSource = null;
         Rights.IsChecked = false;
@@ -109,6 +128,7 @@ public partial class MainPage : ContentPage
         if (kind == next || operation is not null) return;
         var inspected = details is not null;
         kind = next;
+        retryJob = null;
         ResetSelection();
         if (inspected) await InspectAsync();
     }
@@ -124,36 +144,18 @@ public partial class MainPage : ContentPage
         SetNotice("Inspecting");
         try
         {
-            details = await Downloader.InspectAsync(LinkInput.Text ?? "", cts.Token);
-            if (details.Options.Count == 0) { SetNotice("NoFormats", true); return; }
-            MediaTitle.Text = details.Title;
-            MediaByline.Text = details.Author;
-            OptionsCard.IsVisible = true;
-            var formats = details.Options.Select(o => o.Extension.ToUpperInvariant()).Distinct().ToList();
-            Formats.ItemsSource = formats;
-            var preferred = Preferences.Default.Get("format-" + kind, kind == MediaKind.Audio ? "M4A" : "MP4");
-            Formats.SelectedItem = formats.Contains(preferred) ? preferred : formats[0];
-            ListQualities();
-            ClearNotice();
+            await foreach (var item in links.ExpandAsync(LinkInput.Text ?? "", cts.Token, IncludePlaylist.IsChecked))
+                rows.Add(new QueueRow(item));
+            selectedCount = rows.Count;
+            QueueBar.IsVisible = rows.Count > 1;
+            QueueCount.Text = SelectionSummary();
+            if (rows.Count == 0) { SetNotice("EmptyPlaylist", true); return; }
+            await LoadPreviewAsync(cts.Token);
         }
         catch (ArgumentException) { SetNotice("BadLink", true); }
         catch (OperationCanceledException) { SetNotice("Cancelled"); }
         catch (Exception) { SetNotice("InspectError", true); }
         finally { operation = null; UpdateControls(); }
-    }
-
-    private void FormatChanged(object? sender, EventArgs e)
-    {
-        if (Formats.SelectedItem is string format) Preferences.Default.Set("format-" + kind, format);
-        ListQualities();
-        UpdateControls();
-    }
-    private void ListQualities()
-    {
-        var options = details?.Options.Where(o => string.Equals(o.Extension, Formats.SelectedItem as string,
-            StringComparison.OrdinalIgnoreCase)).ToList();
-        Qualities.ItemsSource = options;
-        if (options is { Count: > 0 }) Qualities.SelectedIndex = 0;
     }
 
     private void RightsChanged(object? sender, CheckedChangedEventArgs e) => UpdateControls();
@@ -166,9 +168,13 @@ public partial class MainPage : ContentPage
         {
             var selected = await files.PickFolderAsync(Window!);
             if (selected is null) return;
-            folder = selected;
-            Preferences.Default.Set("destination", folder);
-            FolderLabel.Text = folder;
+            if (retryJob is not null) retryJob = retryJob with { Folder = selected };
+            else
+            {
+                preferredFolder = selected;
+                Preferences.Default.Set("destination", selected);
+            }
+            FolderLabel.Text = DestinationFolder;
         }
         catch (Exception) { SetNotice("FolderError", true); }
     }
@@ -184,38 +190,16 @@ public partial class MainPage : ContentPage
         Transfer.IsVisible = true;
         SetNotice("Saving");
         UpdateControls();
-        bool offerRating = false;
         try
         {
-            Directory.CreateDirectory(folder);
-            var path = OutputFile.NewPath(folder, details.Title, selected.Extension);
-            var progress = new Progress<double>(p => { if (operation == cts) Transfer.Progress = p; });
-            Task SaveFile() => Downloader.SaveAsync(selected, path, progress, cts.Token);
-            // Refresh the Store license before charging the local allowance, including renewals.
-            try { await subscription.RefreshLicenseAsync(Window!); }
-            catch (Exception) { /* Keep any unexpired cached license when Store services are offline. */ }
-            cts.Token.ThrowIfCancellationRequested();
-            int priorFreeDownloads = FreeAllowance.Limit - (allowance.Remaining() ?? FreeAllowance.Limit);
-            if (subscription.Active) await SaveFile();
-            else if (!await allowance.TrySaveAsync(path, SaveFile)) { SetNotice("LimitReached"); return; }
-            offerRating = rating.RecordSuccess(priorFreeDownloads);
-            Rights.IsChecked = false;
-            await ShowSavedFileAsync(path);
+            var caption = CaptionPicker.SelectedIndex > 0 ? details.Captions[CaptionPicker.SelectedIndex - 1] : null;
+            var settings = new DownloadSettings(kind, selected.Extension, selected.Quality, ChosenLanguage, caption?.Code,
+                caption?.IsAutomatic ?? false);
+            await ProcessQueueAsync(settings, cts);
         }
         catch (OperationCanceledException) { SetNotice("Cancelled"); }
         catch (Exception) { SetNotice("SaveError", true); }
         finally { operation = null; Transfer.IsVisible = false; UpdateControls(); }
-        if (offerRating)
-        {
-            reviewing = true;
-            UpdateControls();
-            try
-            {
-                if (await DisplayAlertAsync(T("RateApp"), T("RatePrompt"), T("RateApp"), T("NotNow")))
-                    await SettingsPage.RateAsync(this, storeFeatures);
-            }
-            finally { reviewing = false; UpdateControls(); }
-        }
     }
 
     private async Task ShowSavedFileAsync(string path)

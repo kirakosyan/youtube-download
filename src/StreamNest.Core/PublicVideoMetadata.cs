@@ -8,6 +8,9 @@ internal sealed record PublicVideoMetadata(
     [property: JsonPropertyName("title")] string Title,
     [property: JsonPropertyName("author_name")] string Author)
 {
+    [JsonPropertyName("thumbnail_url")]
+    public Uri? Thumbnail { get; init; }
+
     public static async Task<PublicVideoMetadata> GetAsync(HttpClient http, string videoId,
         Func<string, CancellationToken, Task<PublicVideoMetadata>> getWatchMetadata, CancellationToken cancellationToken)
     {

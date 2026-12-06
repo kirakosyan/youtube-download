@@ -10,6 +10,9 @@
       <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E6F0ED, Dark=#2A4039}"/><Setter Property="TextColor" Value="{AppThemeBinding Light=#155748, Dark=#BAE4D5}"/>
       <Setter Property="FontSize" Value="14"/><Setter Property="CornerRadius" Value="7"/>
       <Setter Property="Padding" Value="15,7"/><Setter Property="MinimumHeightRequest" Value="40"/>
+      <Style.Triggers>
+        <Trigger TargetType="Button" Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.52"/></Trigger>
+      </Style.Triggers>
     </Style>
     <Style TargetType="Button" BasedOn="{StaticResource BasicButton}"/>
     <Style TargetType="Button" x:Key="Primary" BasedOn="{StaticResource BasicButton}">

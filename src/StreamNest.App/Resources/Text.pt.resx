@@ -60,4 +60,37 @@
   <data name="RatePrompt" xml:space="preserve"><value>Quer avaliar o StreamNest na Microsoft Store?</value></data>
   <data name="NotNow" xml:space="preserve"><value>Agora não</value></data>
   <data name="ReviewUnavailable" xml:space="preserve"><value>As avaliações da Microsoft Store estão indisponíveis. Tente novamente mais tarde.</value></data>
+  <data name="Recent" xml:space="preserve"><value>Downloads recentes</value></data>
+  <data name="ClearHistory" xml:space="preserve"><value>Limpar histórico</value></data>
+  <data name="ClearPrompt" xml:space="preserve"><value>Remover estas entradas do dispositivo? Os arquivos continuarão nas suas pastas.</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>Seus arquivos salvos e downloads pendentes aparecerão aqui.</value></data>
+  <data name="HistoryError" xml:space="preserve"><value>Não foi possível ler ou atualizar o histórico local.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Tentar novamente</value></data>
+  <data name="Complete" xml:space="preserve"><value>Salvo</value></data>
+  <data name="FileMissing" xml:space="preserve"><value>Arquivo movido ou removido</value></data>
+  <data name="Pending" xml:space="preserve"><value>Aguardando download</value></data>
+  <data name="Links" xml:space="preserve"><value>Links de vídeos ou playlists</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>Cole um ou mais links do YouTube</value></data>
+  <data name="ChooseItems" xml:space="preserve"><value>Escolher itens</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Selecionar tudo</value></data>
+  <data name="SelectNone" xml:space="preserve"><value>Desmarcar tudo</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>{0} selecionados</value></data>
+  <data name="SelectedFree" xml:space="preserve"><value>{0} selecionados · {1} downloads grátis restantes</value></data>
+  <data name="AudioLanguage" xml:space="preserve"><value>Idioma do áudio</value></data>
+  <data name="SourceDefault" xml:space="preserve"><value>Idioma padrão do vídeo</value></data>
+  <data name="Captions" xml:space="preserve"><value>Legendas (.srt)</value></data>
+  <data name="CaptionOff" xml:space="preserve"><value>Desativadas</value></data>
+  <data name="AutoCaption" xml:space="preserve"><value>{0} (automáticas)</value></data>
+  <data name="ChapterCount" xml:space="preserve"><value>{0} capítulos</value></data>
+  <data name="EstimatedSize" xml:space="preserve"><value>Cerca de {0}</value></data>
+  <data name="BatchQuality" xml:space="preserve"><value>Cada item usa uma taxa de bits de áudio semelhante ou a qualidade de vídeo escolhida ou inferior.</value></data>
+  <data name="CaptionsMissing" xml:space="preserve"><value>Legendas selecionadas indisponíveis</value></data>
+  <data name="BatchMissingCaptions" xml:space="preserve"><value>Itens salvos sem as legendas selecionadas: {0}</value></data>
+  <data name="QueueProgress" xml:space="preserve"><value>{0} de {1} · {2}</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>{0} salvos · {1} com falha</value></data>
+  <data name="SelectFewer" xml:space="preserve"><value>Selecione menos itens ou assine para baixar esta seleção.</value></data>
+  <data name="OptionsUnavailable" xml:space="preserve"><value>O formato, idioma ou legenda que você escolheu não está disponível. Tente novamente com outras opções.</value></data>
+  <data name="EmptyPlaylist" xml:space="preserve"><value>Esta playlist não contém vídeos disponíveis.</value></data>
+  <data name="AlreadySaved" xml:space="preserve"><value>Este item já foi salvo.</value></data>
+  <data name="IncludePlaylist" xml:space="preserve"><value>Incluir a playlist vinculada</value></data>
 </root>
