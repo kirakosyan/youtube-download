@@ -16,6 +16,7 @@ public partial class MainPage
     private CancellationTokenSource? batchInspection;
     private List<QueueRow> previewScope = [];
     private int selectedCount;
+    private string? m4aTargetQuality;
     private static string F(string key, params object[] values) => string.Format(Strings.Culture, T(key), values);
 
     private string SelectionSummary()
@@ -223,8 +224,13 @@ public partial class MainPage
     {
         var format = Formats.SelectedItem as string;
         var options = LanguageOptions.Where(o => o.Extension.Equals(format, StringComparison.OrdinalIgnoreCase)).ToList();
+        var isM4a = DownloadSettings.IsM4a(kind, format);
+        if (isM4a) preferred = m4aTargetQuality ?? preferred;
         preferred ??= Preferences.Default.Get($"quality-{kind}-{format}", "");
         var (choices, selected) = DownloadSettings.QualityChoices(options, kind, format ?? "", preferred, selectedCount > 1);
+        // A single-file picker displays the actual track. Keep the target for later batch selections.
+        if (isM4a && selected is not null)
+            m4aTargetQuality = selectedCount > 1 || preferred.Length == 0 ? selected : preferred;
         Qualities.ItemsSource = choices;
         Qualities.SelectedItem = selected;
         UpdateSize();
@@ -233,6 +239,7 @@ public partial class MainPage
     private void QualityChanged(object? sender, EventArgs e)
     {
         if (populating || Qualities.SelectedItem is not string quality) return;
+        if (DownloadSettings.IsM4a(kind, Formats.SelectedItem as string)) m4aTargetQuality = quality;
         Preferences.Default.Set($"quality-{kind}-{Formats.SelectedItem}", quality);
         UpdateSize();
         UpdateControls();

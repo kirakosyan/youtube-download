@@ -112,6 +112,7 @@ public partial class MainPage : ContentPage
         savedPath = null;
         previewRow = null;
         selectedCount = 0;
+        m4aTargetQuality = null;
         previewScope.Clear();
         rows.Clear();
         BatchFiles.ItemsSource = null;
