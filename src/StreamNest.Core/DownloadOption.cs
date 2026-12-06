@@ -37,6 +37,7 @@ public sealed record MediaDetails(string Title, string Author, IReadOnlyList<Dow
 {
     public TimeSpan? Duration { get; init; }
     public Uri? Cover { get; init; }
+    internal IReadOnlyList<Uri> AlternateCovers { get; init; } = [];
     public IReadOnlyList<MediaChapter> Chapters { get; init; } = [];
     public IReadOnlyList<DownloadOption> AllAudioLanguages { get; init; } = Options;
     public IReadOnlyList<CaptionChoice> Captions { get; init; } = [];

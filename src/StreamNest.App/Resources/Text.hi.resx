@@ -83,7 +83,9 @@
   <data name="AutoCaption" xml:space="preserve"><value>{0} (स्वचालित)</value></data>
   <data name="ChapterCount" xml:space="preserve"><value>{0} अध्याय</value></data>
   <data name="EstimatedSize" xml:space="preserve"><value>लगभग {0}</value></data>
-  <data name="BatchQuality" xml:space="preserve"><value>हर आइटम चुनी गई गुणवत्ता या उससे कम की निकटतम उपलब्ध गुणवत्ता में डाउनलोड होगा।</value></data>
+  <data name="BatchQuality" xml:space="preserve"><value>हर आइटम के लिए मिलती-जुलती ऑडियो बिटरेट या चुनी गई या उससे कम वीडियो गुणवत्ता का उपयोग होगा।</value></data>
+  <data name="CaptionsMissing" xml:space="preserve"><value>चुने गए सबटाइटल उपलब्ध नहीं हैं</value></data>
+  <data name="BatchMissingCaptions" xml:space="preserve"><value>चुने गए सबटाइटल के बिना सहेजे गए: {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{1} में से {0} · {2}</value></data>
   <data name="BatchResult" xml:space="preserve"><value>{0} सहेजे गए · {1} विफल</value></data>
   <data name="SelectFewer" xml:space="preserve"><value>कम आइटम चुनें या इस चयन को डाउनलोड करने के लिए सदस्यता लें।</value></data>

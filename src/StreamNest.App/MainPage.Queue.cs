@@ -35,8 +35,6 @@ public partial class MainPage
         kind = job.Settings.Kind;
         LinkInput.Text = job.Url;
         retryJob = job;
-        folder = job.Folder;
-        FolderLabel.Text = folder;
         await InspectAsync();
     }
 
@@ -166,7 +164,7 @@ public partial class MainPage
         var options = LanguageOptions.Where(o => o.Extension.Equals(format, StringComparison.OrdinalIgnoreCase)).ToList();
         preferred ??= Preferences.Default.Get($"quality-{kind}-{format}", "");
         Qualities.ItemsSource = options;
-        Qualities.SelectedItem = options.FirstOrDefault(o => o.Quality == preferred) ?? options.FirstOrDefault();
+        Qualities.SelectedItem = DownloadSettings.MatchQuality(options, kind, format ?? "", preferred) ?? options.FirstOrDefault();
         UpdateSize();
     }
 
@@ -197,7 +195,7 @@ public partial class MainPage
         var selection = rows.Where(r => r.Selected).ToList();
         var jobs = new List<(QueueRow Row, DownloadJob Job)>();
         var leases = new List<IDisposable>();
-        int saved = 0, failed = 0;
+        int saved = 0, failed = 0, missingCaptions = 0, started = 0;
         bool offerRating = false;
         try
         {
@@ -209,9 +207,9 @@ public partial class MainPage
             foreach (var row in selection)
             {
                 var previousId = row.UnfinishedJob ?? retryJob?.Id;
-                var job = new DownloadJob(previousId ?? Guid.NewGuid(), DateTimeOffset.Now, row.Url, row.Title, settings, folder);
+                var job = new DownloadJob(previousId ?? Guid.NewGuid(), DateTimeOffset.Now, row.Url, row.Title, settings, DestinationFolder);
                 leases.Add(history.Lease(job.Id));
-                if (previousId.HasValue && history.Read().Any(x => x.Id == job.Id && x.Completed))
+                if (previousId.HasValue && history.AlreadyCompleted(job.Id))
                 { SetNotice("AlreadySaved"); return; }
                 history.Write(job);
                 row.UnfinishedJob = job.Id;
@@ -221,6 +219,7 @@ public partial class MainPage
             foreach (var (row, queued) in jobs)
             {
                 cts.Token.ThrowIfCancellationRequested();
+                started++;
                 var job = queued;
                 var error = "InspectError";
                 try
@@ -231,24 +230,28 @@ public partial class MainPage
                     // Other entries are inspected just before transfer so signed source URLs stay fresh.
                     var freshPreview = row == previewRow && DateTimeOffset.UtcNow - inspectedAt < TimeSpan.FromMinutes(5);
                     var media = freshPreview && details != null ? details : await Downloader.InspectDetailsAsync(job.Url, cts.Token);
-                    var option = settings.Match(media);
-                    var caption = settings.CaptionCode is null ? null : media.Captions.FirstOrDefault(x =>
-                        x.Code == settings.CaptionCode && x.IsAutomatic == settings.AutomaticCaption);
                     error = "OptionsUnavailable";
-                    if (option is null || (settings.CaptionCode != null && caption is null)) throw new InvalidOperationException();
+                    var (option, caption, captionsMissing) = settings.SelectOptions(media, jobs.Count > 1)
+                        ?? throw new InvalidOperationException();
                     error = "SaveError";
-                    Directory.CreateDirectory(folder);
-                    var path = OutputFile.NewPath(folder, media.Title, option.Extension, caption is not null);
+                    Directory.CreateDirectory(job.Folder);
+                    var path = OutputFile.NewPath(job.Folder, media.Title, option.Extension, caption is not null);
                     job = job with { Title = media.Title, State = JobState.Saving, Path = path,
-                        Settings = settings with { Quality = option.Quality } };
+                        Settings = settings with { Quality = option.Quality }, CaptionsMissing = captionsMissing };
                     history.Write(job);
                     var progress = new Progress<double>(value => { if (operation == cts && activeJob == job.Id) Transfer.Progress = value; });
                     activeJob = job.Id;
                     Task Save() => Downloader.SaveWithDetailsAsync(media, option, path, caption, progress, cts.Token);
                     var prior = FreeAllowance.Limit - (allowance.Remaining() ?? FreeAllowance.Limit);
                     if (subscription.Active) await Save();
-                    else if (!await allowance.TrySaveAsync(path, Save)) { SetNotice("SelectFewer", true); return; }
+                    else if (!await allowance.TrySaveAsync(path, Save))
+                    {
+                        history.Write(job with { State = JobState.Cancelled, Path = null });
+                        SetNotice("SelectFewer", true);
+                        return;
+                    }
                     saved++;
+                    if (captionsMissing) missingCaptions++;
                     row.Selected = false;
                     row.UnfinishedJob = null;
                     offerRating |= rating.RecordSuccess(prior);
@@ -273,6 +276,7 @@ public partial class MainPage
             if (jobs.Count > 1)
             {
                 Notice.Text = F("BatchResult", saved, failed);
+                if (missingCaptions > 0) Notice.Text += " · " + F("BatchMissingCaptions", missingCaptions);
                 noticeKey = null;
                 Notice.IsVisible = true;
                 SemanticScreenReader.Default.Announce(Notice.Text);
@@ -280,7 +284,8 @@ public partial class MainPage
         }
         finally
         {
-            foreach (var lease in leases) lease.Dispose();
+            try { history.CancelUnstarted(jobs.Skip(started).Select(item => item.Job)); }
+            finally { foreach (var lease in leases) lease.Dispose(); }
             retryJob = null;
             selectedCount = rows.Count(r => r.Selected);
             if (rows.Count > 1) QueueCount.Text = SelectionSummary();

@@ -10,9 +10,32 @@ internal sealed record DownloadSettings(MediaKind Kind, string Format, string Qu
     {
         var options = AudioLanguage is null ? details.Options :
             details.AllAudioLanguages.Where(x => x.AudioLanguageCode == AudioLanguage);
-        var format = options.Where(x => x.Extension.Equals(Format, StringComparison.OrdinalIgnoreCase)).ToList();
-        return format.FirstOrDefault(x => x.Quality == Quality) ??
-            format.FirstOrDefault(x => QualityRank(x.Quality).CompareTo(QualityRank(Quality)) <= 0);
+        var format = options.Where(x => x.Extension.Equals(Format, StringComparison.OrdinalIgnoreCase));
+        return MatchQuality(format, Kind, Format, Quality);
+    }
+
+    internal static DownloadOption? MatchQuality(IEnumerable<DownloadOption> options, MediaKind kind, string format, string quality)
+    {
+        var target = QualityRank(quality);
+        if (target.Level <= 0) return null;
+        var nativeAudio = kind == MediaKind.Audio && !format.Equals("mp3", StringComparison.OrdinalIgnoreCase);
+        // Native streams in the same encoding tier can vary slightly in average bitrate between videos.
+        var tolerance = nativeAudio ? Math.Max(2, target.Level / 20) : 0;
+        return options.Select(option => (Option: option, Rank: QualityRank(option.Quality)))
+            .Where(x => x.Rank.CompareTo(target) <= 0 || (nativeAudio && x.Rank.Level - target.Level <= tolerance))
+            .OrderBy(x => Math.Abs(x.Rank.Level - target.Level))
+            .ThenBy(x => x.Rank.Level > target.Level)
+            .ThenByDescending(x => x.Rank.FrameRate)
+            .Select(x => x.Option).FirstOrDefault();
+    }
+
+    public (DownloadOption Option, CaptionChoice? Caption, bool CaptionsMissing)? SelectOptions(MediaDetails details, bool isBatch)
+    {
+        var option = Match(details);
+        var caption = CaptionCode is null ? null :
+            details.Captions.FirstOrDefault(x => x.Code == CaptionCode && x.IsAutomatic == AutomaticCaption);
+        var missing = CaptionCode is not null && caption is null;
+        return option is null || (missing && !isBatch) ? null : (option, caption, missing);
     }
 
     private static (int Level, int FrameRate) QualityRank(string label)
@@ -29,7 +52,7 @@ internal sealed record DownloadSettings(MediaKind Kind, string Format, string Qu
 internal enum JobState { Queued, Saving, Saved, Failed, Cancelled }
 
 internal sealed record DownloadJob(Guid Id, DateTimeOffset Created, string Url, string Title, DownloadSettings Settings,
-    string Folder, JobState State = JobState.Queued, string? Path = null, string? ErrorKey = null)
+    string Folder, JobState State = JobState.Queued, string? Path = null, string? ErrorKey = null, bool CaptionsMissing = false)
 {
     public bool Completed => State == JobState.Saved || (State == JobState.Saving && File.Exists(Path));
 }
@@ -47,13 +70,32 @@ internal sealed class DownloadHistory(string appData)
         {
             try
             {
-                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                if (JsonSerializer.Deserialize<DownloadJob>(stream) is { Settings: not null } job)
-                    result.Add(job);
+                result.Add(ReadEntry(path));
             }
-            catch (Exception ex) when (ex is JsonException or FileNotFoundException) { }
+            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException) { }
         }
         return result.OrderByDescending(x => x.Created).ToList();
+    }
+
+    private static DownloadJob ReadEntry(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return JsonSerializer.Deserialize<DownloadJob>(stream) is
+            { Settings: { Format.Length: > 0, Quality.Length: > 0 }, Url.Length: > 0, Folder.Length: > 0, Title: not null } job
+            ? job : throw new JsonException("Invalid download history entry.");
+    }
+
+    public bool AlreadyCompleted(Guid id)
+    {
+        // A retry must verify its own entry, even when other entries cannot be read.
+        try { return ReadEntry(Entry(id)).Completed; }
+        catch (FileNotFoundException) { return false; }
+    }
+
+    public void CancelUnstarted(IEnumerable<DownloadJob> jobs)
+    {
+        foreach (var job in jobs)
+            Write(job with { State = JobState.Cancelled, Path = null });
     }
 
     public IDisposable Lease(Guid id)

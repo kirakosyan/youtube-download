@@ -83,7 +83,9 @@
   <data name="AutoCaption" xml:space="preserve"><value>{0} (otomatik)</value></data>
   <data name="ChapterCount" xml:space="preserve"><value>{0} bölüm</value></data>
   <data name="EstimatedSize" xml:space="preserve"><value>Yaklaşık {0}</value></data>
-  <data name="BatchQuality" xml:space="preserve"><value>Her öğe seçilen kalitede veya mevcut en yakın düşük kalitede indirilir.</value></data>
+  <data name="BatchQuality" xml:space="preserve"><value>Her öğe için yakın bir ses bit hızı veya seçilen ya da daha düşük bir video kalitesi kullanılır.</value></data>
+  <data name="CaptionsMissing" xml:space="preserve"><value>Seçilen altyazılar kullanılamıyor</value></data>
+  <data name="BatchMissingCaptions" xml:space="preserve"><value>Seçilen altyazılar olmadan kaydedilen: {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} / {1} · {2}</value></data>
   <data name="BatchResult" xml:space="preserve"><value>{0} kaydedildi · {1} başarısız</value></data>
   <data name="SelectFewer" xml:space="preserve"><value>Daha az öğe seçin veya bu seçimi indirmek için abone olun.</value></data>

@@ -74,6 +74,66 @@ public class DownloadFeatureTests
         finally { dir.Delete(true); }
     }
 
+    [Theory]
+    [InlineData("m4a", 129, 130, 48, 130)]
+    [InlineData("webm", 129, 130, 128, 128)]
+    [InlineData("m4a", 129, 192, 48, 48)]
+    [InlineData("m4a", 129, 192, 160, 0)]
+    [InlineData("mp3", 128, 130, 96, 96)]
+    public void NativeAudioBitrateDriftPreservesTheSelectedTier(string format, int target, int high, int low, int expected)
+    {
+        DownloadOption Option(int kbps) => new(MediaKind.Audio, format, $"{kbps} kb/s",
+            new AudioOnlyStreamInfo("track", Container.Mp4, new(10000), new(1000L * kbps), "aac", null, null));
+        var settings = new DownloadSettings(MediaKind.Audio, format, Option(target).Quality, null, null, false);
+        Assert.Equal(expected == 0 ? null : Option(expected).Quality,
+            settings.Match(new MediaDetails("Next video", "Channel", [Option(high), Option(low)]))?.Quality);
+    }
+
+    [Fact]
+    public void BatchMayOmitSubtitlesButMustHaveTheSelectedSoundtrack()
+    {
+        var option = new DownloadOption(MediaKind.Video, "mp4", "720p",
+            new AudioOnlyStreamInfo("track", Container.Mp4, new(10000), new(96000), "aac", new Language("en", "English"), true));
+        var details = new MediaDetails("Video", "Author", [option]);
+        var settings = new DownloadSettings(MediaKind.Video, "mp4", "720p", "en", "de", false);
+        var batch = settings.SelectOptions(details, true);
+        Assert.True(batch.HasValue);
+        Assert.Same(option, batch.Value.Option);
+        Assert.Null(batch.Value.Caption);
+        Assert.True(batch.Value.CaptionsMissing);
+        Assert.Null(settings.SelectOptions(details, false));
+        Assert.Null((settings with { AudioLanguage = "fr" }).SelectOptions(details, true));
+        var caption = new CaptionChoice(new ClosedCaptionTrackInfo("url", new Language("de", "German"), false));
+        var matching = settings.SelectOptions(details with { Captions = [caption] }, true);
+        Assert.Same(caption, matching!.Value.Caption);
+        Assert.False(matching.Value.CaptionsMissing);
+    }
+
+    [Fact]
+    public void LockedHistoryEntryDoesNotHideOtherJobsOrAllowBlindRetry()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var store = new DownloadHistory(dir.FullName);
+            var settings = new DownloadSettings(MediaKind.Audio, "m4a", "128 kb/s", null, null, false);
+            var saved = new DownloadJob(Guid.NewGuid(), DateTimeOffset.UtcNow, "url", "Saved", settings, dir.FullName, JobState.Saved);
+            var pending = saved with { Id = Guid.NewGuid(), State = JobState.Queued };
+            store.Write(saved);
+            store.Write(pending);
+            using (File.Open(Path.Combine(dir.FullName, "downloads", saved.Id.ToString("N") + ".json"),
+                FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                Assert.Equal(pending, Assert.Single(store.Read()));
+                Assert.Throws<IOException>(() => store.AlreadyCompleted(saved.Id));
+                store.CancelUnstarted([pending]);
+            }
+            Assert.True(store.AlreadyCompleted(saved.Id));
+            Assert.Equal(JobState.Cancelled, store.Read().Single(x => x.Id == pending.Id).State);
+        }
+        finally { dir.Delete(true); }
+    }
+
     [Fact]
     public void HistorySurvivesRestartAndClearingPreservesFilesAndActiveJobs()
     {

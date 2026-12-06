@@ -17,7 +17,8 @@ public partial class MainPage : ContentPage
     private MediaDetails? details;
     private MediaKind kind = MediaKind.Video;
     private CancellationTokenSource? operation;
-    private string folder;
+    private string preferredFolder;
+    private string DestinationFolder => retryJob?.Folder ?? preferredFolder;
     private string? savedPath;
     private string? noticeKey;
     private Uri? libroImport;
@@ -33,9 +34,8 @@ public partial class MainPage : ContentPage
         this.subscription = subscription;
         this.files = files;
         this.storeFeatures = storeFeatures;
-        folder = Preferences.Default.Get("destination", files.Downloads);
+        preferredFolder = Preferences.Default.Get("destination", files.Downloads);
         InitializeComponent();
-        FolderLabel.Text = folder;
         UpdateControls();
         Loaded += async (_, _) =>
         {
@@ -65,6 +65,7 @@ public partial class MainPage : ContentPage
 
     private void UpdateControls()
     {
+        FolderLabel.Text = DestinationFolder;
         var idle = operation is null && !buying;
         var remaining = allowance.Remaining();
         Allowance.Text = subscription.Active ? T("Unlimited") : remaining is null ? T("CounterError") :
@@ -167,9 +168,13 @@ public partial class MainPage : ContentPage
         {
             var selected = await files.PickFolderAsync(Window!);
             if (selected is null) return;
-            folder = selected;
-            Preferences.Default.Set("destination", folder);
-            FolderLabel.Text = folder;
+            if (retryJob is not null) retryJob = retryJob with { Folder = selected };
+            else
+            {
+                preferredFolder = selected;
+                Preferences.Default.Set("destination", selected);
+            }
+            FolderLabel.Text = DestinationFolder;
         }
         catch (Exception) { SetNotice("FolderError", true); }
     }

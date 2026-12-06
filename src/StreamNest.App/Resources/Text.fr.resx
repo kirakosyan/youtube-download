@@ -83,7 +83,9 @@
   <data name="AutoCaption" xml:space="preserve"><value>{0} (automatiques)</value></data>
   <data name="ChapterCount" xml:space="preserve"><value>{0} chapitres</value></data>
   <data name="EstimatedSize" xml:space="preserve"><value>Environ {0}</value></data>
-  <data name="BatchQuality" xml:space="preserve"><value>Chaque élément utilise la qualité choisie ou la qualité inférieure disponible la plus proche.</value></data>
+  <data name="BatchQuality" xml:space="preserve"><value>Chaque élément utilise un débit audio comparable ou une qualité vidéo égale ou inférieure à celle choisie.</value></data>
+  <data name="CaptionsMissing" xml:space="preserve"><value>Sous-titres sélectionnés indisponibles</value></data>
+  <data name="BatchMissingCaptions" xml:space="preserve"><value>Enregistrements sans les sous-titres sélectionnés : {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} sur {1} · {2}</value></data>
   <data name="BatchResult" xml:space="preserve"><value>{0} enregistrés · {1} échecs</value></data>
   <data name="SelectFewer" xml:space="preserve"><value>Sélectionnez moins d’éléments ou abonnez-vous pour télécharger cette sélection.</value></data>

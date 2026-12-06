@@ -46,12 +46,15 @@ public abstract partial class MediaDownloader
         try
         {
             var video = await client.Videos.GetAsync(id, ct).ConfigureAwait(false);
-            var thumbnail = video.Thumbnails.OrderByDescending(t => t.Resolution.Width).FirstOrDefault();
+            var covers = video.Thumbnails.OrderByDescending(t => t.Resolution.Width)
+                .Select(t => Uri.TryCreate(t.Url, UriKind.Absolute, out var uri) ? uri : null)
+                .OfType<Uri>().Distinct().ToArray();
             return new(video.Title, video.Author.ChannelTitle, [])
             {
                 Duration = video.Duration,
                 Chapters = VideoChapters.FromDescription(video.Description, video.Duration),
-                Cover = Uri.TryCreate(thumbnail?.Url, UriKind.Absolute, out var cover) ? cover : null
+                Cover = covers.FirstOrDefault(),
+                AlternateCovers = covers.Skip(1).ToArray()
             };
         }
         catch (Exception) when (!ct.IsCancellationRequested)
@@ -105,9 +108,19 @@ public abstract partial class MediaDownloader
             await WriteFileAsync(option, raw, new ScaledProgress(progress, 0, 0.94), cancellationToken).ConfigureAwait(false);
             if (tagAudio)
             {
-                var cover = await FetchArtworkAsync(details.Cover, staging.FullName, cancellationToken).ConfigureAwait(false);
-                await MediaProcessor.TagAudioAsync(processor!, raw, details, cover, media, staging.FullName, cancellationToken)
-                    .ConfigureAwait(false);
+                var cover = await FetchArtworkAsync(MetadataHttp, details, staging.FullName, cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    await MediaProcessor.TagAudioAsync(processor!, raw, details, cover, media, staging.FullName, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                catch (IOException) when (cover is not null && !cancellationToken.IsCancellationRequested)
+                {
+                    // A thumbnail endpoint can return a success response containing an unreadable image.
+                    File.Delete(media);
+                    await MediaProcessor.TagAudioAsync(processor!, raw, details, null, media, staging.FullName, cancellationToken)
+                        .ConfigureAwait(false);
+                }
             }
             if (caption is not null)
             {
@@ -132,11 +145,35 @@ public abstract partial class MediaDownloader
         }
     }
 
-    private static async Task<string?> FetchArtworkAsync(Uri? uri, string directory, CancellationToken ct)
+    internal static async Task<string?> FetchArtworkAsync(HttpClient http, MediaDetails details, string directory, CancellationToken ct)
     {
-        if (uri?.Scheme != "https" || !(uri.Host == "i.ytimg.com" || uri.Host.EndsWith(".ytimg.com", StringComparison.OrdinalIgnoreCase) ||
-            uri.Host == "img.youtube.com")) return null;
-        using var response = await MetadataHttp.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        if (details.Cover is null) return null;
+        using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        budget.CancelAfter(TimeSpan.FromSeconds(10));
+        foreach (var uri in details.AlternateCovers.Prepend(details.Cover).Distinct())
+        {
+            ct.ThrowIfCancellationRequested();
+            if (budget.IsCancellationRequested) break;
+            if (!uri.IsAbsoluteUri || uri.Scheme != "https" || !(uri.Host.EndsWith(".ytimg.com", StringComparison.OrdinalIgnoreCase) ||
+                uri.Host == "img.youtube.com")) continue;
+            using var attempt = CancellationTokenSource.CreateLinkedTokenSource(budget.Token);
+            attempt.CancelAfter(TimeSpan.FromSeconds(4));
+            try
+            {
+                var path = await DownloadArtworkAsync(http, uri, directory, attempt.Token).ConfigureAwait(false);
+                if (path is not null) return path;
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested && ex is
+                HttpRequestException or IOException or OperationCanceledException or UnauthorizedAccessException) { }
+        }
+        ct.ThrowIfCancellationRequested();
+        return null;
+    }
+
+    private static async Task<string?> DownloadArtworkAsync(HttpClient http, Uri uri, string directory, CancellationToken ct)
+    {
+        using var response = await http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode) return null;
         const int maximumBytes = 8 * 1024 * 1024;
         if (response.Content.Headers.ContentLength > maximumBytes) return null;

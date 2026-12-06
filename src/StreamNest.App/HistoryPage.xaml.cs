@@ -15,6 +15,7 @@ public sealed class HistoryRow
             job.State == JobState.Cancelled ? "Cancelled" : "Pending";
         Summary = string.Join(" · ", job.Created.ToLocalTime().ToString("g", Strings.Culture),
             job.Settings.Format.ToUpperInvariant(), job.Settings.Quality, Strings.Get(status));
+        if (job.Completed && job.CaptionsMissing) Summary += " · " + Strings.Get("CaptionsMissing");
         LibroLabel = Strings.Get(libroInstalled ? "OpenLibro" : "GetLibro");
     }
     public string Title => Job.Title;
