@@ -41,7 +41,11 @@
   <data name="StoreError" xml:space="preserve"><value>Оплата через Microsoft Store сейчас недоступна. Попробуйте позже.</value></data>
   <data name="Settings" xml:space="preserve"><value>Настройки</value></data>
   <data name="Done" xml:space="preserve"><value>Готово</value></data>
-  <data name="Theme" xml:space="preserve"><value>Тема</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Оформление</value></data>
+  <data name="Theme" xml:space="preserve"><value>Цветовая тема</value></data>
+  <data name="DisplayMode" xml:space="preserve"><value>Режим отображения</value></data>
+  <data name="StreamNestGreen" xml:space="preserve"><value>Зелёный StreamNest</value></data>
+  <data name="GlossyRed" xml:space="preserve"><value>Глянцевый красный</value></data>
   <data name="SystemTheme" xml:space="preserve"><value>Как в системе</value></data>
   <data name="LightTheme" xml:space="preserve"><value>Светлая</value></data>
   <data name="DarkTheme" xml:space="preserve"><value>Тёмная</value></data>

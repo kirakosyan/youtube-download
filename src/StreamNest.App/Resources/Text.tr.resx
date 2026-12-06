@@ -41,7 +41,11 @@
   <data name="StoreError" xml:space="preserve"><value>Microsoft Store ödemesi şu anda kullanılamıyor. Daha sonra tekrar deneyin.</value></data>
   <data name="Settings" xml:space="preserve"><value>Ayarlar</value></data>
   <data name="Done" xml:space="preserve"><value>Bitti</value></data>
-  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="Theme" xml:space="preserve"><value>Renk teması</value></data>
+  <data name="DisplayMode" xml:space="preserve"><value>Görüntüleme modu</value></data>
+  <data name="StreamNestGreen" xml:space="preserve"><value>StreamNest yeşili</value></data>
+  <data name="GlossyRed" xml:space="preserve"><value>Parlak kırmızı</value></data>
   <data name="SystemTheme" xml:space="preserve"><value>Sistem ayarını kullan</value></data>
   <data name="LightTheme" xml:space="preserve"><value>Açık</value></data>
   <data name="DarkTheme" xml:space="preserve"><value>Koyu</value></data>

@@ -41,7 +41,11 @@
   <data name="StoreError" xml:space="preserve"><value>Microsoft Store पर भुगतान अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।</value></data>
   <data name="Settings" xml:space="preserve"><value>सेटिंग्स</value></data>
   <data name="Done" xml:space="preserve"><value>हो गया</value></data>
-  <data name="Theme" xml:space="preserve"><value>थीम</value></data>
+  <data name="Appearance" xml:space="preserve"><value>दिखावट</value></data>
+  <data name="Theme" xml:space="preserve"><value>रंग थीम</value></data>
+  <data name="DisplayMode" xml:space="preserve"><value>डिस्प्ले मोड</value></data>
+  <data name="StreamNestGreen" xml:space="preserve"><value>StreamNest हरा</value></data>
+  <data name="GlossyRed" xml:space="preserve"><value>चमकदार लाल</value></data>
   <data name="SystemTheme" xml:space="preserve"><value>सिस्टम सेटिंग का उपयोग करें</value></data>
   <data name="LightTheme" xml:space="preserve"><value>हल्की</value></data>
   <data name="DarkTheme" xml:space="preserve"><value>गहरी</value></data>

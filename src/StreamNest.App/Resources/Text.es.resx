@@ -41,7 +41,11 @@
   <data name="StoreError" xml:space="preserve"><value>La compra en Microsoft Store no está disponible. Inténtalo más tarde.</value></data>
   <data name="Settings" xml:space="preserve"><value>Configuración</value></data>
   <data name="Done" xml:space="preserve"><value>Listo</value></data>
-  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema de color</value></data>
+  <data name="DisplayMode" xml:space="preserve"><value>Modo de visualización</value></data>
+  <data name="StreamNestGreen" xml:space="preserve"><value>Verde StreamNest</value></data>
+  <data name="GlossyRed" xml:space="preserve"><value>Rojo brillante</value></data>
   <data name="SystemTheme" xml:space="preserve"><value>Usar la configuración del sistema</value></data>
   <data name="LightTheme" xml:space="preserve"><value>Claro</value></data>
   <data name="DarkTheme" xml:space="preserve"><value>Oscuro</value></data>

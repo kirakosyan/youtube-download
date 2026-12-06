@@ -24,9 +24,30 @@ public partial class SettingsPage : ContentPage
         Languages.SelectedIndex = Array.IndexOf(Strings.Codes, Strings.Culture.Name);
         Themes.ItemsSource = new[] { T("SystemTheme"), T("LightTheme"), T("DarkTheme") };
         Themes.SelectedIndex = Array.IndexOf(ThemeValues, App.SavedTheme);
+        var red = ((App)Application.Current!).SelectedColorTheme == ColorTheme.GlossyRed;
+        GreenChoice.IsChecked = !red;
+        RedChoice.IsChecked = red;
+        SetCardOutlines(red);
         VersionInfo.Text = string.Format(Strings.Culture, T("VersionInfo"), AppInfo.Current.VersionString);
         UpdateMessage.IsVisible = false;
         refreshing = false;
+    }
+
+    private void GreenTapped(object? sender, TappedEventArgs e) => GreenChoice.IsChecked = true;
+    private void RedTapped(object? sender, TappedEventArgs e) => RedChoice.IsChecked = true;
+
+    private void ColorChanged(object? sender, CheckedChangedEventArgs e)
+    {
+        if (refreshing || !e.Value) return;
+        var red = sender == RedChoice;
+        ((App)Application.Current!).SetColorTheme(red ? ColorTheme.GlossyRed : ColorTheme.Green);
+        SetCardOutlines(red);
+    }
+
+    private void SetCardOutlines(bool red)
+    {
+        GreenCard.SetDynamicResource(Border.StrokeProperty, red ? "OutlineBrush" : "AccentOutlineBrush");
+        RedCard.SetDynamicResource(Border.StrokeProperty, red ? "AccentOutlineBrush" : "OutlineBrush");
     }
 
     private void ThemeChanged(object? sender, EventArgs e)

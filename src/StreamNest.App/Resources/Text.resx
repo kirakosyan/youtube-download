@@ -41,7 +41,11 @@
   <data name="StoreError" xml:space="preserve"><value>Microsoft Store checkout is unavailable. Please try again later.</value></data>
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Done" xml:space="preserve"><value>Done</value></data>
-  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Theme" xml:space="preserve"><value>Color theme</value></data>
+  <data name="DisplayMode" xml:space="preserve"><value>Display mode</value></data>
+  <data name="StreamNestGreen" xml:space="preserve"><value>StreamNest Green</value></data>
+  <data name="GlossyRed" xml:space="preserve"><value>Glossy Red</value></data>
   <data name="SystemTheme" xml:space="preserve"><value>Use system setting</value></data>
   <data name="LightTheme" xml:space="preserve"><value>Light</value></data>
   <data name="DarkTheme" xml:space="preserve"><value>Dark</value></data>
