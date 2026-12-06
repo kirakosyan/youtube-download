@@ -61,7 +61,6 @@
   <data name="UpdatePrompt" xml:space="preserve"><value>StreamNest kapanacak. Microsoft Store’da Güncelleştir’i seçin ve yükleme bitince uygulamayı yeniden açın.</value></data>
   <data name="CloseForUpdate" xml:space="preserve"><value>Kapat ve mağazayı aç</value></data>
   <data name="Feedback" xml:space="preserve"><value>Geri bildirim</value></data>
-  <data name="FeedbackGitHub" xml:space="preserve"><value>GitHub üzerinden geri bildirim gönder</value></data>
   <data name="RateApp" xml:space="preserve"><value>StreamNest’i değerlendir</value></data>
   <data name="RatePrompt" xml:space="preserve"><value>StreamNest’i Microsoft Store’da değerlendirmek ister misiniz?</value></data>
   <data name="NotNow" xml:space="preserve"><value>Şimdi değil</value></data>

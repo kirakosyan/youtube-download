@@ -61,7 +61,6 @@
   <data name="UpdatePrompt" xml:space="preserve"><value>StreamNest จะปิดลง เลือก อัปเดต ใน Microsoft Store แล้วเปิดแอปอีกครั้งเมื่อติดตั้งเสร็จ</value></data>
   <data name="CloseForUpdate" xml:space="preserve"><value>ปิดและเปิด Store</value></data>
   <data name="Feedback" xml:space="preserve"><value>คำติชม</value></data>
-  <data name="FeedbackGitHub" xml:space="preserve"><value>ส่งคำติชมผ่าน GitHub</value></data>
   <data name="RateApp" xml:space="preserve"><value>ให้คะแนน StreamNest</value></data>
   <data name="RatePrompt" xml:space="preserve"><value>คุณต้องการให้คะแนน StreamNest ใน Microsoft Store หรือไม่</value></data>
   <data name="NotNow" xml:space="preserve"><value>ไว้ภายหลัง</value></data>

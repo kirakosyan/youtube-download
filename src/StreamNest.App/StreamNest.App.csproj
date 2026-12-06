@@ -6,7 +6,7 @@
     <SingleProject>true</SingleProject>
     <ApplicationTitle>StreamNest</ApplicationTitle>
     <ApplicationId>com.kirakosyan.streamnest</ApplicationId>
-    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>0.2.1</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
     <WindowsPackageType Condition="'$(WindowsPackageType)' == ''">None</WindowsPackageType>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

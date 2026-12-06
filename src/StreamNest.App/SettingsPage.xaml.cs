@@ -112,14 +112,7 @@ public partial class SettingsPage : ContentPage
     {
         if (busy) return;
         SetBusy(true);
-        try
-        {
-            var action = await DisplayActionSheetAsync(T("Feedback"), T("Cancel"), null, T("RateApp"), T("FeedbackGitHub"));
-            if (action == T("RateApp")) await RateAsync(this, store);
-            if (action == T("FeedbackGitHub") && !await Launcher.Default.OpenAsync(new Uri("https://github.com/kirakosyan/youtube-download/issues/new")))
-                Status("OpenError");
-        }
-        catch (Exception) { Status("OpenError"); }
+        try { await RateAsync(this, store); }
         finally { SetBusy(false); }
     }
 
