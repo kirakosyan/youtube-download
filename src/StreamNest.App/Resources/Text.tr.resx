@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="Language" xml:space="preserve"><value>Dil</value></data>
-  <data name="Heading" xml:space="preserve"><value>YouTube’dan indir</value></data>
+  <data name="Heading" xml:space="preserve"><value>YouTube ve TikTok’tan indir</value></data>
   <data name="Link" xml:space="preserve"><value>Video bağlantısı</value></data>
   <data name="Inspect" xml:space="preserve"><value>Bağlantıyı kontrol et</value></data>
   <data name="Video" xml:space="preserve"><value>Video</value></data>
@@ -27,7 +27,7 @@
   <data name="UpgradePrice" xml:space="preserve"><value>Sınırsız indirmeye geç · {0}/ay</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Kullanılabilir biçimler kontrol ediliyor…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Bu video için uyumlu biçim yok.</value></data>
-  <data name="BadLink" xml:space="preserve"><value>Bir YouTube videosu veya Shorts bağlantısı yapıştırın.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Bir YouTube veya TikTok videosunun ya da bir YouTube oynatma listesinin bağlantısını yapıştırın.</value></data>
   <data name="Cancelled" xml:space="preserve"><value>İptal edildi.</value></data>
   <data name="InspectError" xml:space="preserve"><value>Video yüklenemedi. Bağlantıyı ve internet erişiminizi kontrol edip tekrar deneyin.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Klasör seçici açılamadı.</value></data>
@@ -75,7 +75,7 @@
   <data name="FileMissing" xml:space="preserve"><value>Dosya taşındı veya kaldırıldı</value></data>
   <data name="Pending" xml:space="preserve"><value>İndirme bekleniyor</value></data>
   <data name="Links" xml:space="preserve"><value>Video veya oynatma listesi bağlantıları</value></data>
-  <data name="PasteLinks" xml:space="preserve"><value>Bir veya daha fazla YouTube bağlantısı yapıştırın</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>Bir veya daha fazla YouTube veya TikTok bağlantısı yapıştırın</value></data>
   <data name="ChooseItems" xml:space="preserve"><value>Öğeleri seç</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Tümünü seç</value></data>
   <data name="SelectNone" xml:space="preserve"><value>Seçimi kaldır</value></data>

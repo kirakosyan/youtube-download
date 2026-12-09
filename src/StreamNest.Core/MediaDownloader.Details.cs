@@ -7,6 +7,8 @@ public abstract partial class MediaDownloader
     /// <summary>Inspect preview metadata, alternative audio tracks and available video subtitles.</summary>
     public async Task<MediaDetails> InspectDetailsAsync(string link, CancellationToken cancellationToken = default)
     {
+        if (TikTokLink.Parse(link) is { } post)
+            return await TikTok.InspectAsync(post, kind, CanProcess, cancellationToken).ConfigureAwait(false);
         var id = YouTubeLink.GetVideoId(link);
         var manifestTask = ReadManifestAsync(id, cancellationToken);
         var metadataTask = ReadDetailsAsync(id, cancellationToken);
@@ -84,6 +86,8 @@ public abstract partial class MediaDownloader
             throw new ArgumentException("Select an option from these media details.", nameof(option));
         if (caption is not null && (kind != MediaKind.Video || !details.Captions.Contains(caption)))
             throw new ArgumentException("Select a caption from this video.", nameof(caption));
+        if (caption?.TikTokSource is not null && processor is null)
+            throw new InvalidOperationException("FFmpeg is required to convert WebVTT captions to SRT.");
         var tagAudio = kind == MediaKind.Audio && processor is not null && option.Extension is "m4a" or "mp3";
         if (!tagAudio && caption is null)
         {
@@ -108,7 +112,9 @@ public abstract partial class MediaDownloader
             await WriteFileAsync(option, raw, new ScaledProgress(progress, 0, 0.94), cancellationToken).ConfigureAwait(false);
             if (tagAudio)
             {
-                var cover = await FetchArtworkAsync(MetadataHttp, details, staging.FullName, cancellationToken).ConfigureAwait(false);
+                var cover = await FetchArtworkAsync(MetadataHttp, details, staging.FullName, cancellationToken,
+                    option.TikTokSource is { } asset ? (url, ct) => TikTok.OpenAssetAsync(asset with { Url = url }, HttpMethod.Get, ct) : null)
+                    .ConfigureAwait(false);
                 try
                 {
                     await MediaProcessor.TagAudioAsync(processor!, raw, details, cover, media, staging.FullName, cancellationToken)
@@ -123,10 +129,7 @@ public abstract partial class MediaDownloader
                 }
             }
             if (caption is not null)
-            {
-                var track = await client.Videos.ClosedCaptions.GetAsync(caption.Track, cancellationToken).ConfigureAwait(false);
-                await CaptionFile.WriteAsync(subtitles, track.Captions, cancellationToken).ConfigureAwait(false);
-            }
+                await SaveCaptionsAsync(caption, subtitles, staging.FullName, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             if (caption is not null) { File.Move(subtitles, sidecar); committedCaptions = true; }
             File.Move(media, path);
@@ -145,7 +148,26 @@ public abstract partial class MediaDownloader
         }
     }
 
-    internal static async Task<string?> FetchArtworkAsync(HttpClient http, MediaDetails details, string directory, CancellationToken ct)
+    private async Task SaveCaptionsAsync(CaptionChoice caption, string subtitles, string directory, CancellationToken ct)
+    {
+        if (caption.TikTokSource is { } asset)
+        {
+            var vtt = Path.Combine(directory, "captions.vtt");
+            using var response = await TikTok.OpenAssetAsync(asset, HttpMethod.Get, ct).ConfigureAwait(false);
+            if (!await WriteSideFileAsync(response, vtt, ct).ConfigureAwait(false))
+                throw new IOException("The selected captions could not be downloaded.");
+            await MediaProcessor.ExecuteAsync(processor!, ["-f", "webvtt", "-i", vtt, "-c:s", "srt", subtitles], ct).ConfigureAwait(false);
+            if (new FileInfo(subtitles).Length == 0) throw new IOException("The selected caption track is empty.");
+        }
+        else
+        {
+            var track = await client.Videos.ClosedCaptions.GetAsync(caption.Track!, ct).ConfigureAwait(false);
+            await CaptionFile.WriteAsync(subtitles, track.Captions, ct).ConfigureAwait(false);
+        }
+    }
+
+    internal static async Task<string?> FetchArtworkAsync(HttpClient http, MediaDetails details, string directory, CancellationToken ct,
+        Func<Uri, CancellationToken, Task<HttpResponseMessage>>? openAsset = null)
     {
         ct.ThrowIfCancellationRequested();
         if (details.Cover is null) return null;
@@ -155,14 +177,17 @@ public abstract partial class MediaDownloader
         {
             ct.ThrowIfCancellationRequested();
             if (budget.IsCancellationRequested) break;
-            if (!uri.IsAbsoluteUri || uri.Scheme != "https" || !(uri.Host.EndsWith(".ytimg.com", StringComparison.OrdinalIgnoreCase) ||
-                uri.Host == "img.youtube.com")) continue;
+            if (openAsset is null && (!uri.IsAbsoluteUri || uri.Scheme != "https" || !(uri.Host.EndsWith(".ytimg.com", StringComparison.OrdinalIgnoreCase) ||
+                uri.Host == "img.youtube.com"))) continue;
             using var attempt = CancellationTokenSource.CreateLinkedTokenSource(budget.Token);
             attempt.CancelAfter(TimeSpan.FromSeconds(4));
             try
             {
-                var path = await DownloadArtworkAsync(http, uri, directory, attempt.Token).ConfigureAwait(false);
-                if (path is not null) return path;
+                using var response = openAsset is null
+                    ? await http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, attempt.Token).ConfigureAwait(false)
+                    : await openAsset(uri, attempt.Token).ConfigureAwait(false);
+                var path = Path.Combine(directory, "cover");
+                if (await WriteSideFileAsync(response, path, attempt.Token).ConfigureAwait(false)) return path;
             }
             catch (Exception ex) when (!ct.IsCancellationRequested && ex is
                 HttpRequestException or IOException or OperationCanceledException or UnauthorizedAccessException) { }
@@ -171,22 +196,20 @@ public abstract partial class MediaDownloader
         return null;
     }
 
-    private static async Task<string?> DownloadArtworkAsync(HttpClient http, Uri uri, string directory, CancellationToken ct)
+    private static async Task<bool> WriteSideFileAsync(HttpResponseMessage response, string path, CancellationToken ct)
     {
-        using var response = await http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
-        if (!response.IsSuccessStatusCode) return null;
+        if (!response.IsSuccessStatusCode) return false;
         const int maximumBytes = 8 * 1024 * 1024;
-        if (response.Content.Headers.ContentLength > maximumBytes) return null;
+        if (response.Content.Headers.ContentLength > maximumBytes) return false;
         await using var input = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-        var path = Path.Combine(directory, "cover");
         await using var output = File.Create(path);
         var buffer = new byte[81920];
         int read;
         while ((read = await input.ReadAsync(buffer, ct).ConfigureAwait(false)) != 0)
         {
-            if (output.Length + read > maximumBytes) return null;
+            if (output.Length + read > maximumBytes) return false;
             await output.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
         }
-        return output.Length > 0 ? path : null;
+        return output.Length > 0;
     }
 }

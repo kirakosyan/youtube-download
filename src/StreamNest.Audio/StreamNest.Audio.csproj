@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFrameworks>net8.0;net8.0-windows10.0.19041.0</TargetFrameworks>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Description>Inspect audio qualities and download audio from YouTube in .NET.</Description>
+    <Description>Inspect audio qualities and download audio from YouTube and TikTok in .NET.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>

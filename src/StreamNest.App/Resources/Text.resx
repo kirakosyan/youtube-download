@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="Language" xml:space="preserve"><value>Language</value></data>
-  <data name="Heading" xml:space="preserve"><value>Save from YouTube</value></data>
+  <data name="Heading" xml:space="preserve"><value>Save from YouTube and TikTok</value></data>
   <data name="Link" xml:space="preserve"><value>Video link</value></data>
   <data name="Inspect" xml:space="preserve"><value>Check link</value></data>
   <data name="Video" xml:space="preserve"><value>Video</value></data>
@@ -27,7 +27,7 @@
   <data name="UpgradePrice" xml:space="preserve"><value>Unlock unlimited downloads · {0}/month</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Checking available formats…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>No compatible formats are available for this video.</value></data>
-  <data name="BadLink" xml:space="preserve"><value>Paste a YouTube video or Shorts link.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Paste a YouTube or TikTok video link, or a YouTube playlist link.</value></data>
   <data name="Cancelled" xml:space="preserve"><value>Cancelled.</value></data>
   <data name="InspectError" xml:space="preserve"><value>Couldn’t load this video. Check the link and your connection, then try again.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Couldn’t open the folder picker.</value></data>
@@ -75,7 +75,7 @@
   <data name="FileMissing" xml:space="preserve"><value>File moved or removed</value></data>
   <data name="Pending" xml:space="preserve"><value>Waiting to download</value></data>
   <data name="Links" xml:space="preserve"><value>Video or playlist links</value></data>
-  <data name="PasteLinks" xml:space="preserve"><value>Paste one or more YouTube links</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>Paste one or more YouTube or TikTok links</value></data>
   <data name="ChooseItems" xml:space="preserve"><value>Choose items</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Select all</value></data>
   <data name="SelectNone" xml:space="preserve"><value>Select none</value></data>

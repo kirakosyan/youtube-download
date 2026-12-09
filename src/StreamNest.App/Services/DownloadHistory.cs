@@ -37,7 +37,7 @@ internal sealed record DownloadSettings(MediaKind Kind, string Format, string Qu
     private static DownloadOption? MatchQuality(IEnumerable<DownloadOption> options, MediaKind kind, string format, string quality, bool closestM4a)
     {
         var target = QualityRank(quality);
-        if (target.Level <= 0) return null;
+        if (target.Level <= 0) return options.FirstOrDefault(option => option.Quality == quality);
         var nativeAudio = kind == MediaKind.Audio && !format.Equals("mp3", StringComparison.OrdinalIgnoreCase);
         // Native streams in the same encoding tier can vary slightly in average bitrate between videos.
         var tolerance = nativeAudio ? Math.Max(2, target.Level / 20) : 0;

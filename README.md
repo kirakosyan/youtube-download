@@ -1,8 +1,10 @@
 # StreamNest
 
-A Windows x64 .NET MAUI app for saving public YouTube videos or their audio. Paste an individual link, several links, or a playlist and choose **Check link**. For a video shared from a playlist, **Include the linked playlist** expands the list. **Choose items** shows the titles and the number of free downloads remaining before you start. Confirm your download rights, choose a folder, and save.
+A Windows x64 .NET MAUI app for saving public YouTube and TikTok videos or their audio. Paste an individual video link, a mix of links from both sites, or a YouTube playlist and choose **Check link**. For a YouTube video shared from a playlist, **Include the linked playlist** expands the list. **Choose items** shows the titles and the number of free downloads remaining before you start. Confirm your download rights, choose a folder, and save.
 
-Audio supports native M4A and WebM when available, and MP3 conversion at selectable output bitrates. Video supports MP4 and WebM when compatible tracks are available and saves the video with sound. The app keeps completed files when a later download fails.
+For YouTube, audio supports native M4A and WebM when available, and MP3 conversion at selectable output bitrates. Video supports MP4 and WebM when compatible tracks are available and saves the video with sound. The app keeps completed files when a later download fails.
+
+For TikTok, paste a public video post or a short share link from `vm.tiktok.com`, `vt.tiktok.com`, or `tiktok.com/t/`. StreamNest saves the MP4 that TikTok makes available for download. **Audio only** exports the sound from that video as M4A or MP3 at 96, 128, or 192 kb/s. When the post includes WebVTT captions, you can select a track to save as SRT. Both sites use the same download history and monthly allowance.
 
 The preview shows duration and estimated size when available. Audio and video remember quality separately for each format. For M4A batches, each file uses the available bitrate closest to your selection for the chosen audio language. A tie uses the lower bitrate. WebM audio batches allow a small increase above the target (5%, with a minimum tolerance of 2 kb/s) and otherwise fall back to the closest lower bitrate. Video batches use the selected quality or the closest available lower quality. The preview shows the matched quality and size for each inspected file.
 
@@ -40,7 +42,7 @@ await audio.SaveAsync(choice, destination, progress, cancellationToken);
 
 `VideoDownloader` in `StreamNest.Video` exposes the same inspection and save methods. `CopyToAsync` accepts a caller-owned writable stream and leaves it open. A cancelled stream copy can leave partial bytes in the caller's stream. File saves refuse to overwrite existing files and rename a staged file only after successful completion. Use options soon after inspection as source URLs can expire.
 
-The source version also provides `InspectDetailsAsync` for duration, chapter markers, cover art, language-specific options and caption tracks. Use `option.EstimateBytes(details.Duration)` for a size preview. Pass the inspected details and option to `SaveWithDetailsAsync` to preserve audiobook metadata with FFmpeg, or pass one of the inspected video's captions to save a matching SRT. `DownloadLinks.ExpandAsync` enumerates individual and playlist entries in input order and deduplicates video IDs.
+The source version also provides `InspectDetailsAsync` for duration, chapter markers, cover art, language-specific options and caption tracks. Use `option.EstimateBytes(details.Duration)` for a size preview. Pass the inspected details and option to `SaveWithDetailsAsync` to preserve audiobook metadata with FFmpeg, or pass one of the inspected video's captions to save a matching SRT. `DownloadLinks.ExpandAsync` enumerates individual videos and YouTube playlist entries in input order and deduplicates video IDs within each site. TikTok audio export and WebVTT-to-SRT conversion require FFmpeg.
 
 Windows-targeted consumers (`net8.0-windows10.0.19041.0` or compatible) on x64 receive the FFmpeg runtime transitively. Portable desktop targets can pass an absolute FFmpeg executable path to either downloader. Without a processor the libraries offer native audio and available videos that already contain sound. Mobile export requiring a native muxer or encoder is future work.
 
@@ -56,9 +58,9 @@ After the second completed download, StreamNest offers to open the Microsoft Sto
 
 ## Privacy and distribution
 
-Media downloads run between the user's device and YouTube. StreamNest has no analytics or billing backend. Rights confirmation stays in the UI. The local meter briefly journals a pending destination during a transfer so an interruption can be reconciled. Download history stores source links, titles, chosen settings, status and destination paths on the device. Use **Recent downloads → Clear history** to remove these records. Theme, language and rating-prompt progress stay on the device. Microsoft handles subscriptions and Store reviews. Opening a compatible file in LibroNest passes the local file only when the user chooses the action.
+Media downloads run between the user's device and the selected site's servers. StreamNest has no analytics or billing backend. Rights confirmation stays in the UI. The local meter briefly journals a pending destination during a transfer so an interruption can be reconciled. Download history stores source links, titles, chosen settings, status and destination paths on the device. Use **Recent downloads → Clear history** to remove these records. Theme, language and rating-prompt progress stay on the device. Microsoft handles subscriptions and Store reviews. Opening a compatible file in LibroNest passes the local file only when the user chooses the action.
 
-The MIT license covers StreamNest code. YoutubeExplode and the bundled FFmpeg distribution retain their own terms. The Windows runtime package includes its license alongside the binaries. See [FFmpeg's distribution guidance](https://ffmpeg.org/legal.html) before publishing a different build. The app's consent prompt records the user's assertion in the current workflow. YouTube's source-access terms also apply.
+The MIT license covers StreamNest code. YoutubeExplode and the bundled FFmpeg distribution retain their own terms. The Windows runtime package includes its license alongside the binaries. See [FFmpeg's distribution guidance](https://ffmpeg.org/legal.html) before publishing a different build. The app's consent prompt records the user's assertion in the current workflow. Each site's source-access terms also apply.
 
 ## Verify and package
 
@@ -66,6 +68,8 @@ The MIT license covers StreamNest code. YoutubeExplode and the bundled FFmpeg di
 dotnet test tests/StreamNest.Tests
 # Runs real downloads from the explicitly authorized MarkVeyn Short and probes all four files.
 $env:STREAMNEST_LIVE_TESTS = '1'
+# Also verify a downloadable @tiktok post, its captions, and audio exports.
+$env:STREAMNEST_TIKTOK_LIVE_TESTS = '1'
 dotnet test tests/StreamNest.Tests
 dotnet pack StreamNest.slnx -c Release -o artifacts/packages
 ```

@@ -14,6 +14,7 @@ public sealed class DownloadLinks
 {
     private readonly YoutubeClient client = new();
     private static readonly HttpClient MetadataHttp = new();
+    internal TikTokClient TikTok { get; init; } = TikTokClient.Shared;
 
     public static string? GetPlaylistId(string input, bool includeVideoPlaylist = false)
     {
@@ -44,6 +45,20 @@ public sealed class DownloadLinks
             {
                 await foreach (var video in client.Playlists.GetVideosAsync(playlist, cancellationToken).ConfigureAwait(false))
                     if (seen.Add(video.Id.Value)) yield return new(video.Url, video.Title) { Duration = video.Duration };
+            }
+            else if (TikTokLink.Parse(link) is { } post)
+            {
+                try { post = await TikTok.ResolveAsync(post, cancellationToken).ConfigureAwait(false); }
+                catch (Exception) when (links.Length > 1 && !cancellationToken.IsCancellationRequested)
+                { /* Keep an unavailable share link selectable for a later retry. */ }
+                if (!seen.Add("tiktok:" + (post.VideoId ?? post.Page.AbsoluteUri))) continue;
+                var entry = new DownloadLink(post.Page.AbsoluteUri, post.Page.AbsoluteUri);
+                if (links.Length > 1 && post.VideoId is not null)
+                {
+                    try { entry = await TikTok.ReadLinkAsync(post, cancellationToken).ConfigureAwait(false); }
+                    catch (Exception) when (!cancellationToken.IsCancellationRequested) { /* Keep the link selectable. */ }
+                }
+                yield return entry;
             }
             else
             {
