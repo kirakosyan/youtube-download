@@ -149,6 +149,7 @@ public partial class MainPage : ContentPage
         m4aTargetQuality = null;
         previewScope.Clear();
         rows.Clear();
+        instagramRateLimited = false;
         BatchFiles.ItemsSource = null;
         BatchFiles.IsVisible = false;
         QueueBar.IsVisible = false;
@@ -184,6 +185,7 @@ public partial class MainPage : ContentPage
         {
             await foreach (var item in links.ExpandAsync(LinkInput.Text ?? "", cts.Token, IncludePlaylist.IsChecked))
                 rows.Add(new QueueRow(item));
+            instagramRateLimited = rows.Any(row => row.IsRateLimited);
             QueueBar.IsVisible = rows.Count > 1;
             RefreshSelection();
             if (rows.Count == 0) { SetNotice("EmptyPlaylist", true); return; }

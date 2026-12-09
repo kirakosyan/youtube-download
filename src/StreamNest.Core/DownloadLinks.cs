@@ -8,6 +8,8 @@ namespace StreamNest.Core;
 public sealed record DownloadLink(string Url, string Title)
 {
     public TimeSpan? Duration { get; init; }
+    /// <summary>The provider rate-limited this batch. Defer automatic previews from this site.</summary>
+    public bool IsRateLimited { get; init; }
 }
 
 public sealed class DownloadLinks
@@ -15,6 +17,7 @@ public sealed class DownloadLinks
     private readonly YoutubeClient client = new();
     private static readonly HttpClient MetadataHttp = new();
     internal TikTokClient TikTok { get; init; } = TikTokClient.Shared;
+    internal InstagramClient Instagram { get; init; } = InstagramClient.Shared;
 
     public static string? GetPlaylistId(string input, bool includeVideoPlaylist = false)
     {
@@ -38,6 +41,9 @@ public sealed class DownloadLinks
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var links = input.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var remainingInstagramPreviews = 25;
+        var instagramRateLimited = false;
+        var instagramInputs = new HashSet<Uri>();
         foreach (var link in links)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -59,6 +65,27 @@ public sealed class DownloadLinks
                     catch (Exception) when (!cancellationToken.IsCancellationRequested) { /* Keep the link selectable. */ }
                 }
                 yield return entry;
+            }
+            else if (InstagramLink.Parse(link) is { } reel)
+            {
+                if (!instagramInputs.Add(reel.Page)) continue;
+                DownloadLink? entry = null;
+                if (links.Length == 1 || remainingInstagramPreviews > 0 && !instagramRateLimited)
+                {
+                    remainingInstagramPreviews--;
+                    try
+                    {
+                        reel = await Instagram.ResolveAsync(reel, cancellationToken).ConfigureAwait(false);
+                        if (links.Length > 1 && !seen.Contains("instagram:" + reel.Page.AbsoluteUri))
+                            entry = await Instagram.ReadLinkAsync(reel, cancellationToken).ConfigureAwait(false);
+                    }
+                    catch (HttpRequestException ex) when (links.Length > 1 && !cancellationToken.IsCancellationRequested &&
+                        ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests) { instagramRateLimited = true; }
+                    catch (Exception) when (links.Length > 1 && !cancellationToken.IsCancellationRequested)
+                    { /* Keep the link selectable for an individual retry. */ }
+                }
+                if (seen.Add("instagram:" + reel.Page.AbsoluteUri))
+                    yield return entry ?? new DownloadLink(reel.Page.AbsoluteUri, reel.Page.AbsoluteUri) { IsRateLimited = instagramRateLimited };
             }
             else
             {

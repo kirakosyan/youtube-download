@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="Language" xml:space="preserve"><value>Idioma</value></data>
-  <data name="Heading" xml:space="preserve"><value>Baixar do YouTube e do TikTok</value></data>
+  <data name="Heading" xml:space="preserve"><value>Baixar do YouTube, TikTok e Instagram</value></data>
   <data name="Link" xml:space="preserve"><value>Link do vídeo</value></data>
   <data name="Inspect" xml:space="preserve"><value>Verificar link</value></data>
   <data name="Video" xml:space="preserve"><value>Vídeo</value></data>
@@ -27,7 +27,7 @@
   <data name="UpgradePrice" xml:space="preserve"><value>Desbloquear downloads ilimitados · {0}/mês</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Verificando formatos…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Nenhum formato compatível disponível para este vídeo.</value></data>
-  <data name="BadLink" xml:space="preserve"><value>Cole um link de vídeo do YouTube ou do TikTok, ou um link de playlist do YouTube.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Cole um link de vídeo do YouTube ou TikTok, de um reel do Instagram ou de uma playlist do YouTube.</value></data>
   <data name="Cancelled" xml:space="preserve"><value>Cancelado.</value></data>
   <data name="InspectError" xml:space="preserve"><value>Não foi possível carregar o vídeo. Verifique o link e a conexão e tente novamente.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Não foi possível abrir o seletor de pastas.</value></data>
@@ -75,7 +75,7 @@
   <data name="FileMissing" xml:space="preserve"><value>Arquivo movido ou removido</value></data>
   <data name="Pending" xml:space="preserve"><value>Aguardando download</value></data>
   <data name="Links" xml:space="preserve"><value>Links de vídeos ou playlists</value></data>
-  <data name="PasteLinks" xml:space="preserve"><value>Cole um ou mais links do YouTube ou do TikTok</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>Cole links do YouTube, TikTok ou de reels do Instagram</value></data>
   <data name="ChooseItems" xml:space="preserve"><value>Escolher itens</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Selecionar tudo</value></data>
   <data name="SelectNone" xml:space="preserve"><value>Desmarcar tudo</value></data>
@@ -109,5 +109,5 @@
   <data name="SizeNotChecked" xml:space="preserve"><value>Tamanho não verificado</value></data>
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Nenhum formato encontrado nos primeiros arquivos selecionados. Escolha outros arquivos para visualizar.</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>Cada arquivo mostra a taxa de bits M4A mais próxima da selecionada.</value></data>
-  <data name="BatchSourceQuality" xml:space="preserve"><value>Os arquivos MP4 e M4A do TikTok mantêm a qualidade original.</value></data>
+  <data name="BatchSourceQuality" xml:space="preserve"><value>Os arquivos MP4 e M4A do TikTok e do Instagram mantêm a qualidade original.</value></data>
 </root>

@@ -1,0 +1,34 @@
+name: Pull request checks
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    name: Windows regression tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test tests/StreamNest.Tests/StreamNest.Tests.csproj --configuration Release
+  packages:
+    name: NuGet compatibility
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Validate each package against published 0.2.0
+        shell: pwsh
+        run: |
+          foreach ($component in 'Core', 'Audio', 'Video') {
+            dotnet pack "src/StreamNest.$component/StreamNest.$component.csproj" -c Release -p:EnablePackageValidation=true -p:PackageValidationBaselineVersion=0.2.0
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

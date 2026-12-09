@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="Language" xml:space="preserve"><value>भाषा</value></data>
-  <data name="Heading" xml:space="preserve"><value>YouTube और TikTok से डाउनलोड करें</value></data>
+  <data name="Heading" xml:space="preserve"><value>YouTube, TikTok और Instagram से डाउनलोड करें</value></data>
   <data name="Link" xml:space="preserve"><value>वीडियो लिंक</value></data>
   <data name="Inspect" xml:space="preserve"><value>लिंक जाँचें</value></data>
   <data name="Video" xml:space="preserve"><value>वीडियो</value></data>
@@ -27,7 +27,7 @@
   <data name="UpgradePrice" xml:space="preserve"><value>असीमित डाउनलोड पाएँ · {0}/माह</value></data>
   <data name="Inspecting" xml:space="preserve"><value>उपलब्ध फ़ॉर्मैट जाँचे जा रहे हैं…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>इस वीडियो के लिए कोई संगत फ़ॉर्मैट उपलब्ध नहीं है।</value></data>
-  <data name="BadLink" xml:space="preserve"><value>YouTube या TikTok वीडियो का लिंक या YouTube प्लेलिस्ट का लिंक पेस्ट करें।</value></data>
+  <data name="BadLink" xml:space="preserve"><value>YouTube या TikTok वीडियो, Instagram रील या YouTube प्लेलिस्ट का लिंक पेस्ट करें।</value></data>
   <data name="Cancelled" xml:space="preserve"><value>रद्द किया गया।</value></data>
   <data name="InspectError" xml:space="preserve"><value>वीडियो लोड नहीं हो सका। लिंक और कनेक्शन जाँचें और फिर कोशिश करें।</value></data>
   <data name="FolderError" xml:space="preserve"><value>फ़ोल्डर चयन विंडो नहीं खुल सकी।</value></data>
@@ -75,7 +75,7 @@
   <data name="FileMissing" xml:space="preserve"><value>फ़ाइल हटाई या स्थानांतरित की गई</value></data>
   <data name="Pending" xml:space="preserve"><value>डाउनलोड की प्रतीक्षा में</value></data>
   <data name="Links" xml:space="preserve"><value>वीडियो या प्लेलिस्ट के लिंक</value></data>
-  <data name="PasteLinks" xml:space="preserve"><value>YouTube या TikTok के एक या अधिक लिंक पेस्ट करें</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>YouTube, TikTok या Instagram रील के लिंक पेस्ट करें</value></data>
   <data name="ChooseItems" xml:space="preserve"><value>आइटम चुनें</value></data>
   <data name="SelectAll" xml:space="preserve"><value>सभी चुनें</value></data>
   <data name="SelectNone" xml:space="preserve"><value>चयन हटाएँ</value></data>
@@ -109,5 +109,5 @@
   <data name="SizeNotChecked" xml:space="preserve"><value>आकार की जाँच नहीं हुई</value></data>
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>पहले चुनी गई फ़ाइलों के लिए कोई फ़ॉर्मैट नहीं मिला। प्रीव्यू देखने के लिए दूसरी फ़ाइलें चुनें।</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>हर फ़ाइल के लिए चुनी गई बिटरेट के सबसे करीब उपलब्ध M4A बिटरेट दिखाई गई है।</value></data>
-  <data name="BatchSourceQuality" xml:space="preserve"><value>TikTok की MP4 और M4A फ़ाइलों की मूल गुणवत्ता बनी रहती है।</value></data>
+  <data name="BatchSourceQuality" xml:space="preserve"><value>TikTok और Instagram की MP4 और M4A फ़ाइलों की मूल गुणवत्ता बनी रहती है।</value></data>
 </root>

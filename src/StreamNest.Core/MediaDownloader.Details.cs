@@ -9,6 +9,8 @@ public abstract partial class MediaDownloader
     {
         if (TikTokLink.Parse(link) is { } post)
             return await TikTok.InspectAsync(post, kind, CanProcess, cancellationToken).ConfigureAwait(false);
+        if (InstagramLink.Parse(link) is { } reel)
+            return await Instagram.InspectAsync(reel, kind, CanProcess, cancellationToken).ConfigureAwait(false);
         var id = YouTubeLink.GetVideoId(link);
         var manifestTask = ReadManifestAsync(id, cancellationToken);
         var metadataTask = ReadDetailsAsync(id, cancellationToken);
@@ -86,7 +88,7 @@ public abstract partial class MediaDownloader
             throw new ArgumentException("Select an option from these media details.", nameof(option));
         if (caption is not null && (kind != MediaKind.Video || !details.Captions.Contains(caption)))
             throw new ArgumentException("Select a caption from this video.", nameof(caption));
-        if (caption?.TikTokSource is not null && processor is null)
+        if (caption?.WebSource is not null && processor is null)
             throw new InvalidOperationException("FFmpeg is required to convert WebVTT captions to SRT.");
         var tagAudio = kind == MediaKind.Audio && processor is not null && option.Extension is "m4a" or "mp3";
         if (!tagAudio && caption is null)
@@ -113,7 +115,7 @@ public abstract partial class MediaDownloader
             if (tagAudio)
             {
                 var cover = await FetchArtworkAsync(MetadataHttp, details, staging.FullName, cancellationToken,
-                    option.TikTokSource is { } asset ? (url, ct) => TikTok.OpenAssetAsync(asset with { Url = url }, HttpMethod.Get, ct) : null)
+                    option.WebSource is { } asset ? (url, ct) => asset.Client.OpenAssetAsync(asset with { Url = url }, HttpMethod.Get, ct) : null)
                     .ConfigureAwait(false);
                 try
                 {
@@ -150,10 +152,10 @@ public abstract partial class MediaDownloader
 
     private async Task SaveCaptionsAsync(CaptionChoice caption, string subtitles, string directory, CancellationToken ct)
     {
-        if (caption.TikTokSource is { } asset)
+        if (caption.WebSource is { } asset)
         {
             var vtt = Path.Combine(directory, "captions.vtt");
-            using var response = await TikTok.OpenAssetAsync(asset, HttpMethod.Get, ct).ConfigureAwait(false);
+            using var response = await asset.Client.OpenAssetAsync(asset, HttpMethod.Get, ct).ConfigureAwait(false);
             if (!await WriteSideFileAsync(response, vtt, ct).ConfigureAwait(false))
                 throw new IOException("The selected captions could not be downloaded.");
             await MediaProcessor.ExecuteAsync(processor!, ["-f", "webvtt", "-i", vtt, "-c:s", "srt", subtitles], ct).ConfigureAwait(false);
