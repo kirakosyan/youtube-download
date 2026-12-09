@@ -24,7 +24,7 @@ internal sealed record DownloadSettings(MediaKind Kind, string Format, string Qu
         var choices = options.Select(option => option.Quality).Distinct().ToList();
         var m4a = IsM4a(kind, format);
         var preferredRate = QualityRank(preferred).Level;
-        if (m4a && isBatch && choices.Count > 0 && !choices.Contains(preferred) &&
+        if (m4a && isBatch && choices.Any(choice => QualityRank(choice).Level > 0) && !choices.Contains(preferred) &&
             preferredRate > 0 && preferred == $"{preferredRate} kb/s")
         {
             choices.Add(preferred);
@@ -37,6 +37,8 @@ internal sealed record DownloadSettings(MediaKind Kind, string Format, string Qu
     private static DownloadOption? MatchQuality(IEnumerable<DownloadOption> options, MediaKind kind, string format, string quality, bool closestM4a)
     {
         var target = QualityRank(quality);
+        // A format-only choice means the source version. Ranked options arrive in source-quality order.
+        if (quality.Equals(format, StringComparison.OrdinalIgnoreCase)) return options.FirstOrDefault();
         if (target.Level <= 0) return options.FirstOrDefault(option => option.Quality == quality);
         var nativeAudio = kind == MediaKind.Audio && !format.Equals("mp3", StringComparison.OrdinalIgnoreCase);
         // Native streams in the same encoding tier can vary slightly in average bitrate between videos.
@@ -47,7 +49,8 @@ internal sealed record DownloadSettings(MediaKind Kind, string Format, string Qu
             .OrderBy(x => Math.Abs(x.Rank.Level - target.Level))
             .ThenBy(x => x.Rank.Level > target.Level)
             .ThenByDescending(x => x.Rank.FrameRate)
-            .Select(x => x.Option).FirstOrDefault();
+            .Select(x => x.Option).FirstOrDefault()
+            ?? options.FirstOrDefault(option => option.Quality.Equals(format, StringComparison.OrdinalIgnoreCase));
     }
 
     public (DownloadOption Option, CaptionChoice? Caption, bool CaptionsMissing)? SelectOptions(MediaDetails details, bool isBatch)

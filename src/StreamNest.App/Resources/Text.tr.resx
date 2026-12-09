@@ -109,4 +109,5 @@
   <data name="SizeNotChecked" xml:space="preserve"><value>Boyut kontrol edilmedi</value></data>
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Seçilen ilk dosyalar için biçim bulunamadı. Önizleme için başka dosyalar seçin.</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>Her dosya için seçiminize en yakın M4A bit hızı gösterilir.</value></data>
+  <data name="BatchSourceQuality" xml:space="preserve"><value>TikTok’tan indirilen MP4 ve M4A dosyaları özgün kalitelerini korur.</value></data>
 </root>

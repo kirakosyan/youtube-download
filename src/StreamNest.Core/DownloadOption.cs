@@ -31,7 +31,7 @@ public sealed class DownloadOption
     public MediaKind Kind { get; }
     public string Extension { get; }
     public string Quality { get; }
-    public bool RequiresProcessing => Soundtrack is not null || AudioKbps.HasValue;
+    public bool RequiresProcessing => Soundtrack is not null || AudioKbps.HasValue || (Kind == MediaKind.Audio && TikTokSource is not null);
     public long? EstimatedBytes => AudioKbps.HasValue ? null : SourceBytes + (Soundtrack?.Size.Bytes ?? 0);
     public long? EstimateBytes(TimeSpan? duration) => AudioKbps is int rate && duration is { } time
         ? (long)Math.Round(time.TotalSeconds * rate * 125) : EstimatedBytes;
@@ -49,6 +49,8 @@ public sealed class DownloadOption
 
 public sealed record MediaDetails(string Title, string Author, IReadOnlyList<DownloadOption> Options)
 {
+    private readonly string? suggestedFileNameStem;
+    public string SuggestedFileNameStem { get => suggestedFileNameStem ?? Title; init => suggestedFileNameStem = value; }
     public TimeSpan? Duration { get; init; }
     public Uri? Cover { get; init; }
     internal IReadOnlyList<Uri> AlternateCovers { get; init; } = [];

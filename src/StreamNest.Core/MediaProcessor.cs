@@ -22,9 +22,10 @@ internal static class MediaProcessor
         var args = new List<string> { "-i", source };
         if (soundtrack is not null)
             args.AddRange(["-i", soundtrack, "-map", "0:v:0", "-map", "1:a:0", "-c", "copy"]);
+        else if (audioKbps is int bitrate)
+            args.AddRange(["-map", "0:a:0", "-c:a", "libmp3lame", "-b:a", bitrate.ToString(CultureInfo.InvariantCulture) + "k"]);
         else
-            args.AddRange(["-map", "0:a:0", "-c:a", Path.GetExtension(output) == ".m4a" ? "aac" : "libmp3lame",
-                "-b:a", audioKbps!.Value.ToString(CultureInfo.InvariantCulture) + "k"]);
+            args.AddRange(["-map", "0:a:0", "-c:a", "copy"]);
         args.Add(output);
         return ExecuteAsync(executable, args, ct);
     }

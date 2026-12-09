@@ -109,4 +109,5 @@
   <data name="SizeNotChecked" xml:space="preserve"><value>Размер не проверен</value></data>
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Для первых выбранных файлов не удалось найти доступные форматы. Выберите другие файлы для предпросмотра.</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>Для каждого файла указан битрейт M4A, ближайший к выбранному.</value></data>
+  <data name="BatchSourceQuality" xml:space="preserve"><value>Файлы MP4 и M4A из TikTok сохраняют исходное качество.</value></data>
 </root>

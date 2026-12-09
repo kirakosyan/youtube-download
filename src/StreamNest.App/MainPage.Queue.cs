@@ -277,7 +277,10 @@ public partial class MainPage
             var duration = FormatDuration(total.Duration);
             var durationLabel = total.KnownDurations == total.Count ? F("TotalDuration", duration) :
                 total.KnownDurations > 0 ? F("PartialDuration", duration, total.KnownDurations, total.Count) : null;
-            var hint = T(DownloadSettings.IsM4a(kind, settings?.Format) ? "BatchM4aQuality" : "BatchQuality");
+            var hasSourceQuality = settings is not null && rows.Any(row => row.Selected &&
+                row.Media?.Options.Any(o => o.Quality.Equals(settings.Format, StringComparison.OrdinalIgnoreCase)) == true);
+            var hint = T(hasSourceQuality ? "BatchSourceQuality" :
+                DownloadSettings.IsM4a(kind, settings?.Format) ? "BatchM4aQuality" : "BatchQuality");
             MediaByline.Text = durationLabel is null ? hint : durationLabel + "  ·  " + hint;
             PreviewSize.Text = total.KnownSizes == total.Count ? F("BatchSize", FormatSize(total.Bytes)) :
                 total.KnownSizes > 0 ? F("PartialSize", FormatSize(total.Bytes), total.KnownSizes, total.Count) :
@@ -351,7 +354,7 @@ public partial class MainPage
                         ?? throw new InvalidOperationException();
                     error = "SaveError";
                     Directory.CreateDirectory(job.Folder);
-                    var path = OutputFile.NewPath(job.Folder, media.Title, option.Extension, caption is not null);
+                    var path = OutputFile.NewPath(job.Folder, media.SuggestedFileNameStem, option.Extension, caption is not null);
                     job = job with { Title = media.Title, State = JobState.Saving, Path = path,
                         Settings = settings with { Quality = option.Quality }, CaptionsMissing = captionsMissing };
                     history.Write(job);

@@ -109,4 +109,5 @@
   <data name="SizeNotChecked" xml:space="preserve"><value>आकार की जाँच नहीं हुई</value></data>
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>पहले चुनी गई फ़ाइलों के लिए कोई फ़ॉर्मैट नहीं मिला। प्रीव्यू देखने के लिए दूसरी फ़ाइलें चुनें।</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>हर फ़ाइल के लिए चुनी गई बिटरेट के सबसे करीब उपलब्ध M4A बिटरेट दिखाई गई है।</value></data>
+  <data name="BatchSourceQuality" xml:space="preserve"><value>TikTok की MP4 और M4A फ़ाइलों की मूल गुणवत्ता बनी रहती है।</value></data>
 </root>

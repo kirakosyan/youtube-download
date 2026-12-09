@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -6,8 +7,13 @@ namespace StreamNest.Core;
 
 internal sealed record TikTokAsset(Uri Url, Uri Page);
 
-internal sealed partial class TikTokClient(HttpClient http)
+internal sealed partial class TikTokClient(HttpClient http, TimeProvider? clock = null)
 {
+    private const int MaximumPageBytes = 4 * 1024 * 1024;
+    private const int MaximumCachedPosts = 32;
+    private readonly TimeProvider time = clock ?? TimeProvider.System;
+    private sealed record Post(TikTokLink Link, JsonElement Data, long FetchedAt);
+    private readonly Dictionary<string, Post> recentPosts = new(StringComparer.Ordinal);
     public static TikTokClient Shared { get; } = new(CreateHttpClient());
     private static readonly string[] MediaDomains =
         ["tiktok.com", "tiktokcdn.com", "tiktokcdn-eu.com", "tiktokcdn-us.com", "tiktokv.com", "tiktokv.us", "tiktokv.eu", "tiktokw.us"];
@@ -35,9 +41,57 @@ internal sealed partial class TikTokClient(HttpClient http)
         return link;
     }
 
-    private async Task<JsonElement> ReadPostAsync(TikTokLink link, CancellationToken ct)
+    private async Task<Post> ReadPostAsync(TikTokLink link, CancellationToken ct)
     {
-        var page = await http.GetStringAsync(link.Page, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        var id = link.VideoId!;
+        lock (recentPosts)
+            if (recentPosts.TryGetValue(id, out var cached) && time.GetElapsedTime(cached.FetchedAt) < TimeSpan.FromMinutes(2))
+                return cached;
+
+        var uri = link.Page;
+        for (var redirects = 0; redirects <= 5; redirects++)
+        {
+            using var response = await http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            if (Redirect(response, uri) is { } target)
+            {
+                if (target.Scheme != "https" || TikTokLink.Parse(target.AbsoluteUri) is not { } next || next.VideoId != id)
+                    throw new IOException("The redirect did not lead to the same TikTok post.");
+                link = next;
+                uri = target;
+                continue;
+            }
+            response.EnsureSuccessStatusCode();
+            var page = await ReadPageAsync(response.Content, ct).ConfigureAwait(false);
+            var post = new Post(link, ParsePost(page, id), time.GetTimestamp());
+            lock (recentPosts)
+            {
+                if (recentPosts.Count >= MaximumCachedPosts && !recentPosts.ContainsKey(id))
+                    recentPosts.Remove(recentPosts.MinBy(pair => pair.Value.FetchedAt).Key);
+                recentPosts[id] = post;
+            }
+            return post;
+        }
+        throw new IOException("Too many TikTok post redirects.");
+    }
+
+    private static async Task<string> ReadPageAsync(HttpContent content, CancellationToken ct)
+    {
+        if (content.Headers.ContentLength > MaximumPageBytes) throw new IOException("TikTok page exceeds the size limit.");
+        await using var input = await content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+        using var output = new MemoryStream();
+        var buffer = new byte[32768];
+        int count;
+        while ((count = await input.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+        {
+            if (output.Length + count > MaximumPageBytes) throw new IOException("TikTok page exceeds the size limit.");
+            output.Write(buffer, 0, count);
+        }
+        return Encoding.UTF8.GetString(output.GetBuffer(), 0, (int)output.Length);
+    }
+
+    private static JsonElement ParsePost(string page, string id)
+    {
         var opening = DataScript().Match(page);
         var start = opening.Index + opening.Length;
         var end = opening.Success ? page.IndexOf("</script>", start, StringComparison.OrdinalIgnoreCase) : -1;
@@ -46,7 +100,7 @@ internal sealed partial class TikTokClient(HttpClient http)
         if (!document.RootElement.TryGetProperty("__DEFAULT_SCOPE__", out var scope) ||
             !scope.TryGetProperty("webapp.video-detail", out var detail) || Number(detail, "statusCode") != 0 ||
             !detail.TryGetProperty("itemInfo", out var info) || !info.TryGetProperty("itemStruct", out var post) ||
-            Text(post, "id") != link.VideoId || Flag(post, "privateItem") || Flag(post, "forFriend") ||
+            Text(post, "id") != id || Flag(post, "privateItem") || Flag(post, "forFriend") ||
             Flag(post, "secret") || post.TryGetProperty("imagePost", out var photos) && photos.ValueKind == JsonValueKind.Object)
             throw new IOException("The link does not identify a public TikTok video.");
         return post.Clone();
@@ -55,13 +109,15 @@ internal sealed partial class TikTokClient(HttpClient http)
     public async Task<DownloadLink> ReadLinkAsync(TikTokLink link, CancellationToken ct)
     {
         var post = await ReadPostAsync(link, ct).ConfigureAwait(false);
-        return new(link.Page.AbsoluteUri, Title(post, link)) { Duration = Duration(post.GetProperty("video")) };
+        return new(post.Link.Page.AbsoluteUri, Title(post.Data, post.Link)) { Duration = Duration(post.Data.GetProperty("video")) };
     }
 
     public async Task<MediaDetails> InspectAsync(TikTokLink link, MediaKind kind, bool canProcess, CancellationToken ct)
     {
         link = await ResolveAsync(link, ct).ConfigureAwait(false);
-        var post = await ReadPostAsync(link, ct).ConfigureAwait(false);
+        var resolved = await ReadPostAsync(link, ct).ConfigureAwait(false);
+        link = resolved.Link;
+        var post = resolved.Data;
         var video = post.GetProperty("video");
         var author = post.GetProperty("author");
         var duration = Duration(video);
@@ -71,19 +127,22 @@ internal sealed partial class TikTokClient(HttpClient http)
         {
             if (kind == MediaKind.Video)
             {
-                var edge = Math.Min(Number(video, "width"), Number(video, "height"));
-                var quality = edge > 0 ? $"{edge}p" : "MP4";
                 var size = await ReadSizeAsync(media, ct).ConfigureAwait(false);
-                options.Add(new(kind, "mp4", quality, media, size));
+                options.Add(new(kind, "mp4", "MP4", media, size));
                 if (canProcess) captions.AddRange(ReadCaptions(video, link.Page));
             }
             else if (canProcess)
-                foreach (var format in new[] { "m4a", "mp3" })
-                    foreach (var rate in new[] { 192, 128, 96 })
-                        options.Add(new(kind, format, $"{rate} kb/s", media, null, rate));
+            {
+                options.Add(new(kind, "m4a", "M4A", media, null));
+                foreach (var rate in new[] { 192, 128, 96 })
+                    options.Add(new(kind, "mp3", $"{rate} kb/s", media, null, rate));
+            }
         }
-        return new(Title(post, link), Text(author, "nickname") ?? Text(author, "uniqueId") ?? "", options)
+        var title = Title(post, link);
+        var stem = TrailingHashtags().Replace(title, "").TrimEnd();
+        return new(title, Text(author, "nickname") ?? Text(author, "uniqueId") ?? "", options)
         {
+            SuggestedFileNameStem = stem.Length > 0 ? stem : $"TikTok {link.VideoId}",
             Duration = duration, Cover = Asset(video, "cover", link.Page)?.Url,
             Chapters = VideoChapters.FromDescription(Text(post, "desc") ?? "", duration), Captions = captions
         };
@@ -190,4 +249,7 @@ internal sealed partial class TikTokClient(HttpClient http)
 
     [GeneratedRegex("""<script\b[^>]*?\sid\s*=\s*["']__UNIVERSAL_DATA_FOR_REHYDRATION__["'][^>]*>""", RegexOptions.IgnoreCase)]
     private static partial Regex DataScript();
+
+    [GeneratedRegex(@"(?:(?:^|\s+)#[\p{L}\p{M}\p{N}_]+)+\z", RegexOptions.NonBacktracking)]
+    private static partial Regex TrailingHashtags();
 }
