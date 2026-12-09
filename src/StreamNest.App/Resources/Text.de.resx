@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="Language" xml:space="preserve"><value>Sprache</value></data>
-  <data name="Heading" xml:space="preserve"><value>Von YouTube herunterladen</value></data>
+  <data name="Heading" xml:space="preserve"><value>Von YouTube und TikTok herunterladen</value></data>
   <data name="Link" xml:space="preserve"><value>Videolink</value></data>
   <data name="Inspect" xml:space="preserve"><value>Link prüfen</value></data>
   <data name="Video" xml:space="preserve"><value>Video</value></data>
@@ -27,7 +27,7 @@
   <data name="UpgradePrice" xml:space="preserve"><value>Unbegrenzte Downloads freischalten · {0}/Monat</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Verfügbare Formate werden geprüft…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Für dieses Video sind keine kompatiblen Formate verfügbar.</value></data>
-  <data name="BadLink" xml:space="preserve"><value>Füge einen Link zu einem YouTube-Video oder Short ein.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Füge einen Link zu einem YouTube- oder TikTok-Video oder einer YouTube-Playlist ein.</value></data>
   <data name="Cancelled" xml:space="preserve"><value>Abgebrochen.</value></data>
   <data name="InspectError" xml:space="preserve"><value>Das Video konnte nicht geladen werden. Link und Verbindung prüfen und erneut versuchen.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Die Ordnerauswahl konnte nicht geöffnet werden.</value></data>
@@ -75,7 +75,7 @@
   <data name="FileMissing" xml:space="preserve"><value>Datei verschoben oder entfernt</value></data>
   <data name="Pending" xml:space="preserve"><value>Ausstehend</value></data>
   <data name="Links" xml:space="preserve"><value>Video- oder Playlistlinks</value></data>
-  <data name="PasteLinks" xml:space="preserve"><value>Einen oder mehrere YouTube-Links einfügen</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>Einen oder mehrere YouTube- oder TikTok-Links einfügen</value></data>
   <data name="ChooseItems" xml:space="preserve"><value>Auswahl bearbeiten</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Alle auswählen</value></data>
   <data name="SelectNone" xml:space="preserve"><value>Auswahl aufheben</value></data>
@@ -109,4 +109,5 @@
   <data name="SizeNotChecked" xml:space="preserve"><value>Größe nicht geprüft</value></data>
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Für die ersten ausgewählten Dateien wurden keine Formate gefunden. Wähle andere Dateien für die Vorschau aus.</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>Für jede Datei wird die M4A-Bitrate angezeigt, die der gewählten am nächsten kommt.</value></data>
+  <data name="BatchSourceQuality" xml:space="preserve"><value>MP4- und M4A-Dateien von TikTok behalten ihre ursprüngliche Qualität.</value></data>
 </root>

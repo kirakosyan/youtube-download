@@ -9,6 +9,7 @@ public abstract partial class MediaDownloader
     private readonly YoutubeClient client;
     private readonly string? processor;
     private readonly MediaKind kind;
+    internal TikTokClient TikTok { get; init; } = TikTokClient.Shared;
 
     protected MediaDownloader(MediaKind kind, string? ffmpegPath)
     {
@@ -33,6 +34,8 @@ public abstract partial class MediaDownloader
 
     public async Task<MediaDetails> InspectAsync(string link, CancellationToken cancellationToken = default)
     {
+        if (TikTokLink.Parse(link) is { } post)
+            return await TikTok.InspectAsync(post, kind, CanProcess, cancellationToken).ConfigureAwait(false);
         var id = YouTubeLink.GetVideoId(link);
         var metadata = PublicVideoMetadata.GetAsync(MetadataHttp, id, GetWatchMetadataAsync, cancellationToken);
         var streams = client.Videos.Streams.GetManifestAsync(id, cancellationToken).AsTask();
@@ -71,7 +74,7 @@ public abstract partial class MediaDownloader
         if (!destination.CanWrite) throw new ArgumentException("A writable stream is required.", nameof(destination));
         if (!option.RequiresProcessing)
         {
-            await client.Videos.Streams.CopyToAsync(option.Source, destination, progress, cancellationToken).ConfigureAwait(false);
+            await CopySourceAsync(option, destination, progress, cancellationToken).ConfigureAwait(false);
             return;
         }
         var path = Path.Combine(Path.GetTempPath(), $"streamnest-{Guid.NewGuid():N}.{option.Extension}");
@@ -95,24 +98,35 @@ public abstract partial class MediaDownloader
     {
         if (!option.RequiresProcessing)
         {
-            await client.Videos.Streams.DownloadAsync(option.Source, path, progress, ct).ConfigureAwait(false);
+            await using var output = File.Create(path);
+            await CopySourceAsync(option, output, progress, ct).ConfigureAwait(false);
             return;
         }
 
         var dir = Directory.CreateTempSubdirectory("streamnest-");
         try
         {
-            var first = Path.Combine(dir.FullName, "source." + option.Source.Container.Name);
+            var first = Path.Combine(dir.FullName, "source." + (option.Source?.Container.Name ?? "mp4"));
             var second = option.Soundtrack is null ? null : Path.Combine(dir.FullName, "sound." + option.Soundtrack.Container.Name);
-            var total = (double)option.Source.Size.Bytes + (option.Soundtrack?.Size.Bytes ?? 0);
-            var share = total > 0 ? 0.9 * option.Source.Size.Bytes / total : 0.45;
-            await client.Videos.Streams.DownloadAsync(option.Source, first, new ScaledProgress(progress, 0, share), ct).ConfigureAwait(false);
+            var sourceSize = option.SourceBytes.GetValueOrDefault();
+            var total = (double)sourceSize + (option.Soundtrack?.Size.Bytes ?? 0);
+            var share = second is null ? 0.9 : total > 0 ? 0.9 * sourceSize / total : 0.45;
+            await using (var output = File.Create(first))
+                await CopySourceAsync(option, output, new ScaledProgress(progress, 0, share), ct).ConfigureAwait(false);
             if (second is not null)
                 await client.Videos.Streams.DownloadAsync(option.Soundtrack!, second, new ScaledProgress(progress, share, 0.9 - share), ct).ConfigureAwait(false);
-            await MediaProcessor.RunAsync(processor!, first, second, path, option.Mp3Kbps, ct).ConfigureAwait(false);
+            await MediaProcessor.RunAsync(processor!, first, second, path, option.AudioKbps, ct).ConfigureAwait(false);
             progress?.Report(1);
         }
         finally { dir.Delete(true); }
+    }
+
+    private async Task CopySourceAsync(DownloadOption option, Stream output, IProgress<double>? progress, CancellationToken ct)
+    {
+        if (option.TikTokSource is { } media)
+            await TikTok.CopyVideoAsync(media, output, progress, ct).ConfigureAwait(false);
+        else
+            await client.Videos.Streams.CopyToAsync(option.Source!, output, progress, ct).ConfigureAwait(false);
     }
 
     private sealed class ScaledProgress(IProgress<double>? target, double start, double span) : IProgress<double>

@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="Language" xml:space="preserve"><value>Bahasa</value></data>
-  <data name="Heading" xml:space="preserve"><value>Unduh dari YouTube</value></data>
+  <data name="Heading" xml:space="preserve"><value>Unduh dari YouTube dan TikTok</value></data>
   <data name="Link" xml:space="preserve"><value>Tautan video</value></data>
   <data name="Inspect" xml:space="preserve"><value>Periksa tautan</value></data>
   <data name="Video" xml:space="preserve"><value>Video</value></data>
@@ -27,7 +27,7 @@
   <data name="UpgradePrice" xml:space="preserve"><value>Aktifkan unduhan tanpa batas · {0}/bulan</value></data>
   <data name="Inspecting" xml:space="preserve"><value>Memeriksa format yang tersedia…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>Tidak ada format yang cocok untuk video ini.</value></data>
-  <data name="BadLink" xml:space="preserve"><value>Tempel tautan video YouTube atau Shorts.</value></data>
+  <data name="BadLink" xml:space="preserve"><value>Tempel tautan video YouTube atau TikTok, atau tautan playlist YouTube.</value></data>
   <data name="Cancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
   <data name="InspectError" xml:space="preserve"><value>Video gagal dimuat. Periksa tautan dan koneksi, lalu coba lagi.</value></data>
   <data name="FolderError" xml:space="preserve"><value>Pemilih folder tidak dapat dibuka.</value></data>
@@ -75,7 +75,7 @@
   <data name="FileMissing" xml:space="preserve"><value>File dipindahkan atau dihapus</value></data>
   <data name="Pending" xml:space="preserve"><value>Menunggu unduhan</value></data>
   <data name="Links" xml:space="preserve"><value>Tautan video atau playlist</value></data>
-  <data name="PasteLinks" xml:space="preserve"><value>Tempel satu atau beberapa tautan YouTube</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>Tempel satu atau beberapa tautan YouTube atau TikTok</value></data>
   <data name="ChooseItems" xml:space="preserve"><value>Pilih item</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Pilih semua</value></data>
   <data name="SelectNone" xml:space="preserve"><value>Batalkan semua pilihan</value></data>
@@ -109,4 +109,5 @@
   <data name="SizeNotChecked" xml:space="preserve"><value>Ukuran belum diperiksa</value></data>
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Format tidak ditemukan untuk file-file pertama yang dipilih. Pilih file lain untuk melihat pratinjau.</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>Setiap file menampilkan bitrate M4A yang paling mendekati pilihan Anda.</value></data>
+  <data name="BatchSourceQuality" xml:space="preserve"><value>File MP4 dan M4A dari TikTok tetap menggunakan kualitas asli.</value></data>
 </root>
