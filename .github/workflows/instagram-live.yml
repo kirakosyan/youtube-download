@@ -1,0 +1,19 @@
+name: Public Instagram Reel download
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 9 * * 2'
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test tests/StreamNest.Tests/StreamNest.Tests.csproj -c Release --filter FullyQualifiedName~PublicNasaReelDownloadsVideoAndBothAudioFormats
+        env:
+          STREAMNEST_INSTAGRAM_LIVE_TESTS: '1'

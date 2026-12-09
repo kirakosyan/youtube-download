@@ -6,6 +6,39 @@ namespace StreamNest.Tests;
 
 public sealed class AllowanceTests
 {
+    [Fact]
+    public async Task CommittedDownloadSurvivesFinalUsageWriteFailureAndSpendsOneCredit()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var output = Path.Combine(dir.FullName, "saved.mp4");
+            var blocked = Path.Combine(dir.FullName, "usage.json.tmp");
+            var meter = new FreeAllowance(dir.FullName);
+            var history = new DownloadHistory(dir.FullName);
+            var job = new DownloadJob(Guid.NewGuid(), DateTimeOffset.Now, "link", "Reel",
+                new(StreamNest.Core.MediaKind.Video, "mp4", "MP4", null, null, false), dir.FullName,
+                State: JobState.Saving, Path: output);
+            history.Write(job);
+            Assert.True(await meter.TrySaveAsync(output, async () =>
+            {
+                await File.WriteAllTextAsync(output, "saved");
+                Directory.CreateDirectory(blocked);
+            }));
+            history.Write(job with { State = JobState.Saved });
+            Assert.Equal("saved", await File.ReadAllTextAsync(output));
+            Assert.True(new DownloadHistory(dir.FullName).AlreadyCompleted(job.Id));
+            Assert.Equal(output, Assert.Single(history.Read()).Path);
+            Assert.Equal(4, new FreeAllowance(dir.FullName).GetStatus().Remaining);
+            Directory.Delete(blocked);
+            var next = Path.Combine(dir.FullName, "next.mp4");
+            Assert.True(await new FreeAllowance(dir.FullName).TrySaveAsync(next, () => File.WriteAllTextAsync(next, "saved")));
+            File.Delete(output);
+            Assert.Equal(3, new FreeAllowance(dir.FullName).GetStatus().Remaining);
+        }
+        finally { dir.Delete(true); }
+    }
+
     private sealed class TestClock(DateTimeOffset now, TimeZoneInfo? zone = null) : TimeProvider
     {
         public DateTimeOffset Now { get; set; } = now;

@@ -16,6 +16,7 @@ public partial class MainPage
     private CancellationTokenSource? batchInspection;
     private List<QueueRow> previewScope = [];
     private int selectedCount;
+    private bool instagramRateLimited;
     private string? m4aTargetQuality;
     private static string F(string key, params object[] values) => string.Format(Strings.Culture, T(key), values);
 
@@ -94,7 +95,7 @@ public partial class MainPage
             StartBatchInspection(previewScope.Skip(index + 1));
             return;
         }
-        SetNotice(selectedCount > previewScope.Count ? "ChooseOtherPreviewItems" : "NoFormats", true);
+        SetNotice(selectedCount > previewScope.Count || (instagramRateLimited && selectedCount > 1) ? "ChooseOtherPreviewItems" : "NoFormats", true);
     }
 
     private void RefreshSelection()
@@ -109,8 +110,11 @@ public partial class MainPage
 
     private async Task InspectRowAsync(QueueRow row, CancellationToken ct, bool tolerateFailure)
     {
+        if (tolerateFailure && instagramRateLimited && row.IsInstagram) return;
         MediaDetails? media;
         try { media = await Downloader.InspectDetailsAsync(row.Url, ct); }
+        catch (HttpRequestException ex) when (tolerateFailure && !ct.IsCancellationRequested && row.IsInstagram &&
+            ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests) { instagramRateLimited = true; media = null; }
         catch (Exception) when (tolerateFailure) { media = null; }
         ct.ThrowIfCancellationRequested();
         row.SetMedia(media);

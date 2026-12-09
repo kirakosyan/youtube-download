@@ -8,6 +8,8 @@ namespace StreamNest.App;
 public sealed class QueueRow(DownloadLink link) : INotifyPropertyChanged
 {
     public string Url => link.Url;
+    internal bool IsInstagram => Url.StartsWith("https://www.instagram.com/", StringComparison.Ordinal);
+    internal bool IsRateLimited => link.IsRateLimited;
     public string Title => Media?.Title ?? link.Title;
     internal Guid? UnfinishedJob { get; set; }
     internal MediaDetails? Media { get; private set; }

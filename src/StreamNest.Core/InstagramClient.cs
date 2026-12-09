@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
@@ -6,7 +7,7 @@ namespace StreamNest.Core;
 internal sealed class InstagramClient(HttpClient http) : PublicVideoClient(http, ["cdninstagram.com", "fbcdn.net"])
 {
     public static InstagramClient Shared { get; } = new(CreateHttpClient("StreamNest", useCookies: false));
-    private sealed record Post(string Title, string Author, TimeSpan? Duration, MediaAsset? Video, Uri? Cover);
+    private sealed record Post(string Title, string Caption, string Author, TimeSpan? Duration, MediaAsset? Video, Uri? Cover);
     private readonly RecentPostCache<Post> recentPosts = new();
 
     public async Task<InstagramLink> ResolveAsync(InstagramLink link, CancellationToken ct)
@@ -15,6 +16,7 @@ internal sealed class InstagramClient(HttpClient http) : PublicVideoClient(http,
         {
             if (i == 5) throw new IOException("Too many Instagram share link redirects.");
             using var response = await Http.GetAsync(link.Page, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            if ((int)response.StatusCode >= 400) response.EnsureSuccessStatusCode();
             link = Redirect(response, link.Page) is { Scheme: "https" } target && InstagramLink.Parse(target.AbsoluteUri) is { } next
                 ? next : throw new IOException("The Instagram share link did not lead to a public Reel.");
         }
@@ -36,8 +38,8 @@ internal sealed class InstagramClient(HttpClient http) : PublicVideoClient(http,
         return new(post.Title, post.Author, options)
         {
             Cover = post.Cover, Duration = post.Duration,
-            SuggestedFileNameStem = FileNameStem(post.Title, $"Instagram {link.Shortcode}"),
-            Chapters = VideoChapters.FromDescription(post.Title, post.Duration)
+            SuggestedFileNameStem = post.Title,
+            Chapters = VideoChapters.FromDescription(post.Caption, post.Duration)
         };
     }
 
@@ -61,7 +63,9 @@ internal sealed class InstagramClient(HttpClient http) : PublicVideoClient(http,
             }
             response.EnsureSuccessStatusCode();
             var page = await ReadPageAsync(response.Content, ct).ConfigureAwait(false);
-            var post = ParsePost(page, code, uri);
+            Post post;
+            try { post = ParsePost(page, code, uri); }
+            catch (JsonException ex) { throw new IOException("Instagram returned malformed public player data.", ex); }
             recentPosts.Store(code, post);
             return post;
         }
@@ -98,11 +102,22 @@ internal sealed class InstagramClient(HttpClient http) : PublicVideoClient(http,
             var duration = Property(reel, "video_duration");
             var seconds = duration.ValueKind == JsonValueKind.Number && duration.TryGetDouble(out var n) ? n : 0;
             var media = Property(reel, "can_download").ValueKind == JsonValueKind.False ? null : Asset(reel, "video_url", embed);
-            return new(string.IsNullOrWhiteSpace(caption) ? $"Instagram {code}" : caption, Text(owner, "username") ?? "",
+            return new(DisplayTitle(caption, code), caption ?? "", Text(owner, "username") ?? "",
                 seconds > 0 && seconds < TimeSpan.MaxValue.TotalSeconds ? TimeSpan.FromSeconds(seconds) : null,
                 media, Asset(reel, "display_url", embed)?.Url);
         }
         throw new IOException("Instagram did not expose this Reel to its signed-out player.");
+    }
+
+    private static string DisplayTitle(string? caption, string code)
+    {
+        var firstLine = (caption ?? "").AsSpan().Trim();
+        var newline = firstLine.IndexOfAny('\r', '\n');
+        if (newline >= 0) firstLine = firstLine[..newline];
+        var title = FileNameStem(firstLine.TrimEnd().ToString(), $"Instagram {code}");
+        if (title.Length <= 100) return title;
+        var characters = StringInfo.ParseCombiningCharacters(title);
+        return characters.Length > 100 ? title[..characters[100]].TrimEnd() : title;
     }
 
     private static JsonElement Property(JsonElement obj, string key) =>

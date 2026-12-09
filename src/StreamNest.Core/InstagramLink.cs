@@ -14,9 +14,9 @@ internal sealed record InstagramLink(Uri Page, string? Shortcode)
         var parts = uri.AbsolutePath.Trim('/').Split('/');
         var code = parts[^1];
         if (code.Length is < 1 or > 64 || !code.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_')) return null;
-        if (parts is ["share", "reel", _])
-            return new(new Uri($"https://www.instagram.com/share/reel/{code}/"), null);
-        if (parts is ["reel" or "reels", _] || parts is [var user, "reel" or "reels", _] &&
+        if (parts is ["share", _] or ["share", "reel" or "p", _])
+            return new(new Uri($"https://www.instagram.com/{string.Join('/', parts)}/"), null);
+        if (parts is ["reel" or "reels" or "p", _] || parts is [var user, "reel" or "reels" or "p", _] &&
             user.Length > 0 && user.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_'))
             return new(new Uri($"https://www.instagram.com/reel/{code}/"), code);
         return null;

@@ -22,8 +22,11 @@ public sealed class InstagramTests
     [InlineData("instagram.com/nasajohnson/reel/" + Code, Page)]
     [InlineData("https://www.instagram.com/reels/" + Code, Page)]
     [InlineData("https://www.instagram.com/share/reel/ABC123/?igsh=x", "https://www.instagram.com/share/reel/ABC123/")]
+    [InlineData("https://instagram.com/share/ABC123/?igsh=x", "https://www.instagram.com/share/ABC123/")]
+    [InlineData("https://instagram.com/share/p/ABC123/?igsh=x", "https://www.instagram.com/share/p/ABC123/")]
     [InlineData("https://instagram.com/reels/audio/123/", null)]
-    [InlineData("https://www.instagram.com/p/" + Code, null)]
+    [InlineData("https://www.instagram.com/p/" + Code, Page)]
+    [InlineData("https://www.instagram.com/nasajohnson/p/" + Code, Page)]
     [InlineData("https://www.instagram.com/nasajohnson/", null)]
     [InlineData("https://instagram.com.evil.test/reel/" + Code, null)]
     [InlineData("https://user@instagram.com/reel/" + Code, null)]
@@ -56,7 +59,7 @@ public sealed class InstagramTests
         await foreach (var item in new DownloadLinks { Instagram = provider }.ExpandAsync(share + " " + Page)) queue.Add(item);
         var entry = Assert.Single(queue);
         Assert.Equal(Page, entry.Url);
-        Assert.Equal(Title, entry.Title);
+        Assert.Equal("More \"power\" 🔋", entry.Title);
         Assert.Equal(TimeSpan.FromSeconds(2.75), entry.Duration);
         var video = new VideoDownloader { Instagram = provider };
         var details = await video.InspectDetailsAsync(entry.Url);
@@ -89,7 +92,53 @@ public sealed class InstagramTests
             "login" => new(HttpStatusCode.Found) { Headers = { Location = new Uri("https://www.instagram.com/accounts/login/") } },
             _ => Html(scenario)
         }));
-        await Assert.ThrowsAsync<IOException>(() => new VideoDownloader { Instagram = new(http) }.InspectAsync(Page));
+        await Assert.ThrowsAsync<IOException>(() => new VideoDownloader { Instagram = new(http) }.InspectAsync("https://instagram.com/p/" + Code));
+    }
+
+    [Theory]
+    [InlineData("\r\n  A short title #science #space\r\n0:00 Intro\n0:01 Demo", "A short title")]
+    [InlineData("#science #space\n0:00 Intro\n0:01 Demo", "Instagram " + Code)]
+    public async Task DisplayTitleIsSeparateFromChapterText(string caption, string expected)
+    {
+        using var http = new HttpClient(new Handler(_ => Html("no-media", caption)));
+        var details = await new VideoDownloader { Instagram = new(http) }.InspectDetailsAsync(Page);
+        Assert.Equal(expected, details.Title);
+        Assert.Equal(expected, details.SuggestedFileNameStem);
+        Assert.Equal(["Intro", "Demo"], details.Chapters.Select(c => c.Title));
+    }
+
+    [Fact]
+    public async Task TitleLimitPreservesWholeCharacters()
+    {
+        var expected = new string('x', 99) + "👩‍🚀";
+        using var http = new HttpClient(new Handler(_ => Html("no-media", expected + " more")));
+        var details = await new VideoDownloader { Instagram = new(http) }.InspectDetailsAsync(Page);
+        Assert.Equal(expected, details.Title);
+    }
+
+    [Theory]
+    [InlineData("{\"contextJSON\":\"unterminated")]
+    [InlineData("{\"contextJSON\":\"{broken\"}")]
+    public async Task MalformedPlayerDataReportsAnIoError(string html)
+    {
+        using var http = new HttpClient(new Handler(_ => new(HttpStatusCode.OK) { Content = new StringContent(html) }));
+        var error = await Assert.ThrowsAsync<IOException>(() => new VideoDownloader { Instagram = new(http) }.InspectAsync(Page));
+        Assert.IsAssignableFrom<JsonException>(error.InnerException);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, 25)]
+    [InlineData(HttpStatusCode.TooManyRequests, 1)]
+    public async Task LimitedMetadataRequestsPreserveEveryBatchRow(HttpStatusCode status, int expectedRequests)
+    {
+        var requests = 0;
+        using var http = new HttpClient(new Handler(_ => { requests++; return new(status); }));
+        var urls = Enumerable.Range(0, 30).Select(i => $"https://www.instagram.com/reel/code{i}/").ToArray();
+        var rows = new List<DownloadLink>();
+        await foreach (var row in new DownloadLinks { Instagram = new(http) }.ExpandAsync(string.Join(' ', urls)))
+            rows.Add(row);
+        Assert.Equal(urls, rows.Select(row => row.Url));
+        Assert.Equal(expectedRequests, requests);
     }
 
     [Theory]
@@ -102,6 +151,36 @@ public sealed class InstagramTests
         var provider = new InstagramClient(http);
         foreach (var kind in new[] { MediaKind.Audio, MediaKind.Video })
             Assert.Empty((await provider.InspectAsync(InstagramLink.Parse(Page)!, kind, true, default)).Options);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RateLimitOnShareOrEmbedStopsBothKindsOfAutomaticRequest(bool onEmbed)
+    {
+        var requests = new List<string>();
+        var retrying = false;
+        using var http = new HttpClient(new Handler(r =>
+        {
+            var url = r.RequestUri!.AbsoluteUri;
+            requests.Add(url);
+            if (url.Contains("/share/") && (retrying || onEmbed))
+                return new(HttpStatusCode.Found) { Headers = { Location = new Uri(Page) } };
+            return retrying ? Html("no-media") : new(HttpStatusCode.TooManyRequests);
+        }));
+        var shares = Enumerable.Range(0, 40).Select(i => $"https://www.instagram.com/share/reel/s{i}/").ToArray();
+        var inputs = shares.Append("https://www.instagram.com/reel/other/").ToArray();
+        var provider = new InstagramClient(http);
+        var rows = new List<DownloadLink>();
+        await foreach (var row in new DownloadLinks { Instagram = provider }.ExpandAsync(string.Join(' ', inputs)))
+            rows.Add(row);
+        Assert.Equal(onEmbed ? [shares[0], Embed] : new[] { shares[0] }, requests);
+        Assert.Equal(inputs.Skip(1).Prepend(onEmbed ? Page : shares[0]), rows.Select(row => row.Url));
+        Assert.All(rows, row => Assert.True(row.IsRateLimited));
+        retrying = true;
+        var post = await new VideoDownloader { Instagram = provider }.InspectDetailsAsync(rows[1].Url);
+        Assert.Equal("NASA", post.Author);
+        Assert.Equal(new[] { shares[1], Embed }, requests.TakeLast(2));
     }
 
     [InstagramLiveFact]
@@ -139,12 +218,12 @@ public sealed class InstagramTests
         finally { dir.Delete(true); }
     }
 
-    private static HttpResponseMessage Html(string scenario = "")
+    private static HttpResponseMessage Html(string scenario = "", string caption = Title)
     {
         var reel = new { shortcode = scenario == "other-media" ? "wrong" : Code, product_type = "clips", is_video = scenario != "photo",
             can_download = scenario != "disabled", video_duration = 2.75, owner = new { username = "NASA", is_private = scenario == "private" },
             video_url = scenario == "wrong-cdn" ? "https://cdninstagram.com.evil.test/clip" : scenario == "no-media" ? null : Media,
-            edge_media_to_caption = new { edges = new[] { new { node = new { text = Title } } } } };
+            edge_media_to_caption = new { edges = new[] { new { node = new { text = caption } } } } };
         var payload = JsonSerializer.Serialize(new { context = new { shortcode = scenario == "other-code" ? "wrong" : Code,
             copyright_blocked = scenario == "blocked" }, gql_data = new { shortcode_media = reel } });
         return new(HttpStatusCode.OK) { Content = new StringContent("<script>start(" +

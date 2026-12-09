@@ -53,7 +53,10 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
         Write(new(used, newFile, state.Month));
         try { await save(); }
         catch { Write(new(used, Month: state.Month)); throw; }
-        Write(new(used + 1, Month: state.Month));
+        // The media is committed. If finalization fails, the pending record already
+        // accounts for the file and the next reservation rolls it into Used.
+        try { Write(new(used + 1, Month: state.Month)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         return true;
     }
 
