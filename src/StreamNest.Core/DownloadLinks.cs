@@ -15,6 +15,7 @@ public sealed class DownloadLinks
     private readonly YoutubeClient client = new();
     private static readonly HttpClient MetadataHttp = new();
     internal TikTokClient TikTok { get; init; } = TikTokClient.Shared;
+    internal InstagramClient Instagram { get; init; } = InstagramClient.Shared;
 
     public static string? GetPlaylistId(string input, bool includeVideoPlaylist = false)
     {
@@ -56,6 +57,20 @@ public sealed class DownloadLinks
                 if (links.Length > 1 && post.VideoId is not null)
                 {
                     try { entry = await TikTok.ReadLinkAsync(post, cancellationToken).ConfigureAwait(false); }
+                    catch (Exception) when (!cancellationToken.IsCancellationRequested) { /* Keep the link selectable. */ }
+                }
+                yield return entry;
+            }
+            else if (InstagramLink.Parse(link) is { } reel)
+            {
+                try { reel = await Instagram.ResolveAsync(reel, cancellationToken).ConfigureAwait(false); }
+                catch (Exception) when (links.Length > 1 && !cancellationToken.IsCancellationRequested)
+                { /* An unavailable share link can be retried without losing the rest of the batch. */ }
+                if (!seen.Add("instagram:" + (reel.Shortcode ?? reel.Page.AbsoluteUri))) continue;
+                var entry = new DownloadLink(reel.Page.AbsoluteUri, reel.Page.AbsoluteUri);
+                if (links.Length > 1 && reel.Shortcode is not null)
+                {
+                    try { entry = await Instagram.ReadLinkAsync(reel, cancellationToken).ConfigureAwait(false); }
                     catch (Exception) when (!cancellationToken.IsCancellationRequested) { /* Keep the link selectable. */ }
                 }
                 yield return entry;

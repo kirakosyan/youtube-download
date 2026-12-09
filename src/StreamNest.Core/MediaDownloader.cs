@@ -11,6 +11,8 @@ public abstract partial class MediaDownloader
     private readonly MediaKind kind;
     internal TikTokClient TikTok { get; init; } = TikTokClient.Shared;
 
+    internal InstagramClient Instagram { get; init; } = InstagramClient.Shared;
+
     protected MediaDownloader(MediaKind kind, string? ffmpegPath)
     {
         this.kind = kind;
@@ -36,6 +38,8 @@ public abstract partial class MediaDownloader
     {
         if (TikTokLink.Parse(link) is { } post)
             return await TikTok.InspectAsync(post, kind, CanProcess, cancellationToken).ConfigureAwait(false);
+        if (InstagramLink.Parse(link) is { } reel)
+            return await Instagram.InspectAsync(reel, kind, CanProcess, cancellationToken).ConfigureAwait(false);
         var id = YouTubeLink.GetVideoId(link);
         var metadata = PublicVideoMetadata.GetAsync(MetadataHttp, id, GetWatchMetadataAsync, cancellationToken);
         var streams = client.Videos.Streams.GetManifestAsync(id, cancellationToken).AsTask();
@@ -123,8 +127,8 @@ public abstract partial class MediaDownloader
 
     private async Task CopySourceAsync(DownloadOption option, Stream output, IProgress<double>? progress, CancellationToken ct)
     {
-        if (option.TikTokSource is { } media)
-            await TikTok.CopyVideoAsync(media, output, progress, ct).ConfigureAwait(false);
+        if (option.WebSource is { } media)
+            await media.Client.CopyVideoAsync(media, output, progress, ct).ConfigureAwait(false);
         else
             await client.Videos.Streams.CopyToAsync(option.Source!, output, progress, ct).ConfigureAwait(false);
     }

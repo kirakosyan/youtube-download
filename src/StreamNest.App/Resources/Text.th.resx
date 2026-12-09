@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="Language" xml:space="preserve"><value>ภาษา</value></data>
-  <data name="Heading" xml:space="preserve"><value>ดาวน์โหลดจาก YouTube และ TikTok</value></data>
+  <data name="Heading" xml:space="preserve"><value>ดาวน์โหลดจาก YouTube, TikTok และ Instagram</value></data>
   <data name="Link" xml:space="preserve"><value>ลิงก์วิดีโอ</value></data>
   <data name="Inspect" xml:space="preserve"><value>ตรวจสอบลิงก์</value></data>
   <data name="Video" xml:space="preserve"><value>วิดีโอ</value></data>
@@ -27,7 +27,7 @@
   <data name="UpgradePrice" xml:space="preserve"><value>ปลดล็อกการดาวน์โหลดไม่จำกัด · {0}/เดือน</value></data>
   <data name="Inspecting" xml:space="preserve"><value>กำลังตรวจสอบรูปแบบ…</value></data>
   <data name="NoFormats" xml:space="preserve"><value>ไม่มีรูปแบบที่รองรับสำหรับวิดีโอนี้</value></data>
-  <data name="BadLink" xml:space="preserve"><value>วางลิงก์วิดีโอ YouTube หรือ TikTok หรือลิงก์เพลย์ลิสต์ YouTube</value></data>
+  <data name="BadLink" xml:space="preserve"><value>วางลิงก์วิดีโอ YouTube หรือ TikTok ลิงก์ Instagram Reel หรือลิงก์เพลย์ลิสต์ YouTube</value></data>
   <data name="Cancelled" xml:space="preserve"><value>ยกเลิกแล้ว</value></data>
   <data name="InspectError" xml:space="preserve"><value>โหลดวิดีโอไม่ได้ โปรดตรวจสอบลิงก์และการเชื่อมต่อแล้วลองอีกครั้ง</value></data>
   <data name="FolderError" xml:space="preserve"><value>เปิดตัวเลือกโฟลเดอร์ไม่ได้</value></data>
@@ -75,7 +75,7 @@
   <data name="FileMissing" xml:space="preserve"><value>ไฟล์ถูกย้ายหรือลบแล้ว</value></data>
   <data name="Pending" xml:space="preserve"><value>รอดาวน์โหลด</value></data>
   <data name="Links" xml:space="preserve"><value>ลิงก์วิดีโอหรือเพลย์ลิสต์</value></data>
-  <data name="PasteLinks" xml:space="preserve"><value>วางลิงก์ YouTube หรือ TikTok อย่างน้อยหนึ่งลิงก์</value></data>
+  <data name="PasteLinks" xml:space="preserve"><value>วางลิงก์ YouTube, TikTok หรือ Instagram Reel</value></data>
   <data name="ChooseItems" xml:space="preserve"><value>เลือกรายการ</value></data>
   <data name="SelectAll" xml:space="preserve"><value>เลือกทั้งหมด</value></data>
   <data name="SelectNone" xml:space="preserve"><value>ยกเลิกการเลือกทั้งหมด</value></data>
@@ -109,5 +109,5 @@
   <data name="SizeNotChecked" xml:space="preserve"><value>ยังไม่ได้ตรวจสอบขนาด</value></data>
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>ไม่พบรูปแบบสำหรับไฟล์แรก ๆ ที่เลือก โปรดเลือกไฟล์อื่นเพื่อดูตัวอย่าง</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>แต่ละไฟล์จะแสดงบิตเรต M4A ที่ใกล้เคียงกับค่าที่เลือกที่สุด</value></data>
-  <data name="BatchSourceQuality" xml:space="preserve"><value>ไฟล์ MP4 และ M4A จาก TikTok จะคงคุณภาพต้นฉบับไว้</value></data>
+  <data name="BatchSourceQuality" xml:space="preserve"><value>ไฟล์ MP4 และ M4A จาก TikTok และ Instagram จะคงคุณภาพต้นฉบับไว้</value></data>
 </root>
