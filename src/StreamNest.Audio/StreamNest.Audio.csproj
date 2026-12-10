@@ -6,7 +6,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="../../README.md" Pack="true" PackagePath="/"/>
+    <None Include="README.md" Pack="true" PackagePath="/"/>
     <ProjectReference Include="../StreamNest.Core/StreamNest.Core.csproj" />
   </ItemGroup>
 </Project>
