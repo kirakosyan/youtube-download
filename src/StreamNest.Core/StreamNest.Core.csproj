@@ -2,12 +2,12 @@
   <PropertyGroup>
     <TargetFrameworks>net8.0;net8.0-windows10.0.19041.0</TargetFrameworks>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Description>Shared download models and file processing for StreamNest.</Description>
+    <Description>Expand YouTube playlists and public video links into a download queue. Provides the shared media types for StreamNest.Audio and StreamNest.Video.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="StreamNest.Tests" />
-    <None Include="../../README.md" Pack="true" PackagePath="/"/>
+    <None Include="README.md" Pack="true" PackagePath="/"/>
     <PackageReference Include="YoutubeExplode" Version="6.6.4" />
     <PackageReference Include="FFmpegDotNet._AutoGen" Version="9.0.1" Condition="'$(TargetFramework)' == 'net8.0-windows10.0.19041.0'" />
     <PackageReference Include="FFmpegDotNet.bin.winx64" Version="9.0.2.1" Condition="'$(TargetFramework)' == 'net8.0-windows10.0.19041.0'" />
