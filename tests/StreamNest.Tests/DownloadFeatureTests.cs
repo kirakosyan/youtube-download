@@ -139,7 +139,7 @@ public class DownloadFeatureTests
     }
 
     [Fact]
-    public void HistorySurvivesRestartAndClearingPreservesFilesAndActiveJobs()
+    public async Task HistorySurvivesRestartAndClearingPreservesFilesAndActiveJobs()
     {
         var dir = Directory.CreateTempSubdirectory();
         try
@@ -156,6 +156,8 @@ public class DownloadFeatureTests
                 store.Clear(store.Read());
                 Assert.False(Assert.Single(store.Read()).Completed);
                 File.WriteAllText(path, "complete");
+                Assert.False(store.AlreadyCompleted(job.Id));
+                store.Write(job with { Receipt = await FileReceipt.CaptureAsync(path) });
             }
             var reopened = new DownloadHistory(dir.FullName);
             var completed = Assert.Single(reopened.Read());

@@ -34,6 +34,12 @@ public abstract partial class MediaDownloader
         return (defaults.Count > 0 ? defaults : tracks).OrderByDescending(s => s.Bitrate.BitsPerSecond);
     }
 
+    internal void InvalidatePreview(string link)
+    {
+        if (TikTokLink.Parse(link)?.VideoId is { } videoId) TikTok.Invalidate(videoId);
+        if (InstagramLink.Parse(link)?.Shortcode is { } shortcode) Instagram.Invalidate(shortcode);
+    }
+
     public async Task<MediaDetails> InspectAsync(string link, CancellationToken cancellationToken = default)
     {
         if (TikTokLink.Parse(link) is { } post)

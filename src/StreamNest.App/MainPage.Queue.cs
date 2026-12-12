@@ -6,7 +6,7 @@ namespace StreamNest.App;
 public partial class MainPage
 {
     private readonly DownloadLinks links = new();
-    private readonly DownloadHistory history = new(FileSystem.AppDataDirectory);
+    private readonly DownloadHistory history = new(AppState.Directory);
     private readonly List<QueueRow> rows = [];
     private DownloadJob? retryJob;
     private QueueRow? previewRow;
@@ -18,9 +18,18 @@ public partial class MainPage
     private int selectedCount;
     private bool instagramRateLimited;
     private string? m4aTargetQuality;
-    private static string F(string key, params object[] values) => string.Format(Strings.Culture, T(key), values);
+    private List<string> qualityValues = [];
+    private string? QualityValue => qualityValues.ElementAtOrDefault(Qualities.SelectedIndex);
+    private static string F(string key, params object[] values) => string.Format(Strings.Regional, T(key), values);
 
-    private string SelectionSummary() => FormatSelection(rows.Count(r => r.Selected), allowance.GetStatus().Remaining);
+    private string SelectionSummary()
+    {
+        var estimate = BatchEstimate.For(rows);
+        var count = FormatSelection(estimate.Count, allowance.GetStatus().Remaining);
+        if (estimate.KnownSizes == 0) return count;
+        return count + "  ·  " + (estimate.KnownSizes == estimate.Count ? F("BatchSize", FormatSize(estimate.Bytes)) :
+            F("PartialSize", FormatSize(estimate.Bytes), estimate.KnownSizes, estimate.Count));
+    }
 
     private string FormatSelection(int count, int? remaining) =>
         subscription.Active || remaining is not int left
@@ -43,21 +52,26 @@ public partial class MainPage
     private async void ChooseItemsClicked(object? sender, EventArgs e)
     {
         if (operation is not null || Navigation.ModalStack.Count > 0) return;
-        var page = new SelectionPage(rows, SelectionSummary);
+        StopBatchInspection();
+        using var lookup = new CancellationTokenSource();
+        operation = lookup;
+        UpdateControls();
+        try
+        {
+            var saved = await Task.Run(() => history.Read().Where(j => j.Settings.Kind == kind && j.Completed && File.Exists(j.Path))
+                .Select(j => j.Url).ToHashSet());
+            foreach (var row in rows) row.PreviouslySaved = saved.Contains(row.Url);
+        }
+        catch (Exception) { SetNotice("HistoryError", true); }
+        finally { operation = null; UpdateControls(); }
+        if (lookup.IsCancellationRequested) { StartBatchInspection(); return; }
+        var page = new SelectionPage(rows, SelectionSummary, subscription.Active ? null : allowance.GetStatus().Remaining);
         page.Disappearing += async (_, _) =>
         {
             Rights.IsChecked = false;
             StopBatchInspection();
             RefreshSelection();
-            if (previewRow?.Selected != true)
-                await InspectSelectionAsync(SelectedSettings);
-            else
-            {
-                populating = true;
-                try { ListQualities(Qualities.SelectedItem as string); }
-                finally { populating = false; }
-                StartBatchInspection();
-            }
+            await InspectSelectionAsync(SelectedSettings);
             UpdateControls();
         };
         await Navigation.PushModalAsync(page);
@@ -69,8 +83,8 @@ public partial class MainPage
         operation = cts;
         UpdateControls();
         try { await LoadPreviewAsync(cts.Token, preferred); }
-        catch (OperationCanceledException) { SetNotice("Cancelled"); }
-        catch (Exception) { SetNotice("InspectError", true); }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested) { SetNotice("Cancelled"); }
+        catch (Exception ex) { SetNotice(TransferPolicy.ErrorKey(ex, "InspectError"), true); }
         finally { operation = null; UpdateControls(); }
     }
 
@@ -112,7 +126,16 @@ public partial class MainPage
     {
         if (tolerateFailure && instagramRateLimited && row.IsInstagram) return;
         MediaDetails? media;
-        try { media = await Downloader.InspectDetailsAsync(row.Url, ct); }
+        try
+        {
+            try { media = await Downloader.InspectDetailsAsync(row.Url, ct); }
+            catch (Exception ex) when (!ct.IsCancellationRequested && TransferPolicy.Transient(ex))
+            {
+                Downloader.InvalidatePreview(row.Url);
+                await Task.Delay(1200, ct);
+                media = await Downloader.InspectDetailsAsync(row.Url, ct);
+            }
+        }
         catch (HttpRequestException ex) when (tolerateFailure && !ct.IsCancellationRequested && row.IsInstagram &&
             ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests) { instagramRateLimited = true; media = null; }
         catch (Exception) when (tolerateFailure) { media = null; }
@@ -154,7 +177,14 @@ public partial class MainPage
                     PopulatePreview();
                     UpdateControls();
                 }
-                else UpdateSize(group);
+                else if (details is not null)
+                {
+                    var choice = SelectedSettings;
+                    if (choice is not null && choice.Format.Equals(choice.Quality, StringComparison.OrdinalIgnoreCase) &&
+                        !qualityExplicit) choice = choice with { Quality = "" };
+                    PopulatePreview(choice);
+                    UpdateControls();
+                }
             }
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested) { }
@@ -168,6 +198,7 @@ public partial class MainPage
     private void PopulatePreview(DownloadSettings? preferred = null)
     {
         if (details is null) return;
+        details = BatchEstimate.Combine(previewRow?.Media ?? details, rows);
         previewCulture = Strings.Culture.Name;
         populating = true;
         try
@@ -184,6 +215,17 @@ public partial class MainPage
             CaptionPicker.SelectedIndex = preferred?.CaptionCode is null ? 0 : 1 + details.Captions.ToList()
                 .FindIndex(x => x.Code == preferred.CaptionCode && x.IsAutomatic == preferred.AutomaticCaption);
             CaptionPanel.IsVisible = kind == MediaKind.Video && details.Captions.Count > 0;
+            Tracks.IsVisible = LanguagePanel.IsVisible || CaptionPanel.IsVisible;
+            Grid.SetColumn(CaptionPanel, LanguagePanel.IsVisible ? 1 : 0);
+            Grid.SetColumnSpan(CaptionPanel, LanguagePanel.IsVisible ? 1 : 2);
+            Grid.SetColumnSpan(LanguagePanel, CaptionPanel.IsVisible ? 1 : 2);
+            var cover = selectedCount == 1 ? details.Cover : null;
+            Artwork.IsVisible = cover is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true, UserInfo.Length: 0 } &&
+                (previewRow?.Provider != "YouTube" || cover.Host.EndsWith(".ytimg.com", StringComparison.Ordinal) ||
+                cover.Host is "img.youtube.com" or "ytimg.com");
+            if (!Artwork.IsVisible) Cover.Source = null;
+            else if ((Cover.Source as UriImageSource)?.Uri != cover)
+                Cover.Source = new UriImageSource { Uri = cover, CachingEnabled = false };
             SetFormats(preferred?.Format, preferred?.Quality);
             OptionsCard.IsVisible = true;
         }
@@ -198,7 +240,7 @@ public partial class MainPage
     private void SetFormats(string? preferredFormat, string? preferredQuality)
     {
         var formats = LanguageOptions.Select(o => o.Extension.ToUpperInvariant()).Distinct().ToList();
-        var preferred = preferredFormat ?? Preferences.Default.Get("format-" + kind, kind == MediaKind.Audio ? "M4A" : "MP4");
+        var preferred = preferredFormat ?? AppState.Get("format-" + kind, kind == MediaKind.Audio ? "M4A" : "MP4");
         Formats.ItemsSource = formats;
         Formats.SelectedItem = formats.FirstOrDefault(x => x.Equals(preferred, StringComparison.OrdinalIgnoreCase)) ?? formats.FirstOrDefault();
         ListQualities(preferredQuality);
@@ -208,7 +250,7 @@ public partial class MainPage
     {
         if (populating || details is null) return;
         populating = true;
-        try { SetFormats(Formats.SelectedItem as string, Qualities.SelectedItem as string); }
+        try { SetFormats(Formats.SelectedItem as string, QualityValue); }
         finally { populating = false; }
         UpdateControls();
     }
@@ -216,7 +258,7 @@ public partial class MainPage
     private void FormatChanged(object? sender, EventArgs e)
     {
         if (populating || Formats.SelectedItem is not string format) return;
-        Preferences.Default.Set("format-" + kind, format);
+        AppState.Set("format-" + kind, format);
         populating = true;
         try { ListQualities(null); }
         finally { populating = false; }
@@ -228,22 +270,28 @@ public partial class MainPage
         var format = Formats.SelectedItem as string;
         var options = LanguageOptions.Where(o => o.Extension.Equals(format, StringComparison.OrdinalIgnoreCase)).ToList();
         var isM4a = DownloadSettings.IsM4a(kind, format);
-        if (isM4a) preferred = m4aTargetQuality ?? preferred;
-        preferred ??= Preferences.Default.Get($"quality-{kind}-{format}", "");
+        if (isM4a && m4aTargetQuality is not null && !m4aTargetQuality.Equals("m4a", StringComparison.OrdinalIgnoreCase))
+            preferred = m4aTargetQuality;
+        preferred ??= AppState.Get($"quality-{kind}-{format}", "");
         var (choices, selected) = DownloadSettings.QualityChoices(options, kind, format ?? "", preferred, selectedCount > 1);
         // A single-file picker displays the actual track. Keep the target for later batch selections.
         if (isM4a && selected is not null)
             m4aTargetQuality = selectedCount > 1 || preferred.Length == 0 ? selected : preferred;
-        Qualities.ItemsSource = choices;
-        Qualities.SelectedItem = selected;
+        qualityValues = choices;
+        Qualities.ItemsSource = choices.Select(value =>
+            value.Equals(format, StringComparison.OrdinalIgnoreCase) ? T("Original") : value).ToList();
+        Qualities.SelectedIndex = selected is null ? -1 : choices.IndexOf(selected);
         UpdateSize();
     }
 
+    private bool qualityExplicit;
+
     private void QualityChanged(object? sender, EventArgs e)
     {
-        if (populating || Qualities.SelectedItem is not string quality) return;
+        if (populating || QualityValue is not string quality) return;
+        qualityExplicit = true;
         if (DownloadSettings.IsM4a(kind, Formats.SelectedItem as string)) m4aTargetQuality = quality;
-        Preferences.Default.Set($"quality-{kind}-{Formats.SelectedItem}", quality);
+        AppState.Set($"quality-{kind}-{Formats.SelectedItem}", quality);
         UpdateSize();
         UpdateControls();
     }
@@ -252,7 +300,7 @@ public partial class MainPage
     {
         get
         {
-            if (Formats.SelectedItem is not string format || Qualities.SelectedItem is not string quality) return null;
+            if (Formats.SelectedItem is not string format || QualityValue is not string quality) return null;
             var caption = CaptionPicker.SelectedIndex > 0 ? details?.Captions.ElementAtOrDefault(CaptionPicker.SelectedIndex - 1) : null;
             return new(kind, format.ToLowerInvariant(), quality, ChosenLanguage, caption?.Code, caption?.IsAutomatic ?? false);
         }
@@ -265,10 +313,10 @@ public partial class MainPage
         foreach (var row in changed ?? rows)
         {
             var option = row.Estimate(settings, isBatch: selectedCount > 1);
-            var parts = new List<string>();
+            var parts = new List<string> { row.Provider };
             if (row.Media is { Author.Length: > 0 } media) parts.Add(media.Author);
             if (row.Duration is { } duration) parts.Add(FormatDuration(duration));
-            if (option is not null) parts.Add(option.Quality);
+            if (option is not null) parts.Add(option.Quality.Equals(option.Extension, StringComparison.OrdinalIgnoreCase) ? T("Original") : option.Quality);
             var unavailable = option is null && row.Media is not null ? "FormatUnavailable" : "SizeUnavailable";
             parts.Add(row.EstimatedBytes is long size ? FormatSize(size) : row.InspectedAt is null
                 ? T(previewScope.Contains(row) ? "EstimatePending" : "SizeNotChecked") : T(unavailable));
@@ -293,7 +341,7 @@ public partial class MainPage
         else
         {
             MediaTitle.Text = details.Title;
-            var bits = new List<string> { details.Author };
+            var bits = new List<string> { previewRow?.Provider ?? "", details.Author };
             if (previewRow?.Duration is { } duration) bits.Add(FormatDuration(duration));
             if (details.Chapters.Count > 0 && kind == MediaKind.Audio) bits.Add(F("ChapterCount", details.Chapters.Count));
             MediaByline.Text = string.Join("  ·  ", bits);
@@ -304,12 +352,12 @@ public partial class MainPage
     }
 
     private static string FormatSize(long bytes) => bytes >= 1_000_000_000
-        ? string.Format(Strings.Culture, "{0:0.#} GB", bytes / 1_000_000_000d)
-        : string.Format(Strings.Culture, "{0:0.#} MB", bytes / 1_000_000d);
+        ? string.Format(Strings.Regional, "{0:0.#} GB", bytes / 1_000_000_000d)
+        : string.Format(Strings.Regional, "{0:0.#} MB", bytes / 1_000_000d);
 
     private static string FormatDuration(TimeSpan duration) => duration.TotalHours >= 1
-        ? string.Format(Strings.Culture, "{0}:{1:00}:{2:00}", (long)duration.TotalHours, duration.Minutes, duration.Seconds)
-        : duration.ToString(@"m\:ss", Strings.Culture);
+        ? string.Format(Strings.Regional, "{0}:{1:00}:{2:00}", (long)duration.TotalHours, duration.Minutes, duration.Seconds)
+        : duration.ToString(@"m\:ss", Strings.Regional);
 
     private async Task ProcessQueueAsync(DownloadSettings settings, CancellationTokenSource cts)
     {
@@ -326,6 +374,12 @@ public partial class MainPage
             if (!subscription.Active && (remaining ?? 0) < selection.Count)
             { SetNotice(remaining is null ? "CounterError" : remaining == 0 ? "LimitReached" : "SelectFewer", true); return; }
 
+            var existing = await Task.Run(() => history.Read().Where(job =>
+                TransferPolicy.SavedInFormat(job, settings)).Select(j => j.Url).ToHashSet());
+            var duplicates = selection.Count(row => existing.Contains(row.Url));
+            if (duplicates > 0 && !await DisplayAlertAsync(T("AlreadySaved"), F("Duplicates", duplicates),
+                T("Again"), T("Cancel"))) return;
+            cts.Token.ThrowIfCancellationRequested();
             foreach (var row in selection)
             {
                 var previousId = row.UnfinishedJob ?? retryJob?.Id;
@@ -349,39 +403,62 @@ public partial class MainPage
                     Transfer.Progress = 0;
                     Notice.IsVisible = true;
                     Notice.Text = F("QueueProgress", saved + failed + 1, jobs.Count, job.Title);
-                    // Only reuse recent manifests because signed stream URLs expire.
-                    var media = row.Media is { } cached && DateTimeOffset.UtcNow - row.InspectedAt < TimeSpan.FromMinutes(5)
-                        ? cached : await Downloader.InspectDetailsAsync(job.Url, cts.Token);
-                    if (!ReferenceEquals(media, row.Media)) row.SetMedia(media);
-                    error = "OptionsUnavailable";
-                    var (option, caption, captionsMissing) = settings.SelectOptions(media, jobs.Count > 1)
-                        ?? throw new InvalidOperationException();
-                    error = "SaveError";
-                    Directory.CreateDirectory(job.Folder);
-                    var path = OutputFile.NewPath(job.Folder, media.SuggestedFileNameStem, option.Extension, caption is not null);
-                    job = job with { Title = media.Title, State = JobState.Saving, Path = path,
-                        Settings = settings with { Quality = option.Quality }, CaptionsMissing = captionsMissing };
-                    history.Write(job);
-                    var progress = new Progress<double>(value => { if (operation == cts && activeJob == job.Id) Transfer.Progress = value; });
-                    activeJob = job.Id;
-                    Task Save() => Downloader.SaveWithDetailsAsync(media, option, path, caption, progress, cts.Token);
+                    TransferDetail.IsVisible = true;
+                    TransferDetail.Text = T("Inspecting");
                     var prior = FreeAllowance.Limit - (allowance.GetStatus().Remaining ?? FreeAllowance.Limit);
-                    if (subscription.Active) await Save();
-                    else if (!await allowance.TrySaveAsync(path, Save))
+                    for (var attempt = 0; ; attempt++)
                     {
-                        history.Write(job with { State = JobState.Cancelled, Path = null });
-                        SetNotice("LimitReached", true);
-                        return;
+                        try
+                        {
+                            error = "InspectError";
+                            var media = attempt == 0 && row.Media is { } cached &&
+                                DateTimeOffset.UtcNow - row.InspectedAt < TimeSpan.FromMinutes(5)
+                                ? cached : await Downloader.InspectDetailsAsync(job.Url, cts.Token);
+                            if (!ReferenceEquals(media, row.Media)) row.SetMedia(media);
+                            error = "OptionsUnavailable";
+                            var (option, caption, missing) = settings.SelectOptions(media, jobs.Count > 1)
+                                ?? throw new InvalidOperationException();
+                            error = "SaveError";
+                            Directory.CreateDirectory(job.Folder);
+                            var path = OutputFile.NewPath(job.Folder, media.SuggestedFileNameStem, option.Extension, caption is not null);
+                            job = job with { Title = media.Title, State = JobState.Saving, Path = path, Receipt = null,
+                                Settings = settings with { Quality = option.Quality }, CaptionsMissing = missing };
+                            history.Write(job);
+                            var run = Guid.NewGuid();
+                            activeJob = run;
+                            Task Save(Action<FileReceipt>? record) => SaveFileAsync(media, option, caption, path, run, receipt =>
+                            {
+                                job = job with { Receipt = receipt };
+                                history.Write(job);
+                                record?.Invoke(receipt);
+                            }, cts.Token);
+                            if (subscription.Active) await Save(null);
+                            else if (!await allowance.TrySaveAsync(path, Save))
+                            {
+                                history.Write(job with { State = JobState.Cancelled, Path = null });
+                                SetNotice("LimitReached", true);
+                                return;
+                            }
+                            break;
+                        }
+                        catch (Exception ex) when (attempt == 0 && !cts.IsCancellationRequested && TransferPolicy.Transient(ex))
+                        {
+                            activeJob = null;
+                            Transfer.Progress = 0;
+                            Downloader.InvalidatePreview(job.Url);
+                            TransferDetail.Text = T("Retrying");
+                            await Task.Delay(1200, cts.Token);
+                        }
                     }
                     saved++;
-                    if (captionsMissing) missingCaptions++;
+                    if (job.CaptionsMissing) missingCaptions++;
                     row.Selected = false;
                     selectedCount--;
                     UpdateDownloadControls();
                     row.UnfinishedJob = null;
                     offerRating |= rating.RecordSuccess(prior);
                     history.Write(job with { State = JobState.Saved });
-                    if (jobs.Count == 1) await ShowSavedFileAsync(path);
+                    if (jobs.Count == 1) await ShowSavedFileAsync(job.Path!);
                 }
                 catch (OperationCanceledException) when (cts.IsCancellationRequested)
                 { history.Write(job with { State = JobState.Cancelled, Path = null }); throw; }
@@ -390,8 +467,9 @@ public partial class MainPage
                     // The file is already committed. The saving journal also recovers this entry.
                     SetNotice("HistoryError", true);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    error = TransferPolicy.ErrorKey(ex, error);
                     failed++;
                     history.Write(job with { State = JobState.Failed, Path = null, ErrorKey = error });
                     if (jobs.Count == 1) SetNotice(error, true);
@@ -400,10 +478,8 @@ public partial class MainPage
             }
             if (jobs.Count > 1)
             {
-                Notice.Text = F("BatchResult", saved, failed);
-                if (missingCaptions > 0) Notice.Text += " · " + F("BatchMissingCaptions", missingCaptions);
-                noticeKey = null;
-                Notice.IsVisible = true;
+                result = (saved, failed, missingCaptions);
+                ShowResult();
                 SemanticScreenReader.Default.Announce(Notice.Text);
             }
         }
@@ -418,16 +494,75 @@ public partial class MainPage
                 previewRow = rows.FirstOrDefault(row => row.Selected && row.Media is { Options.Count: > 0 });
                 details = previewRow?.Media;
                 OptionsCard.IsVisible = details is not null;
-                if (details is not null) PopulatePreview();
+                if (details is not null) PopulatePreview(settings);
                 StartBatchInspection();
             }
             Rights.IsChecked = false;
-            if (offerRating)
+            if (offerRating && failed == 0 && missingCaptions == 0 && saved == selection.Count && !cts.IsCancellationRequested)
             {
                 if (await DisplayAlertAsync(T("RateApp"), T("RatePrompt"), T("RateApp"), T("NotNow")))
                     await SettingsPage.RateAsync(this, storeFeatures);
             }
         }
+    }
+
+    private async Task SaveFileAsync(MediaDetails media, DownloadOption option, CaptionChoice? caption, string path,
+        Guid run, Action<FileReceipt> record, CancellationToken token)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var total = option.SourceBytes + (option.Soundtrack?.Size.Bytes ?? 0);
+        var limit = option.RequiresProcessing ? 0.94 * 0.9 : 0.94;
+        using var idle = CancellationTokenSource.CreateLinkedTokenSource(token);
+        idle.CancelAfter(TimeSpan.FromSeconds(60));
+        long lastUpdate = -200;
+        var progress = new TransferProgress(value =>
+        {
+            // Conversion and hashing are local operations with no network deadline.
+            idle.CancelAfter(value >= limit - 0.000001 ? Timeout.InfiniteTimeSpan : TimeSpan.FromSeconds(60));
+            var ms = watch.ElapsedMilliseconds;
+            if (ms - lastUpdate < 150 && value < limit) return;
+            lastUpdate = ms;
+            Dispatcher.Dispatch(() =>
+            {
+                if (activeJob != run) return;
+                Transfer.Progress = value;
+                var fraction = Math.Min(1, value / limit);
+                TransferDetail.Text = value >= 0.94 ? T("Finalizing") : value >= limit - 0.000001 ? T("Converting") :
+                    total > 0 ? fraction.ToString("P0", Strings.Regional) : T("Saving");
+                if (value < limit && total > 0 && fraction > 0 && ms > 500)
+                {
+                    var bytes = (long)(total.Value * fraction);
+                    var remaining = TimeSpan.FromSeconds(Math.Min(864000, ms * (1 / fraction - 1) / 1000));
+                    TransferDetail.Text += $"  ·  {FormatSize(bytes)} / {FormatSize(total.Value)}  ·  " +
+                        $"{FormatSize((long)(bytes * 1000d / ms))}/s  ·  ~{FormatDuration(remaining)}";
+                }
+            });
+        });
+        try
+        {
+            await Downloader.SaveJournaledAsync(media, option, path, caption, progress, async (stage, ct) =>
+            {
+                progress.Report(0.96);
+                record(await FileReceipt.CaptureAsync(stage, ct).ConfigureAwait(false));
+            }, idle.Token);
+        }
+        catch (OperationCanceledException ex) when (idle.IsCancellationRequested && !token.IsCancellationRequested)
+        { throw new TimeoutException("Transfer stalled.", ex); }
+    }
+
+    private sealed class TransferProgress(Action<double> update) : IProgress<double>
+    {
+        public void Report(double value) => update(value);
+    }
+
+    private void ShowResult()
+    {
+        if (result is not { } summary) return;
+        noticeKey = null;
+        Notice.Text = F("BatchResult", summary.Saved, summary.Failed);
+        if (summary.Missing > 0) Notice.Text += " · " + F("BatchMissingCaptions", summary.Missing);
+        Notice.SetDynamicResource(Label.TextColorProperty, summary.Failed > 0 ? "ErrorInk" : "NoticeInk");
+        Notice.IsVisible = true;
     }
 
     private Guid? activeJob;

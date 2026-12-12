@@ -13,8 +13,8 @@ public partial class MainPage : ContentPage
     private readonly IAppSubscription subscription;
     private readonly IFileActions files;
     private readonly IStoreFeatures storeFeatures;
-    private readonly DownloadRating rating = new(FileSystem.AppDataDirectory);
-    private readonly FreeAllowance allowance = new(FileSystem.AppDataDirectory);
+    private readonly DownloadRating rating = new(AppState.Directory);
+    private readonly FreeAllowance allowance = new(AppState.Directory);
     private MediaDetails? details;
     private MediaKind kind = MediaKind.Video;
     private CancellationTokenSource? operation;
@@ -22,6 +22,8 @@ public partial class MainPage : ContentPage
     private string DestinationFolder => retryJob?.Folder ?? preferredFolder;
     private string? savedPath;
     private string? noticeKey;
+    private (int Saved, int Failed, int Missing)? result;
+    private string[] rejected = [];
     private Uri? libroImport;
     private bool libroAvailable;
     private bool buying;
@@ -36,7 +38,7 @@ public partial class MainPage : ContentPage
         this.subscription = subscription;
         this.files = files;
         this.storeFeatures = storeFeatures;
-        preferredFolder = Preferences.Default.Get("destination", files.Downloads);
+        preferredFolder = AppState.Get("destination", files.Downloads);
         InitializeComponent();
         UpdateControls();
         var quotaTimer = Dispatcher.CreateTimer();
@@ -47,7 +49,9 @@ public partial class MainPage : ContentPage
             if (!subscription.Active && string.IsNullOrWhiteSpace(subscription.Price))
                 await RefreshStoreIfDueAsync(Window);
         };
+#if !STREAMNEST_UI_TESTS
         Loaded += (_, _) => quotaTimer.Start();
+#endif
         Unloaded += (_, _) => quotaTimer.Stop();
     }
 
@@ -72,8 +76,11 @@ public partial class MainPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        preferredFolder = AppState.Get("destination", files.Downloads);
         if (previewCulture != Strings.Culture.Name && details is not null)
-            PopulatePreview();
+            PopulatePreview(SelectedSettings);
+        ShowRejected();
+        if (result is not null) ShowResult();
         if (noticeKey is not null) Notice.Text = LocalizedNotice(noticeKey);
         if (savedPath is not null) UpdateSavedActions();
         UpdateControls();
@@ -82,7 +89,7 @@ public partial class MainPage : ContentPage
     private async void SettingsClicked(object? sender, EventArgs e)
     {
         if (!SettingsButton.IsEnabled || Navigation.ModalStack.Count > 0) return;
-        await Navigation.PushModalAsync(new SettingsPage(storeFeatures));
+        await Navigation.PushModalAsync(new SettingsPage(storeFeatures, subscription, files, allowance, history));
     }
 
     private void UpdateDownloadControls()
@@ -102,20 +109,22 @@ public partial class MainPage : ContentPage
         Upgrade.IsVisible = idle && details is not null && status.CanOfferUpgrade(selectedCount, active, price);
         Upgrade.IsEnabled = !storeBusy;
         if (Upgrade.IsVisible) Upgrade.Text = F("UpgradePrice", price!);
-        Save.IsVisible = !Upgrade.IsVisible;
+        Save.IsVisible = operation is null && !Upgrade.IsVisible;
+        RightsPanel.IsVisible = idle && selectedCount > 0 && details is not null && !Upgrade.IsVisible;
         Save.IsEnabled = idle && details is not null && selectedCount > 0 && withinAllowance &&
-            Rights.IsChecked && Qualities.SelectedItem is string;
+            Rights.IsChecked && SelectedSettings is not null;
     }
 
     private void UpdateControls()
     {
         UpdateDownloadControls();
         FolderLabel.Text = DestinationFolder;
+        GettingStarted.IsVisible = rows.Count == 0 && operation is null;
         var idle = operation is null && !buying;
         Inspect.IsEnabled = idle && !string.IsNullOrWhiteSpace(LinkInput.Text);
         LinkInput.IsEnabled = SettingsButton.IsEnabled = HistoryButton.IsEnabled = ChooseFolder.IsEnabled = idle;
         ChooseItems.IsEnabled = AudioLanguages.IsEnabled = CaptionPicker.IsEnabled = idle;
-        IncludePlaylist.IsEnabled = idle;
+        PasteButton.IsEnabled = IncludePlaylist.IsEnabled = idle;
         Formats.IsEnabled = Qualities.IsEnabled = Rights.IsEnabled = idle;
         VideoMode.IsEnabled = AudioMode.IsEnabled = idle;
         StyleMode(VideoMode, kind == MediaKind.Video);
@@ -128,6 +137,23 @@ public partial class MainPage : ContentPage
         button.SetDynamicResource(VisualElement.BackgroundProperty, selected ? "ModeSelectedBrush" : "ModeIdleBrush");
         button.SetDynamicResource(Button.TextColorProperty, selected ? "OnPrimaryInk" : "ModeIdleInk");
         button.FontAttributes = selected ? FontAttributes.Bold : FontAttributes.None;
+    }
+
+    private async void PasteClicked(object? sender, EventArgs e)
+    {
+        try
+        {
+            var content = await Clipboard.Default.GetTextAsync();
+            if (!string.IsNullOrWhiteSpace(content) && operation is null) LinkInput.Text = content.Trim();
+            else SetNotice("BadLink", true);
+        }
+        catch (Exception) { SetNotice("BadLink", true); }
+    }
+
+    private void ShowRejected()
+    {
+        InvalidLinks.IsVisible = rejected.Length > 0;
+        if (InvalidLinks.IsVisible) InvalidLinks.Text = F("SkippedLinks", rejected.Length, string.Join(" · ", rejected.Take(3)));
     }
 
     private void LinkChanged(object? sender, TextChangedEventArgs e)
@@ -143,10 +169,14 @@ public partial class MainPage : ContentPage
     {
         StopBatchInspection();
         details = null;
+        Cover.Source = null;
         savedPath = null;
         previewRow = null;
         selectedCount = 0;
         m4aTargetQuality = null;
+        qualityExplicit = false;
+        rejected = [];
+        ShowRejected();
         previewScope.Clear();
         rows.Clear();
         instagramRateLimited = false;
@@ -165,11 +195,20 @@ public partial class MainPage : ContentPage
     private async Task SwitchMode(MediaKind next)
     {
         if (kind == next || operation is not null) return;
-        var inspected = details is not null;
+        StopBatchInspection();
+        // A successful single save deselects its row. It remains a new choice in the other mode.
+        if (rows.Count == 1 && savedPath is not null) rows[0].Selected = true;
         kind = next;
         retryJob = null;
-        ResetSelection();
-        if (inspected) await InspectAsync();
+        m4aTargetQuality = null;
+        qualityExplicit = false;
+        savedPath = null;
+        Actions.IsVisible = false;
+        ClearNotice();
+        foreach (var row in rows) row.ChangeMode();
+        RefreshSelection();
+        if (rows.Count > 0) await InspectSelectionAsync(null);
+        else UpdateControls();
     }
 
     private async void InspectClicked(object? sender, EventArgs e) => await InspectAsync();
@@ -183,7 +222,11 @@ public partial class MainPage : ContentPage
         SetNotice("Inspecting");
         try
         {
-            await foreach (var item in links.ExpandAsync(LinkInput.Text ?? "", cts.Token, IncludePlaylist.IsChecked))
+            var input = DownloadLinks.ValidateInput(LinkInput.Text ?? "", IncludePlaylist.IsChecked);
+            rejected = input.Rejected;
+            ShowRejected();
+            if (input.Accepted.Length == 0) { SetNotice("BadLink", true); return; }
+            await foreach (var item in links.ExpandAsync(input.Accepted, cts.Token, IncludePlaylist.IsChecked))
                 rows.Add(new QueueRow(item));
             instagramRateLimited = rows.Any(row => row.IsRateLimited);
             QueueBar.IsVisible = rows.Count > 1;
@@ -192,8 +235,8 @@ public partial class MainPage : ContentPage
             await LoadPreviewAsync(cts.Token);
         }
         catch (ArgumentException) { SetNotice("BadLink", true); }
-        catch (OperationCanceledException) { SetNotice("Cancelled"); }
-        catch (Exception) { SetNotice("InspectError", true); }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested) { ResetSelection(); SetNotice("Cancelled"); }
+        catch (Exception ex) { ResetSelection(); SetNotice(TransferPolicy.ErrorKey(ex, "InspectError"), true); }
         finally { operation = null; UpdateControls(); }
     }
 
@@ -221,7 +264,7 @@ public partial class MainPage : ContentPage
             else
             {
                 preferredFolder = selected;
-                Preferences.Default.Set("destination", selected);
+                AppState.Set("destination", selected);
             }
             FolderLabel.Text = DestinationFolder;
         }
@@ -246,7 +289,7 @@ public partial class MainPage : ContentPage
         }
         catch (OperationCanceledException) { SetNotice("Cancelled"); }
         catch (Exception) { SetNotice("SaveError", true); }
-        finally { operation = null; Transfer.IsVisible = false; UpdateControls(); }
+        finally { operation = null; Transfer.IsVisible = TransferDetail.IsVisible = false; UpdateControls(); }
     }
 
     private async Task ShowSavedFileAsync(string path)
@@ -317,10 +360,11 @@ public partial class MainPage : ContentPage
     }
 
     private string LocalizedNotice(string key) => key == "Saved"
-        ? string.Format(Strings.Culture, T(key), Path.GetFileName(savedPath)) : T(key);
+        ? string.Format(Strings.Regional, T(key), Path.GetFileName(savedPath)) : T(key);
 
     private void SetNotice(string key, bool error = false)
     {
+        result = null;
         noticeKey = key;
         Notice.Text = LocalizedNotice(key);
         Notice.SetDynamicResource(Label.TextColorProperty, error ? "ErrorInk" : "NoticeInk");
@@ -330,6 +374,7 @@ public partial class MainPage : ContentPage
 
     private void ClearNotice()
     {
+        result = null;
         noticeKey = null;
         Notice.Text = "";
         Notice.IsVisible = false;

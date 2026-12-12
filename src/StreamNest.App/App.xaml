@@ -11,7 +11,7 @@
       <GradientStop Color="#9C1525" Offset="1"/>
     </LinearGradientBrush>
     <Style TargetType="Label"><Setter Property="TextColor" Value="{DynamicResource BodyInk}"/><Setter Property="FontFamily" Value="Segoe UI"/></Style>
-    <Style TargetType="CheckBox"><Setter Property="Color" Value="{DynamicResource AccentColor}"/></Style>
+    <Style TargetType="CheckBox"><Setter Property="MinimumWidthRequest" Value="28"/><Setter Property="Color" Value="{DynamicResource AccentColor}"/></Style>
     <Style TargetType="Button" x:Key="BasicButton">
       <Setter Property="Background" Value="{DynamicResource SecondaryBrush}"/><Setter Property="TextColor" Value="{DynamicResource SecondaryInk}"/>
       <Setter Property="FontSize" Value="14"/><Setter Property="CornerRadius" Value="7"/>

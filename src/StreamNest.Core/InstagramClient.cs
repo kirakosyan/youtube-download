@@ -29,6 +29,8 @@ internal sealed class InstagramClient(HttpClient http) : PublicVideoClient(http,
         return new(link.Page.AbsoluteUri, post.Title) { Duration = post.Duration };
     }
 
+    internal void Invalidate(string shortcode) => recentPosts.Invalidate(shortcode);
+
     public async Task<MediaDetails> InspectAsync(InstagramLink link, MediaKind kind, bool canProcess, CancellationToken ct)
     {
         link = await ResolveAsync(link, ct).ConfigureAwait(false);

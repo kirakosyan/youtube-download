@@ -36,6 +36,24 @@ public sealed class DownloadLinks
             PlaylistId.TryParse(id) is not null ? id : null;
     }
 
+    internal static (string Accepted, string[] Rejected) ValidateInput(string input, bool includeVideoPlaylists)
+    {
+        var accepted = new List<string>();
+        var rejected = new List<string>();
+        foreach (var token in input.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        {
+            try
+            {
+                if (GetPlaylistId(token, includeVideoPlaylists) is null &&
+                    TikTokLink.Parse(token) is null && InstagramLink.Parse(token) is null)
+                    YouTubeLink.GetVideoId(token);
+                accepted.Add(token);
+            }
+            catch (ArgumentException) { rejected.Add(token); }
+        }
+        return (string.Join(" ", accepted), rejected.ToArray());
+    }
+
     public async IAsyncEnumerable<DownloadLink> ExpandAsync(string input,
         [EnumeratorCancellation] CancellationToken cancellationToken = default, bool includeVideoPlaylists = false)
     {

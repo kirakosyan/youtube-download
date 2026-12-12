@@ -19,7 +19,7 @@
   <data name="RightsText" xml:space="preserve"><value>Я подтверждаю, что имею право скачать этот материал.</value></data>
   <data name="Download" xml:space="preserve"><value>Скачать</value></data>
   <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
-  <data name="ShowFolder" xml:space="preserve"><value>Открыть папку</value></data>
+  <data name="ShowFolder" xml:space="preserve"><value>Показать в папке</value></data>
   <data name="Unlimited" xml:space="preserve"><value>Безлимитные загрузки · Подписка активна</value></data>
   <data name="CounterError" xml:space="preserve"><value>Бесплатные загрузки недоступны. Проверьте хранилище приложения.</value></data>
   <data name="Allowance" xml:space="preserve"><value>Осталось бесплатных загрузок в этом месяце: {0} из {1}</value></data>
@@ -79,20 +79,20 @@
   <data name="ChooseItems" xml:space="preserve"><value>Выбрать записи</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Выбрать все</value></data>
   <data name="SelectNone" xml:space="preserve"><value>Снять выделение</value></data>
-  <data name="SelectedCount" xml:space="preserve"><value>Выбрано: {0}</value></data>
-  <data name="SelectedFree" xml:space="preserve"><value>Выбрано: {0} · Осталось бесплатных загрузок: {1}</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>Выбрано · {0}</value></data>
+  <data name="SelectedFree" xml:space="preserve"><value>Выбрано {0}   ·   Бесплатно осталось {1}</value></data>
   <data name="AudioLanguage" xml:space="preserve"><value>Язык аудио</value></data>
   <data name="SourceDefault" xml:space="preserve"><value>Язык видео по умолчанию</value></data>
   <data name="Captions" xml:space="preserve"><value>Субтитры (.srt)</value></data>
   <data name="CaptionOff" xml:space="preserve"><value>Выкл.</value></data>
   <data name="AutoCaption" xml:space="preserve"><value>{0} (автоматические)</value></data>
-  <data name="ChapterCount" xml:space="preserve"><value>Глав: {0}</value></data>
+  <data name="ChapterCount" xml:space="preserve"><value>Главы · {0}</value></data>
   <data name="EstimatedSize" xml:space="preserve"><value>Около {0}</value></data>
   <data name="BatchQuality" xml:space="preserve"><value>Для каждой записи используется близкий битрейт аудио или выбранное либо более низкое качество видео.</value></data>
   <data name="CaptionsMissing" xml:space="preserve"><value>Выбранные субтитры недоступны</value></data>
-  <data name="BatchMissingCaptions" xml:space="preserve"><value>Сохранено без выбранных субтитров: {0}</value></data>
+  <data name="BatchMissingCaptions" xml:space="preserve"><value>Без выбранных субтитров · {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} из {1} · {2}</value></data>
-  <data name="BatchResult" xml:space="preserve"><value>Сохранено: {0} · С ошибкой: {1}</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>Сохранено {0} · Ошибок {1}</value></data>
   <data name="SelectFewer" xml:space="preserve"><value>Выберите меньше файлов, чтобы уложиться в оставшийся лимит.</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>Выбранный формат, язык или субтитры недоступны. Повторите попытку с другими параметрами.</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>В этом плейлисте нет доступных видео.</value></data>
@@ -110,4 +110,31 @@
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Для первых выбранных файлов не удалось найти доступные форматы. Выберите другие файлы для предпросмотра.</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>Для каждого файла указан битрейт M4A, ближайший к выбранному.</value></data>
   <data name="BatchSourceQuality" xml:space="preserve"><value>Файлы MP4 и M4A из TikTok и Instagram сохраняют исходное качество.</value></data>
+  <data name="Paste" xml:space="preserve"><value>Вставить</value></data>
+  <data name="SkippedLinks" xml:space="preserve"><value>Пропущено ссылок {0} · {1}</value></data>
+  <data name="Original" xml:space="preserve"><value>Исходное качество</value></data>
+  <data name="Again" xml:space="preserve"><value>Скачать снова</value></data>
+  <data name="Duplicates" xml:space="preserve"><value>Уже сохранено в этом формате · {0}. Скачать новые копии с учётом в тарифном плане?</value></data>
+  <data name="Retrying" xml:space="preserve"><value>Связь прервана. Повторная попытка…</value></data>
+  <data name="Finalizing" xml:space="preserve"><value>Завершение и проверка…</value></data>
+  <data name="Converting" xml:space="preserve"><value>Обработка файла…</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Нет соединения или истекло время ожидания. Проверьте сеть и повторите попытку.</value></data>
+  <data name="RateLimited" xml:space="preserve"><value>Сайт ограничил запросы. Повторите попытку позже.</value></data>
+  <data name="UnavailableSource" xml:space="preserve"><value>Сайт отклонил запрос или видео недоступно.</value></data>
+  <data name="Search" xml:space="preserve"><value>Поиск по названию</value></data>
+  <data name="HideSaved" xml:space="preserve"><value>Скрыть сохранённые</value></data>
+  <data name="FirstCount" xml:space="preserve"><value>Первые {0}</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>Выбрать диапазон</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Ничего не найдено</value></data>
+  <data name="All" xml:space="preserve"><value>Все</value></data>
+  <data name="Locate" xml:space="preserve"><value>Найти файл</value></data>
+  <data name="Subscription" xml:space="preserve"><value>Ежемесячная подписка</value></data>
+  <data name="Restore" xml:space="preserve"><value>Восстановить покупки</value></data>
+  <data name="Manage" xml:space="preserve"><value>Управление подпиской</value></data>
+  <data name="NoSubscription" xml:space="preserve"><value>Для этой учётной записи Microsoft Store нет активной подписки.</value></data>
+  <data name="Defaults" xml:space="preserve"><value>Параметры загрузки</value></data>
+  <data name="Privacy" xml:space="preserve"><value>Конфиденциальность</value></data>
+  <data name="Support" xml:space="preserve"><value>Справка и поддержка</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Автоматически</value></data>
+  <data name="StartHint" xml:space="preserve"><value>Вставьте одну или несколько ссылок. Проверьте форматы, выберите папку и подтвердите право на скачивание.</value></data>
 </root>

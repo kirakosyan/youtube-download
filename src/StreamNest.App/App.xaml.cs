@@ -11,14 +11,14 @@ public partial class App : Application
     {
         this.services = services;
         InitializeComponent();
-        SelectedColorTheme = Preferences.Default.Get("color-theme", "green") == "glossy-red" ? ColorTheme.GlossyRed : ColorTheme.Green;
+        SelectedColorTheme = AppState.Get("color-theme", "green") == "glossy-red" ? ColorTheme.GlossyRed : ColorTheme.Green;
         UserAppTheme = SavedTheme;
         ApplyPalette();
         RequestedThemeChanged += (_, _) => ApplyPalette();
-        Strings.Apply(Preferences.Default.Get("ui-language", ""));
+        Strings.Apply(AppState.Get("ui-language", ""));
     }
 
-    internal static AppTheme SavedTheme => Preferences.Default.Get("theme", "system") switch
+    internal static AppTheme SavedTheme => AppState.Get("theme", "system") switch
     {
         "light" => AppTheme.Light,
         "dark" => AppTheme.Dark,
@@ -27,7 +27,7 @@ public partial class App : Application
 
     internal static void SetTheme(AppTheme theme)
     {
-        Preferences.Default.Set("theme", theme switch { AppTheme.Light => "light", AppTheme.Dark => "dark", _ => "system" });
+        AppState.Set("theme", theme switch { AppTheme.Light => "light", AppTheme.Dark => "dark", _ => "system" });
         var app = (App)Current!;
         app.UserAppTheme = theme;
         app.ApplyPalette();
@@ -37,7 +37,7 @@ public partial class App : Application
     {
         if (SelectedColorTheme == theme) return;
         SelectedColorTheme = theme;
-        Preferences.Default.Set("color-theme", theme == ColorTheme.GlossyRed ? "glossy-red" : "green");
+        AppState.Set("color-theme", theme == ColorTheme.GlossyRed ? "glossy-red" : "green");
         ApplyPalette();
     }
 
@@ -47,7 +47,11 @@ public partial class App : Application
     {
         var page = services.GetRequiredService<MainPage>();
         var window = new Window(page) { Title = "StreamNest", Width = 1000, Height = 840, MinimumWidth = 570, MinimumHeight = 540 };
+#if STREAMNEST_UI_TESTS
+        page.Loaded += page.RunSmokeTests;
+#else
         window.Activated += page.WindowActivated;
+#endif
         return window;
     }
 }

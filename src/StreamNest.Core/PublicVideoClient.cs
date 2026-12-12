@@ -29,7 +29,7 @@ internal abstract partial class PublicVideoClient(HttpClient http, string[] medi
         using var output = new MemoryStream();
         var buffer = new byte[32768];
         int count;
-        while ((count = await input.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+        while ((count = await NetworkRead.ReadAsync(input, buffer, ct).ConfigureAwait(false)) > 0)
         {
             if (output.Length + count > MaximumPageBytes) throw new IOException("Page exceeds the size limit.");
             output.Write(buffer, 0, count);
@@ -92,16 +92,16 @@ internal abstract partial class PublicVideoClient(HttpClient http, string[] medi
         await using var stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
         var buffer = new byte[81920];
         // A login or error page can also arrive with HTTP 200.
-        await stream.ReadExactlyAsync(buffer.AsMemory(0, 8), ct).ConfigureAwait(false);
+        await NetworkRead.HeaderAsync(stream, buffer.AsMemory(0, 8), ct).ConfigureAwait(false);
         if (!buffer.AsSpan(4, 4).SequenceEqual("ftyp"u8)) throw new IOException("Server did not return an MP4.");
         await output.WriteAsync(buffer.AsMemory(0, 8), ct).ConfigureAwait(false);
         long written = 8;
         int count;
-        while ((count = await stream.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+        while ((count = await NetworkRead.ReadAsync(stream, buffer, ct).ConfigureAwait(false)) > 0)
         {
             await output.WriteAsync(buffer.AsMemory(0, count), ct).ConfigureAwait(false);
             written += count;
-            if (size > 0) progress?.Report(Math.Min(1, (double)written / size.Value));
+            progress?.Report(size > 0 ? Math.Min(1, (double)written / size.Value) : 0);
         }
         if (size.HasValue && written != size) throw new IOException("The transfer was incomplete.");
         progress?.Report(1);

@@ -79,20 +79,20 @@
   <data name="ChooseItems" xml:space="preserve"><value>Choose items</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Select all</value></data>
   <data name="SelectNone" xml:space="preserve"><value>Select none</value></data>
-  <data name="SelectedCount" xml:space="preserve"><value>{0} selected</value></data>
-  <data name="SelectedFree" xml:space="preserve"><value>{0} selected · {1} free remaining</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>Selected · {0}</value></data>
+  <data name="SelectedFree" xml:space="preserve"><value>Selected {0}   ·   Free remaining {1}</value></data>
   <data name="AudioLanguage" xml:space="preserve"><value>Audio language</value></data>
   <data name="SourceDefault" xml:space="preserve"><value>Video’s default language</value></data>
   <data name="Captions" xml:space="preserve"><value>Subtitles (.srt)</value></data>
   <data name="CaptionOff" xml:space="preserve"><value>Off</value></data>
   <data name="AutoCaption" xml:space="preserve"><value>{0} (automatic)</value></data>
-  <data name="ChapterCount" xml:space="preserve"><value>{0} chapters</value></data>
+  <data name="ChapterCount" xml:space="preserve"><value>Chapters · {0}</value></data>
   <data name="EstimatedSize" xml:space="preserve"><value>About {0}</value></data>
   <data name="BatchQuality" xml:space="preserve"><value>Each item uses a comparable audio bitrate or the selected video quality or lower.</value></data>
   <data name="CaptionsMissing" xml:space="preserve"><value>Selected subtitles unavailable</value></data>
-  <data name="BatchMissingCaptions" xml:space="preserve"><value>{0} saved without the selected subtitles</value></data>
+  <data name="BatchMissingCaptions" xml:space="preserve"><value>Without selected subtitles · {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} of {1} · {2}</value></data>
-  <data name="BatchResult" xml:space="preserve"><value>{0} saved · {1} failed</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>Saved {0} · Failed {1}</value></data>
   <data name="SelectFewer" xml:space="preserve"><value>Choose fewer items to fit your remaining free downloads.</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>The selected format, language, or captions are unavailable for this item. Retry to choose again.</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>This playlist contains no available videos.</value></data>
@@ -110,4 +110,31 @@
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>No formats were found among the first selected files. Choose different items to preview.</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>Each file shows the M4A bitrate closest to your selection.</value></data>
   <data name="BatchSourceQuality" xml:space="preserve"><value>TikTok and Instagram MP4 and M4A files keep their original quality.</value></data>
+  <data name="Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="SkippedLinks" xml:space="preserve"><value>Skipped {0} · {1}</value></data>
+  <data name="Original" xml:space="preserve"><value>Original quality</value></data>
+  <data name="Again" xml:space="preserve"><value>Download again</value></data>
+  <data name="Duplicates" xml:space="preserve"><value>Already saved in this format · {0}. Download new copies and count them toward your plan?</value></data>
+  <data name="Retrying" xml:space="preserve"><value>Connection interrupted. Retrying…</value></data>
+  <data name="Finalizing" xml:space="preserve"><value>Finishing and verifying…</value></data>
+  <data name="Converting" xml:space="preserve"><value>Processing media…</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Connection lost or timed out. Check your network and retry.</value></data>
+  <data name="RateLimited" xml:space="preserve"><value>The site is limiting requests. Try again later.</value></data>
+  <data name="UnavailableSource" xml:space="preserve"><value>The site denied access or the video is unavailable.</value></data>
+  <data name="Search" xml:space="preserve"><value>Search by title</value></data>
+  <data name="HideSaved" xml:space="preserve"><value>Hide saved</value></data>
+  <data name="FirstCount" xml:space="preserve"><value>First {0}</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>Select range</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>No matching items</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="Locate" xml:space="preserve"><value>Locate file</value></data>
+  <data name="Subscription" xml:space="preserve"><value>Monthly subscription</value></data>
+  <data name="Restore" xml:space="preserve"><value>Restore purchases</value></data>
+  <data name="Manage" xml:space="preserve"><value>Manage subscription</value></data>
+  <data name="NoSubscription" xml:space="preserve"><value>No active subscription was found for this Microsoft Store account.</value></data>
+  <data name="Defaults" xml:space="preserve"><value>Download defaults</value></data>
+  <data name="Privacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Support" xml:space="preserve"><value>Help and support</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="StartHint" xml:space="preserve"><value>Paste one link or several. Check the available formats, choose a folder and confirm you have permission before downloading.</value></data>
 </root>

@@ -80,8 +80,13 @@ public abstract partial class MediaDownloader
     }
 
     /// <summary>Save media with optional creator chapters/artwork or a selected SRT sidecar.</summary>
-    public async Task SaveWithDetailsAsync(MediaDetails details, DownloadOption option, string destination,
-        CaptionChoice? caption = null, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    public Task SaveWithDetailsAsync(MediaDetails details, DownloadOption option, string destination,
+        CaptionChoice? caption = null, IProgress<double>? progress = null, CancellationToken cancellationToken = default) =>
+        SaveJournaledAsync(details, option, destination, caption, progress, null, cancellationToken);
+
+    internal async Task SaveJournaledAsync(MediaDetails details, DownloadOption option, string destination,
+        CaptionChoice? caption, IProgress<double>? progress, Func<string, CancellationToken, Task>? beforeCommit,
+        CancellationToken cancellationToken)
     {
         Validate(option);
         if (!details.Options.Contains(option) && !details.AllAudioLanguages.Contains(option))
@@ -91,7 +96,7 @@ public abstract partial class MediaDownloader
         if (caption?.WebSource is not null && processor is null)
             throw new InvalidOperationException("FFmpeg is required to convert WebVTT captions to SRT.");
         var tagAudio = kind == MediaKind.Audio && processor is not null && option.Extension is "m4a" or "mp3";
-        if (!tagAudio && caption is null)
+        if (!tagAudio && caption is null && beforeCommit is null)
         {
             await SaveAsync(option, destination, progress, cancellationToken).ConfigureAwait(false);
             return;
@@ -132,6 +137,9 @@ public abstract partial class MediaDownloader
             }
             if (caption is not null)
                 await SaveCaptionsAsync(caption, subtitles, staging.FullName, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (beforeCommit is not null)
+                await beforeCommit(media, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             if (caption is not null) { File.Move(subtitles, sidecar); committedCaptions = true; }
             File.Move(media, path);
@@ -207,7 +215,7 @@ public abstract partial class MediaDownloader
         await using var output = File.Create(path);
         var buffer = new byte[81920];
         int read;
-        while ((read = await input.ReadAsync(buffer, ct).ConfigureAwait(false)) != 0)
+        while ((read = await NetworkRead.ReadAsync(input, buffer, ct).ConfigureAwait(false)) != 0)
         {
             if (output.Length + read > maximumBytes) return false;
             await output.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);

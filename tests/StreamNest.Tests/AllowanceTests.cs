@@ -20,9 +20,10 @@ public sealed class AllowanceTests
                 new(StreamNest.Core.MediaKind.Video, "mp4", "MP4", null, null, false), dir.FullName,
                 State: JobState.Saving, Path: output);
             history.Write(job);
-            Assert.True(await meter.TrySaveAsync(output, async () =>
+            Assert.True(await meter.TrySaveAsync(output, async record =>
             {
                 await File.WriteAllTextAsync(output, "saved");
+                record(await FileReceipt.CaptureAsync(output));
                 Directory.CreateDirectory(blocked);
             }));
             history.Write(job with { State = JobState.Saved });
@@ -32,7 +33,7 @@ public sealed class AllowanceTests
             Assert.Equal(4, new FreeAllowance(dir.FullName).GetStatus().Remaining);
             Directory.Delete(blocked);
             var next = Path.Combine(dir.FullName, "next.mp4");
-            Assert.True(await new FreeAllowance(dir.FullName).TrySaveAsync(next, () => File.WriteAllTextAsync(next, "saved")));
+            Assert.True(await new FreeAllowance(dir.FullName).TrySaveAsync(next, _ => File.WriteAllTextAsync(next, "saved")));
             File.Delete(output);
             Assert.Equal(3, new FreeAllowance(dir.FullName).GetStatus().Remaining);
         }
@@ -59,14 +60,14 @@ public sealed class AllowanceTests
             for (var i = 0; i < FreeAllowance.Limit; i++)
             {
                 var path = Path.Combine(dir.FullName, i.ToString());
-                Assert.True(await meter.TrySaveAsync(path, () => File.WriteAllTextAsync(path, "saved")));
+                Assert.True(await meter.TrySaveAsync(path, _ => File.WriteAllTextAsync(path, "saved")));
             }
             Assert.Equal(new MonthlyAllowance(0, january), meter.GetStatus());
             var next = Path.Combine(dir.FullName, "next");
-            Assert.False(await meter.TrySaveAsync(next, () => throw new InvalidOperationException()));
+            Assert.False(await meter.TrySaveAsync(next, _ => throw new InvalidOperationException()));
             clock.Now = clock.Now.AddSeconds(1);
             Assert.Equal(new MonthlyAllowance(5, january.AddMonths(1)), meter.GetStatus());
-            Assert.True(await meter.TrySaveAsync(next, () => File.WriteAllTextAsync(next, "saved")));
+            Assert.True(await meter.TrySaveAsync(next, _ => File.WriteAllTextAsync(next, "saved")));
             Assert.Equal(4, new FreeAllowance(dir.FullName, clock).GetStatus().Remaining);
             clock.Now = clock.Now.AddSeconds(-1);
             Assert.Equal(new MonthlyAllowance(4, january), meter.GetStatus());
@@ -87,20 +88,20 @@ public sealed class AllowanceTests
             for (var i = 0; i < FreeAllowance.Limit; i++)
             {
                 var path = Path.Combine(dir.FullName, $"future-{i}");
-                Assert.True(await meter.TrySaveAsync(path, () => File.WriteAllTextAsync(path, "saved")));
+                Assert.True(await meter.TrySaveAsync(path, _ => File.WriteAllTextAsync(path, "saved")));
             }
             clock.Now = clock.Now.AddMonths(-6);
             if (readStatusFirst)
                 Assert.Equal(new MonthlyAllowance(0, new DateOnly(2027, 4, 1)), meter.GetStatus());
             else
-                Assert.False(await meter.TrySaveAsync(Path.Combine(dir.FullName, "blocked"), () => throw new InvalidOperationException()));
+                Assert.False(await meter.TrySaveAsync(Path.Combine(dir.FullName, "blocked"), _ => throw new InvalidOperationException()));
 
             // No intervening save to persist a correction. A new window must still reset in April.
             clock.Now = new DateTimeOffset(2027, 4, 1, 0, 0, 0, TimeSpan.Zero);
             var reopened = new FreeAllowance(dir.FullName, clock);
             Assert.Equal(new MonthlyAllowance(5, new DateOnly(2027, 5, 1)), reopened.GetStatus());
             var next = Path.Combine(dir.FullName, "next");
-            Assert.True(await reopened.TrySaveAsync(next, () => File.WriteAllTextAsync(next, "saved")));
+            Assert.True(await reopened.TrySaveAsync(next, _ => File.WriteAllTextAsync(next, "saved")));
             Assert.Equal(4, reopened.GetStatus().Remaining);
         }
         finally { dir.Delete(true); }
@@ -118,7 +119,7 @@ public sealed class AllowanceTests
             var file = Path.Combine(dir.FullName, "audio.m4a");
             if (completed) await File.WriteAllTextAsync(file, "saved");
             var journal = Path.Combine(dir.FullName, "usage.json");
-            await File.WriteAllTextAsync(journal, JsonSerializer.Serialize(new { Used = 4, Pending = file, Month = new DateOnly(2027, 9, 1) }));
+            await File.WriteAllTextAsync(journal, JsonSerializer.Serialize(new { Used = 4, Pending = file, Receipt = completed ? await FileReceipt.CaptureAsync(file) : null, Month = new DateOnly(2027, 9, 1) }));
             var meter = new FreeAllowance(dir.FullName, clock);
             var expected = new MonthlyAllowance(completed ? 0 : 1, new DateOnly(2027, 4, 1));
             Assert.Equal(expected, meter.GetStatus());
@@ -139,7 +140,7 @@ public sealed class AllowanceTests
             var meter = new FreeAllowance(dir.FullName, clock);
             var file = Path.Combine(dir.FullName, "audio.m4a");
             Assert.Equal(new DateOnly(2028, 3, 1), meter.GetStatus().ResetsOn);
-            Task Save()
+            Task Save(Action<FileReceipt> _)
             {
                 clock.Now = clock.Now.AddSeconds(1);
                 return succeeds ? File.WriteAllTextAsync(file, "saved") : Task.FromCanceled(new CancellationToken(true));
@@ -152,7 +153,7 @@ public sealed class AllowanceTests
     }
 
     [Theory]
-    [InlineData(30, 0)]
+    [InlineData(30, 1)]
     [InlineData(29, 5)]
     public async Task LegacyJournalUsesItsLastWriteMonthInDeviceTime(int utcDay, int remaining)
     {
@@ -206,7 +207,7 @@ public sealed class AllowanceTests
             var meter = new FreeAllowance(dir.FullName);
             Assert.Null(meter.GetStatus().Remaining);
             var output = Path.Combine(dir.FullName, "test.mp3");
-            var error = await Record.ExceptionAsync(() => meter.TrySaveAsync(output, () => File.WriteAllTextAsync(output, "test")));
+            var error = await Record.ExceptionAsync(() => meter.TrySaveAsync(output, _ => File.WriteAllTextAsync(output, "test")));
             Assert.True(error is JsonException or InvalidDataException);
             Assert.False(File.Exists(output));
             Assert.Equal(json, await File.ReadAllTextAsync(journal));
@@ -224,7 +225,7 @@ public sealed class AllowanceTests
         {
             var meter = new FreeAllowance(dir.FullName);
             var path = Path.Combine(dir.FullName, "first");
-            var first = meter.TrySaveAsync(path, async () =>
+            var first = meter.TrySaveAsync(path, async _ =>
             {
                 entered.SetResult();
                 await finish.Task;
@@ -234,7 +235,7 @@ public sealed class AllowanceTests
             {
                 await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
                 await Assert.ThrowsAsync<IOException>(() => new FreeAllowance(dir.FullName)
-                    .TrySaveAsync(Path.Combine(dir.FullName, "second"), () => throw new Exception()));
+                    .TrySaveAsync(Path.Combine(dir.FullName, "second"), _ => throw new Exception()));
             }
             finally { finish.SetResult(); await first; }
             Assert.Equal(4, meter.GetStatus().Remaining);
@@ -253,11 +254,11 @@ public sealed class AllowanceTests
             var pending = Path.Combine(dir.FullName, "interrupted.mp4");
             if (completed) await File.WriteAllTextAsync(pending, "saved");
             await File.WriteAllTextAsync(Path.Combine(dir.FullName, "usage.json"),
-                JsonSerializer.Serialize(new { Used = 2, Pending = pending }));
+                JsonSerializer.Serialize(new { Used = 2, Pending = pending, Receipt = completed ? await FileReceipt.CaptureAsync(pending) : null }));
             var meter = new FreeAllowance(dir.FullName);
             Assert.Equal(expectedRemaining, meter.GetStatus().Remaining);
             var next = Path.Combine(dir.FullName, "next.mp4");
-            Assert.True(await meter.TrySaveAsync(next, () => File.WriteAllTextAsync(next, "saved")));
+            Assert.True(await meter.TrySaveAsync(next, _ => File.WriteAllTextAsync(next, "saved")));
             Assert.Equal(expectedRemaining - 1, meter.GetStatus().Remaining);
         }
         finally { dir.Delete(true); }
