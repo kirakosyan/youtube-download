@@ -1,21 +1,37 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:StreamNest.App"
              x:Class="StreamNest.App.SelectionPage" BackgroundColor="{DynamicResource PageColor}">
-  <Grid Padding="24" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" MaximumWidthRequest="800">
-    <Label Text="{DynamicResource ChooseItems}" FontSize="28" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
-    <HorizontalStackLayout Grid.Row="1" Spacing="8">
-      <Button Text="{DynamicResource SelectAll}" Clicked="SelectAllClicked"/>
-      <Button Text="{DynamicResource SelectNone}" Clicked="SelectNoneClicked"/>
-    </HorizontalStackLayout>
+  <Grid Padding="24" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" MaximumWidthRequest="924">
+    <Label Text="{DynamicResource ChooseItems}" FontSize="24" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
+    <VerticalStackLayout Grid.Row="1" Spacing="8">
+      <Grid ColumnDefinitions="*,32,Auto" ColumnSpacing="8">
+        <Entry x:Name="Query" Placeholder="{DynamicResource Search}" TextChanged="FilterChanged" ClearButtonVisibility="WhileEditing"/>
+        <CheckBox Grid.Column="1" x:Name="HideSaved" CheckedChanged="FilterChanged" SemanticProperties.Description="{DynamicResource HideSaved}"/>
+        <Label Grid.Column="2" Text="{DynamicResource HideSaved}" VerticalOptions="Center">
+          <Label.GestureRecognizers><TapGestureRecognizer Tapped="HideTapped"/></Label.GestureRecognizers>
+        </Label>
+      </Grid>
+      <FlexLayout Wrap="Wrap">
+        <Button Text="{DynamicResource SelectAll}" Clicked="SelectAllClicked" Margin="0,0,6,4"/>
+        <Button Text="{DynamicResource SelectNone}" Clicked="SelectNoneClicked" Margin="0,0,6,4"/>
+        <Button x:Name="First" Clicked="FirstClicked" Margin="0,0,6,4"/>
+        <Grid ColumnDefinitions="88,Auto" ColumnSpacing="6" Margin="0,0,0,4">
+          <Entry x:Name="Range" Placeholder="1-5" SemanticProperties.Description="{DynamicResource RangeLabel}" Completed="RangeClicked"/>
+          <Button Grid.Column="1" Text="{DynamicResource RangeLabel}" Clicked="RangeClicked"/>
+        </Grid>
+      </FlexLayout>
+    </VerticalStackLayout>
     <CollectionView Grid.Row="2" x:Name="Rows" SelectionMode="None">
+      <CollectionView.EmptyView><Label Text="{DynamicResource NoMatch}"/></CollectionView.EmptyView>
       <CollectionView.ItemTemplate><DataTemplate x:DataType="local:QueueRow">
         <Border Padding="10,5" Margin="0,0,5,5">
-          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+          <Grid ColumnDefinitions="32,26,*" RowDefinitions="Auto,Auto" ColumnSpacing="10">
             <CheckBox Grid.RowSpan="2" IsChecked="{Binding Selected, Mode=TwoWay}" SemanticProperties.Description="{Binding Title}"/>
-            <Label Grid.Column="1" Text="{Binding Title}" VerticalOptions="Center" LineBreakMode="WordWrap">
+            <Label Grid.Column="1" Grid.RowSpan="2" Text="{Binding Number}" HorizontalTextAlignment="End" TextColor="{DynamicResource MutedInk}" VerticalOptions="Center"/>
+            <Label Grid.Column="2" FontAttributes="Bold" Text="{Binding Title}" VerticalOptions="Center" LineBreakMode="WordWrap">
               <Label.GestureRecognizers><TapGestureRecognizer Tapped="ToggleClicked"/></Label.GestureRecognizers>
             </Label>
-            <Label Grid.Column="1" Grid.Row="1" Text="{Binding PreviewText}" FontSize="12" TextColor="{DynamicResource MutedInk}"/>
+            <Label Grid.Column="2" Grid.Row="1" Text="{Binding PreviewText}" FontSize="12" TextColor="{DynamicResource MutedInk}"/>
           </Grid>
         </Border>
       </DataTemplate></CollectionView.ItemTemplate>

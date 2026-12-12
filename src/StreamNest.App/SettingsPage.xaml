@@ -10,8 +10,36 @@
       </Grid>
     </Border>
     <ScrollView Grid.Row="1">
-      <VerticalStackLayout x:Name="Options" MaximumWidthRequest="770" Padding="26,28" Spacing="15">
-        <Label Text="{DynamicResource Settings}" FontSize="34" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
+      <VerticalStackLayout x:Name="Options" MaximumWidthRequest="924" Padding="24,16" Spacing="12">
+        <Label Text="{DynamicResource Settings}" FontSize="24" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
+        <Border Padding="18,14">
+          <VerticalStackLayout Spacing="8">
+            <Label Text="{DynamicResource Subscription}" FontSize="17" FontAttributes="Bold"/>
+            <Label x:Name="Plan"/>
+            <Button x:Name="Buy" Style="{StaticResource Primary}" IsVisible="False" Clicked="BuyClicked"/>
+            <FlexLayout Wrap="Wrap">
+              <Button Text="{DynamicResource Restore}" Clicked="RestoreClicked" Margin="0,0,8,4"/>
+              <Button Text="{DynamicResource Manage}" Clicked="ManageClicked" Margin="0,0,0,4"/>
+            </FlexLayout>
+          </VerticalStackLayout>
+        </Border>
+        <Border Padding="18,14">
+          <VerticalStackLayout Spacing="8">
+            <Label Text="{DynamicResource Defaults}" FontSize="17" FontAttributes="Bold"/>
+            <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+              <Label Text="{DynamicResource Video}" VerticalOptions="Center"/>
+              <Picker x:Name="VideoFormat" Grid.Column="1" SelectedIndexChanged="DefaultChanged" SemanticProperties.Description="{DynamicResource Format}"/>
+              <Picker x:Name="VideoQuality" Grid.Column="2" SelectedIndexChanged="QualityChanged" SemanticProperties.Description="{DynamicResource Quality}"/>
+              <Label Grid.Row="1" Text="{DynamicResource Audio}" VerticalOptions="Center"/>
+              <Picker x:Name="AudioFormat" Grid.Row="1" Grid.Column="1" SelectedIndexChanged="DefaultChanged" SemanticProperties.Description="{DynamicResource Format}"/>
+              <Picker x:Name="AudioQuality" Grid.Row="1" Grid.Column="2" SelectedIndexChanged="QualityChanged" SemanticProperties.Description="{DynamicResource Quality}"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <Label x:Name="Destination" VerticalOptions="Center" LineBreakMode="MiddleTruncation"/>
+              <Button Grid.Column="1" Text="{DynamicResource Change}" Clicked="FolderClicked"/>
+            </Grid>
+          </VerticalStackLayout>
+        </Border>
         <Border Padding="22,17">
           <VerticalStackLayout Spacing="10">
             <Label Text="{DynamicResource Appearance}" FontSize="20" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level2"/>
@@ -51,7 +79,12 @@
             <Label x:Name="UpdateMessage" IsVisible="False"/>
           </VerticalStackLayout>
         </Border>
-        <Button Text="{DynamicResource Feedback}" Clicked="FeedbackClicked" HorizontalOptions="Start"/>
+        <FlexLayout Wrap="Wrap">
+          <Button Text="{DynamicResource ClearHistory}" Clicked="ClearClicked" Margin="0,0,8,4"/>
+          <Button Text="{DynamicResource Privacy}" Clicked="PrivacyClicked" Margin="0,0,8,4"/>
+          <Button Text="{DynamicResource Support}" Clicked="SupportClicked" Margin="0,0,8,4"/>
+          <Button Text="{DynamicResource RateApp}" Clicked="FeedbackClicked" Margin="0,0,8,4"/>
+        </FlexLayout>
       </VerticalStackLayout>
     </ScrollView>
   </Grid>

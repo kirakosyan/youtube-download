@@ -79,20 +79,20 @@
   <data name="ChooseItems" xml:space="preserve"><value>आइटम चुनें</value></data>
   <data name="SelectAll" xml:space="preserve"><value>सभी चुनें</value></data>
   <data name="SelectNone" xml:space="preserve"><value>चयन हटाएँ</value></data>
-  <data name="SelectedCount" xml:space="preserve"><value>{0} चुने गए</value></data>
-  <data name="SelectedFree" xml:space="preserve"><value>{0} चुने गए · {1} मुफ़्त डाउनलोड शेष</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>चयनित · {0}</value></data>
+  <data name="SelectedFree" xml:space="preserve"><value>चयनित {0}   ·   मुफ़्त शेष {1}</value></data>
   <data name="AudioLanguage" xml:space="preserve"><value>ऑडियो की भाषा</value></data>
   <data name="SourceDefault" xml:space="preserve"><value>वीडियो की डिफ़ॉल्ट भाषा</value></data>
   <data name="Captions" xml:space="preserve"><value>सबटाइटल (.srt)</value></data>
   <data name="CaptionOff" xml:space="preserve"><value>बंद</value></data>
   <data name="AutoCaption" xml:space="preserve"><value>{0} (स्वचालित)</value></data>
-  <data name="ChapterCount" xml:space="preserve"><value>{0} अध्याय</value></data>
+  <data name="ChapterCount" xml:space="preserve"><value>अध्याय · {0}</value></data>
   <data name="EstimatedSize" xml:space="preserve"><value>लगभग {0}</value></data>
   <data name="BatchQuality" xml:space="preserve"><value>हर आइटम के लिए मिलती-जुलती ऑडियो बिटरेट या चुनी गई या उससे कम वीडियो गुणवत्ता का उपयोग होगा।</value></data>
   <data name="CaptionsMissing" xml:space="preserve"><value>चुने गए सबटाइटल उपलब्ध नहीं हैं</value></data>
-  <data name="BatchMissingCaptions" xml:space="preserve"><value>चुने गए सबटाइटल के बिना सहेजे गए: {0}</value></data>
+  <data name="BatchMissingCaptions" xml:space="preserve"><value>चुने गए सबटाइटल के बिना · {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{1} में से {0} · {2}</value></data>
-  <data name="BatchResult" xml:space="preserve"><value>{0} सहेजे गए · {1} विफल</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>सेव हुए {0} · विफल {1}</value></data>
   <data name="SelectFewer" xml:space="preserve"><value>अपनी शेष मुफ़्त डाउनलोड सीमा में रहने के लिए कम आइटम चुनें।</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>इस आइटम के लिए चुना गया फ़ॉर्मेट, भाषा या सबटाइटल उपलब्ध नहीं है। दूसरे विकल्पों के साथ फिर कोशिश करें।</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>इस प्लेलिस्ट में कोई उपलब्ध वीडियो नहीं है।</value></data>
@@ -110,4 +110,31 @@
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>पहले चुनी गई फ़ाइलों के लिए कोई फ़ॉर्मैट नहीं मिला। प्रीव्यू देखने के लिए दूसरी फ़ाइलें चुनें।</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>हर फ़ाइल के लिए चुनी गई बिटरेट के सबसे करीब उपलब्ध M4A बिटरेट दिखाई गई है।</value></data>
   <data name="BatchSourceQuality" xml:space="preserve"><value>TikTok और Instagram की MP4 और M4A फ़ाइलों की मूल गुणवत्ता बनी रहती है।</value></data>
+  <data name="Paste" xml:space="preserve"><value>पेस्ट करें</value></data>
+  <data name="SkippedLinks" xml:space="preserve"><value>छोड़े गए लिंक {0} · {1}</value></data>
+  <data name="Original" xml:space="preserve"><value>मूल गुणवत्ता</value></data>
+  <data name="Again" xml:space="preserve"><value>फिर डाउनलोड करें</value></data>
+  <data name="Duplicates" xml:space="preserve"><value>इस फ़ॉर्मेट में पहले से सेव हैं · {0}। नई कॉपियाँ डाउनलोड करके प्लान में गिनें?</value></data>
+  <data name="Retrying" xml:space="preserve"><value>कनेक्शन टूट गया। फिर कोशिश हो रही है…</value></data>
+  <data name="Finalizing" xml:space="preserve"><value>फ़ाइल की जाँच हो रही है…</value></data>
+  <data name="Converting" xml:space="preserve"><value>मीडिया तैयार हो रहा है…</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>कनेक्शन टूट गया या समय समाप्त हो गया। नेटवर्क जाँचकर फिर कोशिश करें।</value></data>
+  <data name="RateLimited" xml:space="preserve"><value>साइट ने अनुरोध सीमित किए हैं। बाद में फिर कोशिश करें।</value></data>
+  <data name="UnavailableSource" xml:space="preserve"><value>साइट ने अनुमति नहीं दी या वीडियो उपलब्ध नहीं है।</value></data>
+  <data name="Search" xml:space="preserve"><value>शीर्षक खोजें</value></data>
+  <data name="HideSaved" xml:space="preserve"><value>सेव किए गए छिपाएँ</value></data>
+  <data name="FirstCount" xml:space="preserve"><value>पहले {0}</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>रेंज चुनें</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>कोई परिणाम नहीं</value></data>
+  <data name="All" xml:space="preserve"><value>सभी</value></data>
+  <data name="Locate" xml:space="preserve"><value>फ़ाइल ढूँढें</value></data>
+  <data name="Subscription" xml:space="preserve"><value>मासिक सदस्यता</value></data>
+  <data name="Restore" xml:space="preserve"><value>खरीदारी बहाल करें</value></data>
+  <data name="Manage" xml:space="preserve"><value>सदस्यता प्रबंधित करें</value></data>
+  <data name="NoSubscription" xml:space="preserve"><value>इस Microsoft Store खाते में कोई सक्रिय सदस्यता नहीं मिली।</value></data>
+  <data name="Defaults" xml:space="preserve"><value>डाउनलोड सेटिंग</value></data>
+  <data name="Privacy" xml:space="preserve"><value>निजता</value></data>
+  <data name="Support" xml:space="preserve"><value>सहायता</value></data>
+  <data name="Automatic" xml:space="preserve"><value>अपने आप</value></data>
+  <data name="StartHint" xml:space="preserve"><value>एक या कई लिंक पेस्ट करें। फ़ॉर्मेट जाँचें, फ़ोल्डर चुनें और डाउनलोड से पहले अनुमति की पुष्टि करें।</value></data>
 </root>

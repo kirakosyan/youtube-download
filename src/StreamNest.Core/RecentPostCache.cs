@@ -13,6 +13,11 @@ internal sealed class RecentPostCache<T>(TimeProvider? clock = null) where T : c
                 ? cached.Post : null;
     }
 
+    public void Invalidate(string id)
+    {
+        lock (posts) posts.Remove(id);
+    }
+
     public void Store(string id, T post)
     {
         lock (posts)

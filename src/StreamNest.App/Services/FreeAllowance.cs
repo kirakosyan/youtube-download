@@ -9,15 +9,28 @@ internal readonly record struct MonthlyAllowance(int? Remaining, DateOnly Resets
         !subscribed && Remaining is int left && selectedCount > left && !string.IsNullOrWhiteSpace(price);
 }
 
+internal sealed class SubscriptionLicense(TimeProvider? timeProvider = null)
+{
+    public const string Offer = "streamnest_monthly";
+    private DateTimeOffset paidUntil;
+    public bool Active => paidUntil > (timeProvider ?? TimeProvider.System).GetUtcNow();
+
+    // Replace only after a complete Store response. A failed refresh can retain a
+    // previously verified license, but never extend it beyond its expiry.
+    public void Refresh(IEnumerable<(string Token, bool IsActive, DateTimeOffset Expires)> licenses) =>
+        paidUntil = licenses.Where(x => x.Token == Offer && x.IsActive)
+            .Select(x => x.Expires).DefaultIfEmpty(DateTimeOffset.MinValue).Max();
+}
+
 // Hold the exclusive lease through the transfer so two windows cannot spend the last credit.
 internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider = null)
 {
     public const int Limit = 5;
     private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     private string StateFile => Path.Combine(directory, "usage.json");
-    private sealed record State([property: JsonRequired] int Used, string? Pending = null, DateOnly? Month = null)
+    private sealed record State([property: JsonRequired] int Used, string? Pending = null, DateOnly? Month = null, FileReceipt? Receipt = null)
     {
-        public int CountUsed() => Used + (Pending is not null && File.Exists(Pending) ? 1 : 0);
+        public int CountUsed() => Used + (Receipt?.Matches(Pending) == true ? 1 : 0);
     }
 
     private static DateOnly StartOfMonth(DateTime date) => new(date.Year, date.Month, 1);
@@ -41,7 +54,7 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
         }
     }
 
-    public async Task<bool> TrySaveAsync(string newFile, Func<Task> save)
+    public async Task<bool> TrySaveAsync(string newFile, Func<Action<FileReceipt>, Task> save)
     {
         Directory.CreateDirectory(directory);
         using var lease = OpenLease();
@@ -51,7 +64,7 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
         if (File.Exists(newFile)) throw new IOException("The destination already exists.");
         // A successful transfer uses the month in which its credit was reserved.
         Write(new(used, newFile, state.Month));
-        try { await save(); }
+        try { await save(receipt => Write(new(used, newFile, state.Month, receipt))); }
         catch { Write(new(used, Month: state.Month)); throw; }
         // The media is committed. If finalization fails, the pending record already
         // accounts for the file and the next reservation rolls it into Used.

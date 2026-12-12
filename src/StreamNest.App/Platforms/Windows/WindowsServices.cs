@@ -59,18 +59,17 @@ internal sealed class WindowsStoreFeatures : IStoreFeatures
 internal sealed class StoreSubscription : IAppSubscription
 {
     // Match the Product ID of this app's subscription add-on in Partner Center.
-    private const string ProductId = "streamnest_monthly";
+    private const string ProductId = SubscriptionLicense.Offer;
     private StoreContext? context;
-    private DateTimeOffset paidUntil;
-    public bool Active => paidUntil > DateTimeOffset.UtcNow;
+    private readonly SubscriptionLicense entitlement = new();
+    public bool Active => entitlement.Active;
     public string? Price { get; private set; }
 
     public async Task RefreshLicenseAsync(Window owner)
     {
         context ??= WindowsStoreFeatures.ForWindow(owner);
         var license = await context.GetAppLicenseAsync();
-        paidUntil = license.AddOnLicenses.Values.Where(x => x.InAppOfferToken == ProductId && x.IsActive)
-            .Select(x => x.ExpirationDate).DefaultIfEmpty(DateTimeOffset.MinValue).Max();
+        entitlement.Refresh(license.AddOnLicenses.Values.Select(x => (x.InAppOfferToken, x.IsActive, x.ExpirationDate)));
     }
 
     public Task RefreshAsync(Window owner) => FindOfferAsync(owner);
@@ -130,8 +129,22 @@ internal sealed class WindowsFiles : IFileActions
     public async Task<bool> OpenFolderAsync(string folder) =>
         await Windows.System.Launcher.LaunchFolderAsync(await StorageFolder.GetFolderFromPathAsync(folder));
 
-    public async Task<bool> ShowFolderAsync(string path) =>
-        Path.GetDirectoryName(path) is { } folder && await OpenFolderAsync(folder);
+    public async Task<bool> ShowFolderAsync(string path)
+    {
+        if (Path.GetDirectoryName(path) is not { } folder) return false;
+        var options = new FolderLauncherOptions();
+        options.ItemsToSelect.Add(await StorageFile.GetFileFromPathAsync(path));
+        return await Windows.System.Launcher.LaunchFolderAsync(await StorageFolder.GetFolderFromPathAsync(folder), options);
+    }
+
+    public async Task<string?> LocateAsync(Window owner, string extension)
+    {
+        if (extension is not ("mp4" or "webm" or "mp3" or "m4a")) return null;
+        var picker = new FileOpenPicker();
+        picker.FileTypeFilter.Add("." + extension);
+        InitializeWithWindow.Initialize(picker, WindowHandle(owner));
+        return (await picker.PickSingleFileAsync())?.Path;
+    }
 
     public async Task<bool> GetLibroNestAsync() => await Windows.System.Launcher.LaunchUriAsync(
         new Uri("ms-windows-store://pdp/?ProductId=9MX3S655HWN7"));

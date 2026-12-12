@@ -1,13 +1,17 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:StreamNest.App" x:Class="StreamNest.App.HistoryPage"
              BackgroundColor="{DynamicResource PageColor}">
-  <Grid Padding="24" RowDefinitions="Auto,*,Auto" RowSpacing="16" MaximumWidthRequest="800">
+  <Grid Padding="24" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" MaximumWidthRequest="924">
     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-      <Label Text="{DynamicResource Recent}" FontSize="28" FontAttributes="Bold" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1"/>
+      <Label Text="{DynamicResource Recent}" FontSize="24" FontAttributes="Bold" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1"/>
       <Button Grid.Column="1" x:Name="Clear" Text="{DynamicResource ClearHistory}" Clicked="ClearClicked"/>
     </Grid>
-    <CollectionView x:Name="Entries" Grid.Row="1" SelectionMode="None">
-      <CollectionView.EmptyView><Label Text="{DynamicResource HistoryEmpty}" Margin="4,18"/></CollectionView.EmptyView>
+    <Grid Grid.Row="1" ColumnDefinitions="2*,*" ColumnSpacing="12">
+      <Entry x:Name="Query" Placeholder="{DynamicResource Search}" TextChanged="FilterChanged" ClearButtonVisibility="WhileEditing"/>
+      <Picker Grid.Column="1" x:Name="Filter" SelectedIndexChanged="FilterChanged" SemanticProperties.Description="{DynamicResource Recent}"/>
+    </Grid>
+    <CollectionView x:Name="Entries" Grid.Row="2" SelectionMode="None">
+      <CollectionView.EmptyView><Label x:Name="EmptyText" Text="{DynamicResource HistoryEmpty}" Margin="4,18"/></CollectionView.EmptyView>
       <CollectionView.ItemTemplate><DataTemplate x:DataType="local:HistoryRow">
         <Border Padding="16,12" Margin="0,0,5,8">
           <VerticalStackLayout Spacing="5">
@@ -18,12 +22,13 @@
               <Button Text="{Binding OpenLabel}" IsVisible="{Binding Available}" Clicked="OpenClicked" Margin="0,3,8,0"/>
               <Button Text="{Binding LibroLabel}" IsVisible="{Binding CanImport}" Clicked="LibroClicked" Margin="0,3,8,0"/>
               <Button Text="{DynamicResource ShowFolder}" IsVisible="{Binding Available}" Clicked="FolderClicked" Margin="0,3,0,0"/>
-              <Button Text="{DynamicResource Retry}" IsVisible="{Binding Retryable}" Clicked="RetryClicked" Margin="0,3,0,0"/>
+              <Button Text="{DynamicResource Locate}" IsVisible="{Binding Missing}" Clicked="LocateClicked" Margin="0,3,8,0"/>
+              <Button Text="{Binding RetryLabel}" IsVisible="{Binding Retryable}" Clicked="RetryClicked" Margin="0,3,0,0"/>
             </FlexLayout>
           </VerticalStackLayout>
         </Border>
       </DataTemplate></CollectionView.ItemTemplate>
     </CollectionView>
-    <Button Grid.Row="2" Text="{DynamicResource Done}" Clicked="DoneClicked" HorizontalOptions="End" Style="{StaticResource Primary}"/>
+    <Button Grid.Row="3" Text="{DynamicResource Done}" Clicked="DoneClicked" HorizontalOptions="End" Style="{StaticResource Primary}"/>
   </Grid>
 </ContentPage>

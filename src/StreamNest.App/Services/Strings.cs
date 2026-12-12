@@ -7,7 +7,8 @@ internal static class Strings
 {
     private static readonly ResourceManager Resources = new("StreamNest.App.Resources.Text", typeof(Strings).Assembly);
     internal static readonly string[] Codes = ["en", "es", "fr", "de", "pt", "ru", "hi", "tr", "id", "th", "pl"];
-    internal static readonly string[] Names = ["English", "Español", "Français", "Deutsch", "Português", "Русский", "हिन्दी", "Türkçe", "Bahasa Indonesia", "ไทย", "Polski"];
+    internal static readonly string[] Names = ["English", "Español", "Français", "Deutsch", "Português (Brasil)", "Русский", "हिन्दी", "Türkçe", "Bahasa Indonesia", "ไทย", "Polski"];
+    internal static CultureInfo Regional => CultureInfo.CurrentCulture;
     internal static CultureInfo Culture { get; private set; } = CultureInfo.InvariantCulture;
 
     public static string Get(string key) => Resources.GetString(key, Culture) ?? throw new MissingManifestResourceException(key);

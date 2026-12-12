@@ -1,37 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:StreamNest.App" x:Class="StreamNest.App.MainPage"
-             BackgroundColor="{DynamicResource PageColor}">
-  <Grid RowDefinitions="Auto,*">
-    <Border Grid.Row="0" StrokeShape="Rectangle" StrokeThickness="0" Padding="28,12">
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:StreamNest.App"
+             x:Class="StreamNest.App.MainPage" BackgroundColor="{DynamicResource PageColor}">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border StrokeShape="Rectangle" StrokeThickness="0" Padding="22,10">
       <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
-        <Border Background="{DynamicResource BrandBrush}" StrokeThickness="0" WidthRequest="38" HeightRequest="38" StrokeShape="RoundRectangle 9">
-          <Path Data="M 12,2 L 12,15 M 6,9 L 12,15 L 18,9 M 3,17 L 3,21 L 21,21 L 21,17"
-                Stroke="White" StrokeThickness="2.3" HorizontalOptions="Center" VerticalOptions="Center"/>
+        <Border Background="{DynamicResource BrandBrush}" StrokeThickness="0" WidthRequest="40" HeightRequest="40" StrokeShape="RoundRectangle 11">
+          <Grid WidthRequest="32" HeightRequest="32">
+            <Path Data="M 12,5 L 24,12 L 12,19 Z" Fill="White"/>
+            <Path Data="M 6,18 L 16,26 L 26,18" Stroke="#88F4C6" StrokeThickness="3.6" StrokeLineJoin="Round" StrokeLineCap="Round"/>
+          </Grid>
         </Border>
-        <Label Grid.Column="1" Text="StreamNest" FontSize="22" FontAttributes="Bold" VerticalOptions="Center"/>
+        <Label Grid.Column="1" LineBreakMode="TailTruncation" Text="StreamNest" FontSize="21" FontAttributes="Bold" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1"/>
         <Button Grid.Column="2" x:Name="HistoryButton" Text="{DynamicResource Recent}" Clicked="HistoryClicked"/>
         <Button Grid.Column="3" x:Name="SettingsButton" Text="{DynamicResource Settings}" Clicked="SettingsClicked"/>
       </Grid>
     </Border>
     <ScrollView Grid.Row="1">
-      <VerticalStackLayout MaximumWidthRequest="770" HorizontalOptions="Fill" Padding="26,28,26,26" Spacing="15">
-        <Label Text="{DynamicResource Heading}" FontSize="34" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
-        <Border Padding="22,17">
+      <VerticalStackLayout MaximumWidthRequest="938" HorizontalOptions="Fill" Padding="22,16" Spacing="12">
+        <Border Padding="18,14">
           <VerticalStackLayout Spacing="10">
-            <Label Text="{DynamicResource Links}" Style="{StaticResource Field}"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-              <Editor x:Name="LinkInput" Placeholder="{DynamicResource PasteLinks}" AutoSize="TextChanges" MaximumHeightRequest="100"
-                      MinimumHeightRequest="44" TextChanged="LinkChanged" SemanticProperties.Description="{DynamicResource Links}"/>
-              <Button x:Name="Inspect" Grid.Column="1" Text="{DynamicResource Inspect}" Clicked="InspectClicked" Style="{StaticResource Primary}"/>
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+              <Label Text="{DynamicResource Links}" FontSize="17" FontAttributes="Bold" VerticalOptions="Center"/>
+              <Button Grid.Column="1" x:Name="VideoMode" Text="{DynamicResource Video}" Clicked="VideoClicked"/>
+              <Button Grid.Column="2" x:Name="AudioMode" Text="{DynamicResource Audio}" Clicked="AudioClicked"/>
             </Grid>
-            <Grid x:Name="PlaylistContext" IsVisible="False" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <Editor x:Name="LinkInput" Placeholder="{DynamicResource PasteLinks}" AutoSize="TextChanges" MaximumHeightRequest="82"
+                      MinimumHeightRequest="44" TextChanged="LinkChanged" SemanticProperties.Description="{DynamicResource Links}"/>
+              <Button x:Name="PasteButton" Grid.Column="1" Text="{DynamicResource Paste}" Clicked="PasteClicked"/>
+              <Button x:Name="Inspect" Grid.Column="2" Text="{DynamicResource Inspect}" Clicked="InspectClicked" Style="{StaticResource Primary}"/>
+            </Grid>
+            <Label x:Name="InvalidLinks" FontSize="13" TextColor="{DynamicResource ErrorInk}" IsVisible="False" MaxLines="2" LineBreakMode="TailTruncation"/>
+            <Grid x:Name="PlaylistContext" IsVisible="False" ColumnDefinitions="32,*" ColumnSpacing="8">
               <CheckBox x:Name="IncludePlaylist" CheckedChanged="PlaylistChanged" SemanticProperties.Description="{DynamicResource IncludePlaylist}"/>
               <Label Grid.Column="1" Text="{DynamicResource IncludePlaylist}" VerticalOptions="Center"/>
-            </Grid>
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-              <Button x:Name="VideoMode" Text="{DynamicResource Video}" Clicked="VideoClicked"/>
-              <Button x:Name="AudioMode" Grid.Column="1" Text="{DynamicResource Audio}" Clicked="AudioClicked"/>
             </Grid>
             <Grid x:Name="QueueBar" IsVisible="False" ColumnDefinitions="*,Auto" ColumnSpacing="10">
               <Label x:Name="QueueCount" VerticalOptions="Center" FontAttributes="Bold"/>
@@ -40,70 +43,93 @@
             <Label x:Name="QuotaHint" IsVisible="False" Text="{DynamicResource SelectFewer}" FontSize="13"/>
           </VerticalStackLayout>
         </Border>
-        <Border x:Name="OptionsCard" IsVisible="False" Padding="22,16">
-          <VerticalStackLayout Spacing="10">
-            <Label x:Name="MediaTitle" FontSize="19" FontAttributes="Bold" LineBreakMode="WordWrap"/>
-            <Label x:Name="MediaByline" FontSize="13" TextColor="{DynamicResource MutedInk}"/>
-            <VerticalStackLayout x:Name="LanguagePanel" IsVisible="False" Spacing="2">
-              <Label Text="{DynamicResource AudioLanguage}" Style="{StaticResource Field}"/>
-              <Picker x:Name="AudioLanguages" SelectedIndexChanged="AudioLanguageChanged" SemanticProperties.Description="{DynamicResource AudioLanguage}"/>
-            </VerticalStackLayout>
+        <Border x:Name="GettingStarted" Padding="20,18" StrokeThickness="0" Background="{DynamicResource ModeIdleBrush}">
+          <VerticalStackLayout Spacing="7">
+            <Label Text="{DynamicResource Heading}" FontSize="18" FontAttributes="Bold" TextColor="{DynamicResource SecondaryInk}"/>
+            <Label Text="{DynamicResource StartHint}" TextColor="{DynamicResource MutedInk}"/>
+          </VerticalStackLayout>
+        </Border>
+        <Border x:Name="OptionsCard" IsVisible="False" Padding="18,14">
+          <VerticalStackLayout Spacing="12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+              <Border x:Name="Artwork" IsVisible="False" WidthRequest="176" HeightRequest="99" StrokeShape="RoundRectangle 8"
+                      StrokeThickness="0" Background="{DynamicResource ModeIdleBrush}">
+                <Image x:Name="Cover" Aspect="AspectFill"/>
+              </Border>
+              <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                <Label x:Name="MediaTitle" FontSize="18" FontAttributes="Bold" MaxLines="3" LineBreakMode="TailTruncation"/>
+                <Label x:Name="MediaByline" FontSize="13" TextColor="{DynamicResource MutedInk}"/>
+                <Label x:Name="PreviewSize" FontSize="13" TextColor="{DynamicResource AccentColor}" FontAttributes="Bold"/>
+              </VerticalStackLayout>
+            </Grid>
+            <BoxView HeightRequest="1" Color="{DynamicResource DividerColor}"/>
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="14">
               <Label Text="{DynamicResource Format}" Style="{StaticResource Field}"/>
               <Label Grid.Column="1" Text="{DynamicResource Quality}" Style="{StaticResource Field}"/>
               <Picker Grid.Row="1" x:Name="Formats" SemanticProperties.Description="{DynamicResource Format}" SelectedIndexChanged="FormatChanged"/>
               <Picker Grid.Row="1" Grid.Column="1" x:Name="Qualities" SelectedIndexChanged="QualityChanged" SemanticProperties.Description="{DynamicResource Quality}"/>
             </Grid>
-            <Label x:Name="PreviewSize" FontSize="13"/>
-            <CollectionView x:Name="BatchFiles" IsVisible="False" SelectionMode="None" HeightRequest="180"
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14" x:Name="Tracks">
+              <VerticalStackLayout x:Name="LanguagePanel" IsVisible="False" Spacing="2">
+                <Label Text="{DynamicResource AudioLanguage}" Style="{StaticResource Field}"/>
+                <Picker x:Name="AudioLanguages" SelectedIndexChanged="AudioLanguageChanged" SemanticProperties.Description="{DynamicResource AudioLanguage}"/>
+              </VerticalStackLayout>
+              <VerticalStackLayout Grid.Column="1" x:Name="CaptionPanel" IsVisible="False" Spacing="2">
+                <Label Text="{DynamicResource Captions}" Style="{StaticResource Field}"/>
+                <Picker x:Name="CaptionPicker" SemanticProperties.Description="{DynamicResource Captions}"/>
+              </VerticalStackLayout>
+            </Grid>
+            <CollectionView x:Name="BatchFiles" IsVisible="False" SelectionMode="None" HeightRequest="142"
                             VerticalScrollBarVisibility="Always" SemanticProperties.Description="{DynamicResource SelectedFiles}">
               <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="local:QueueRow">
                   <VerticalStackLayout Padding="0,4,14,6" Spacing="2">
-                    <Label Text="{Binding Title}" FontAttributes="Bold" LineBreakMode="WordWrap"/>
+                    <Label Text="{Binding Title}" FontAttributes="Bold" LineBreakMode="TailTruncation"/>
                     <Label Text="{Binding PreviewText}" FontSize="12" TextColor="{DynamicResource MutedInk}"/>
                   </VerticalStackLayout>
                 </DataTemplate>
               </CollectionView.ItemTemplate>
             </CollectionView>
-            <VerticalStackLayout x:Name="CaptionPanel" IsVisible="False" Spacing="2">
-              <Label Text="{DynamicResource Captions}" Style="{StaticResource Field}"/>
-              <Picker x:Name="CaptionPicker" SemanticProperties.Description="{DynamicResource Captions}"/>
-            </VerticalStackLayout>
           </VerticalStackLayout>
         </Border>
-        <Border Padding="22,16">
-          <VerticalStackLayout Spacing="10">
-            <Label Text="{DynamicResource Destination}" Style="{StaticResource Field}"/>
-            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-              <Label x:Name="FolderLabel" TextColor="{DynamicResource MutedInk}" LineBreakMode="MiddleTruncation" VerticalOptions="Center"/>
-              <Button x:Name="OpenFolder" Grid.Column="1" Text="{DynamicResource OpenFolder}" Clicked="OpenFolderClicked"/>
-              <Button x:Name="ChooseFolder" Grid.Column="2" Text="{DynamicResource Change}" Clicked="FolderClicked"/>
-            </Grid>
-            <BoxView HeightRequest="1" Color="{DynamicResource DividerColor}" Margin="0,3"/>
-            <Label x:Name="Allowance" FontAttributes="Bold"/>
-            <Label x:Name="ResetDate" TextColor="{DynamicResource MutedInk}" FontSize="13"/>
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-              <CheckBox x:Name="Rights" WidthRequest="36" SemanticProperties.Description="{DynamicResource RightsText}" CheckedChanged="RightsChanged"/>
-              <Label Grid.Column="1" Text="{DynamicResource RightsText}" VerticalOptions="Center">
-                <Label.GestureRecognizers><TapGestureRecognizer Tapped="RightsTapped"/></Label.GestureRecognizers>
-              </Label>
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-              <Button x:Name="Save" Text="{DynamicResource Download}" Clicked="SaveClicked" Style="{StaticResource Primary}"/>
-              <Button x:Name="Upgrade" IsVisible="False" Clicked="UpgradeClicked" Style="{StaticResource Primary}"/>
-              <Button Grid.Column="1" x:Name="CancelJob" Text="{DynamicResource Cancel}" IsVisible="False" Clicked="CancelClicked"/>
-            </Grid>
-            <ProgressBar x:Name="Transfer" IsVisible="False" ProgressColor="{DynamicResource AccentColor}"/>
-            <Label x:Name="Notice" IsVisible="False" FontSize="14" TextColor="{DynamicResource NoticeInk}"/>
-            <FlexLayout x:Name="Actions" IsVisible="False" Wrap="Wrap" AlignItems="Center">
-              <Button x:Name="OpenMedia" Clicked="OpenClicked" Margin="0,0,8,4"/>
-              <Button x:Name="Libro" Clicked="LibroClicked" Margin="0,0,8,4"/>
-              <Button Text="{DynamicResource ShowFolder}" Clicked="ShowFolderClicked" Margin="0,0,0,4"/>
-            </FlexLayout>
-          </VerticalStackLayout>
+        <Border Padding="18,12">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+              <Label Text="{DynamicResource Destination}" Style="{StaticResource Field}"/>
+              <Label x:Name="FolderLabel" TextColor="{DynamicResource MutedInk}" LineBreakMode="MiddleTruncation" FontSize="13"/>
+            </VerticalStackLayout>
+            <Button x:Name="OpenFolder" Grid.Column="1" Text="{DynamicResource OpenFolder}" Clicked="OpenFolderClicked"/>
+            <Button x:Name="ChooseFolder" Grid.Column="2" Text="{DynamicResource Change}" Clicked="FolderClicked"/>
+          </Grid>
         </Border>
       </VerticalStackLayout>
     </ScrollView>
+    <Border Grid.Row="2" StrokeShape="Rectangle" StrokeThickness="0">
+      <VerticalStackLayout MaximumWidthRequest="938" Padding="22,10,22,14" Spacing="7">
+        <Label x:Name="Notice" IsVisible="False" MaxLines="2" LineBreakMode="TailTruncation" FontSize="14" TextColor="{DynamicResource NoticeInk}"/>
+        <Label x:Name="TransferDetail" IsVisible="False" FontSize="13" TextColor="{DynamicResource MutedInk}"/>
+        <ProgressBar x:Name="Transfer" IsVisible="False" ProgressColor="{DynamicResource AccentColor}"/>
+        <FlexLayout x:Name="Actions" IsVisible="False" Wrap="Wrap" AlignItems="Center">
+          <Button x:Name="OpenMedia" Clicked="OpenClicked" Margin="0,0,8,4"/>
+          <Button x:Name="Libro" Clicked="LibroClicked" Margin="0,0,8,4"/>
+          <Button Text="{DynamicResource ShowFolder}" Clicked="ShowFolderClicked" Margin="0,0,0,4"/>
+        </FlexLayout>
+        <Grid x:Name="RightsPanel" ColumnDefinitions="32,*" ColumnSpacing="6">
+          <CheckBox x:Name="Rights" WidthRequest="32" SemanticProperties.Description="{DynamicResource RightsText}" CheckedChanged="RightsChanged"/>
+          <Label Grid.Column="1" Text="{DynamicResource RightsText}" VerticalOptions="Center">
+            <Label.GestureRecognizers><TapGestureRecognizer Tapped="RightsTapped"/></Label.GestureRecognizers>
+          </Label>
+        </Grid>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+            <Label x:Name="Allowance" FontAttributes="Bold"/>
+            <Label x:Name="ResetDate" TextColor="{DynamicResource MutedInk}" FontSize="13"/>
+          </VerticalStackLayout>
+          <Button Grid.Column="1" x:Name="Save" Text="{DynamicResource Download}" Clicked="SaveClicked" Style="{StaticResource Primary}"/>
+          <Button Grid.Column="1" x:Name="Upgrade" IsVisible="False" Clicked="UpgradeClicked" Style="{StaticResource Primary}" LineBreakMode="WordWrap"/>
+          <Button Grid.Column="1" x:Name="CancelJob" Text="{DynamicResource Cancel}" IsVisible="False" Clicked="CancelClicked"/>
+        </Grid>
+      </VerticalStackLayout>
+    </Border>
   </Grid>
 </ContentPage>

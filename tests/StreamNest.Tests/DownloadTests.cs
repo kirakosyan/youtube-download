@@ -41,15 +41,15 @@ public sealed class DownloadTests
         {
             var meter = new FreeAllowance(dir.FullName);
             var path = Path.Combine(dir.FullName, "test.mp3");
-            await Assert.ThrowsAsync<OperationCanceledException>(() => meter.TrySaveAsync(path, () => throw new OperationCanceledException()));
+            await Assert.ThrowsAsync<OperationCanceledException>(() => meter.TrySaveAsync(path, _ => throw new OperationCanceledException()));
             Assert.Equal(5, meter.GetStatus().Remaining);
             for (var i = 0; i < 5; i++)
             {
                 var dest = OutputFile.NewPath(dir.FullName, "CON", "mp3");
                 Assert.StartsWith("_CON", Path.GetFileName(dest));
-                Assert.True(await meter.TrySaveAsync(dest, () => File.WriteAllTextAsync(dest, "test")));
+                Assert.True(await meter.TrySaveAsync(dest, _ => File.WriteAllTextAsync(dest, "test")));
             }
-            Assert.False(await new FreeAllowance(dir.FullName).TrySaveAsync(path, () => throw new Exception()));
+            Assert.False(await new FreeAllowance(dir.FullName).TrySaveAsync(path, _ => throw new Exception()));
         }
         finally { dir.Delete(true); }
     }

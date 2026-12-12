@@ -79,20 +79,20 @@
   <data name="ChooseItems" xml:space="preserve"><value>Pilih item</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Pilih semua</value></data>
   <data name="SelectNone" xml:space="preserve"><value>Batalkan semua pilihan</value></data>
-  <data name="SelectedCount" xml:space="preserve"><value>{0} dipilih</value></data>
-  <data name="SelectedFree" xml:space="preserve"><value>{0} dipilih · {1} unduhan gratis tersisa</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>Dipilih · {0}</value></data>
+  <data name="SelectedFree" xml:space="preserve"><value>Dipilih {0}   ·   Sisa gratis {1}</value></data>
   <data name="AudioLanguage" xml:space="preserve"><value>Bahasa audio</value></data>
   <data name="SourceDefault" xml:space="preserve"><value>Bahasa default video</value></data>
   <data name="Captions" xml:space="preserve"><value>Subtitel (.srt)</value></data>
   <data name="CaptionOff" xml:space="preserve"><value>Nonaktif</value></data>
   <data name="AutoCaption" xml:space="preserve"><value>{0} (otomatis)</value></data>
-  <data name="ChapterCount" xml:space="preserve"><value>{0} bab</value></data>
+  <data name="ChapterCount" xml:space="preserve"><value>Bab · {0}</value></data>
   <data name="EstimatedSize" xml:space="preserve"><value>Sekitar {0}</value></data>
   <data name="BatchQuality" xml:space="preserve"><value>Setiap item menggunakan bitrate audio yang sebanding atau kualitas video pilihan atau lebih rendah.</value></data>
   <data name="CaptionsMissing" xml:space="preserve"><value>Subtitel pilihan tidak tersedia</value></data>
-  <data name="BatchMissingCaptions" xml:space="preserve"><value>Disimpan tanpa subtitel pilihan: {0}</value></data>
+  <data name="BatchMissingCaptions" xml:space="preserve"><value>Tanpa subtitel pilihan · {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} dari {1} · {2}</value></data>
-  <data name="BatchResult" xml:space="preserve"><value>{0} tersimpan · {1} gagal</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>Disimpan {0} · Gagal {1}</value></data>
   <data name="SelectFewer" xml:space="preserve"><value>Pilih lebih sedikit item agar sesuai dengan sisa kuota unduhan gratis.</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>Format, bahasa, atau subtitel pilihan tidak tersedia untuk item ini. Coba lagi dengan pilihan lain.</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>Playlist ini tidak berisi video yang tersedia.</value></data>
@@ -110,4 +110,31 @@
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Format tidak ditemukan untuk file-file pertama yang dipilih. Pilih file lain untuk melihat pratinjau.</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>Setiap file menampilkan bitrate M4A yang paling mendekati pilihan Anda.</value></data>
   <data name="BatchSourceQuality" xml:space="preserve"><value>File MP4 dan M4A dari TikTok dan Instagram tetap menggunakan kualitas asli.</value></data>
+  <data name="Paste" xml:space="preserve"><value>Tempel</value></data>
+  <data name="SkippedLinks" xml:space="preserve"><value>Tautan dilewati {0} · {1}</value></data>
+  <data name="Original" xml:space="preserve"><value>Kualitas asli</value></data>
+  <data name="Again" xml:space="preserve"><value>Unduh lagi</value></data>
+  <data name="Duplicates" xml:space="preserve"><value>Sudah disimpan dalam format ini · {0}. Unduh salinan baru dan hitung dalam paket Anda?</value></data>
+  <data name="Retrying" xml:space="preserve"><value>Koneksi terputus. Mencoba lagi…</value></data>
+  <data name="Finalizing" xml:space="preserve"><value>Menyelesaikan dan memverifikasi…</value></data>
+  <data name="Converting" xml:space="preserve"><value>Memproses media…</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Koneksi terputus atau waktu habis. Periksa jaringan lalu coba lagi.</value></data>
+  <data name="RateLimited" xml:space="preserve"><value>Situs membatasi permintaan. Coba lagi nanti.</value></data>
+  <data name="UnavailableSource" xml:space="preserve"><value>Situs menolak akses atau video tidak tersedia.</value></data>
+  <data name="Search" xml:space="preserve"><value>Cari judul</value></data>
+  <data name="HideSaved" xml:space="preserve"><value>Sembunyikan yang disimpan</value></data>
+  <data name="FirstCount" xml:space="preserve"><value>{0} teratas</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>Pilih rentang</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Tidak ada hasil</value></data>
+  <data name="All" xml:space="preserve"><value>Semua</value></data>
+  <data name="Locate" xml:space="preserve"><value>Temukan file</value></data>
+  <data name="Subscription" xml:space="preserve"><value>Langganan bulanan</value></data>
+  <data name="Restore" xml:space="preserve"><value>Pulihkan pembelian</value></data>
+  <data name="Manage" xml:space="preserve"><value>Kelola langganan</value></data>
+  <data name="NoSubscription" xml:space="preserve"><value>Tidak ada langganan aktif untuk akun Microsoft Store ini.</value></data>
+  <data name="Defaults" xml:space="preserve"><value>Pengaturan unduhan</value></data>
+  <data name="Privacy" xml:space="preserve"><value>Privasi</value></data>
+  <data name="Support" xml:space="preserve"><value>Bantuan dan dukungan</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Otomatis</value></data>
+  <data name="StartHint" xml:space="preserve"><value>Tempel satu atau beberapa tautan. Periksa format, pilih folder dan konfirmasi izin sebelum mengunduh.</value></data>
 </root>

@@ -78,7 +78,34 @@ internal enum JobState { Queued, Saving, Saved, Failed, Cancelled }
 internal sealed record DownloadJob(Guid Id, DateTimeOffset Created, string Url, string Title, DownloadSettings Settings,
     string Folder, JobState State = JobState.Queued, string? Path = null, string? ErrorKey = null, bool CaptionsMissing = false)
 {
-    public bool Completed => State == JobState.Saved || (State == JobState.Saving && File.Exists(Path));
+    public FileReceipt? Receipt { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Completed => State == JobState.Saved || (State == JobState.Saving && Receipt?.Matches(Path) == true);
+}
+
+// The staged file and its same-volume rename share the same bytes and last write time.
+// Older interrupted jobs have no proof. Leave them retryable rather than billing by filename.
+internal sealed record FileReceipt(long Length, DateTime WrittenUtc, string Sha256)
+{
+    public static async Task<FileReceipt> CaptureAsync(string path, CancellationToken token = default)
+    {
+        await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 131072,
+            FileOptions.Asynchronous | FileOptions.SequentialScan);
+        var digest = await System.Security.Cryptography.SHA256.HashDataAsync(file, token).ConfigureAwait(false);
+        return new(file.Length, File.GetLastWriteTimeUtc(file.SafeFileHandle), Convert.ToHexString(digest));
+    }
+
+    public bool Matches(string? path)
+    {
+        if (path is null || Length <= 0 || !File.Exists(path)) return false;
+        try
+        {
+            using var file = File.OpenRead(path);
+            return file.Length == Length && File.GetLastWriteTimeUtc(file.SafeFileHandle) == WrittenUtc &&
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(file)) == Sha256;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
 }
 
 internal sealed class DownloadHistory(string appData)
@@ -106,6 +133,8 @@ internal sealed class DownloadHistory(string appData)
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         return JsonSerializer.Deserialize<DownloadJob>(stream) is
             { Settings: { Format.Length: > 0, Quality.Length: > 0 }, Url.Length: > 0, Folder.Length: > 0, Title: not null } job
+            && Enum.IsDefined(job.State) && Enum.IsDefined(job.Settings.Kind) && job.Id != Guid.Empty &&
+              Path.GetFileNameWithoutExtension(path).Equals(job.Id.ToString("N"), StringComparison.OrdinalIgnoreCase)
             ? job : throw new JsonException("Invalid download history entry.");
     }
 
@@ -142,16 +171,27 @@ internal sealed class DownloadHistory(string appData)
         finally { File.Delete(temp); }
     }
 
+    public bool HasEntries => Directory.Exists(directory) && Directory.EnumerateFiles(directory, "*.json").Any();
+
     public void Clear(IEnumerable<DownloadJob> entries)
     {
-        foreach (var job in entries)
+        if (!Directory.Exists(directory)) return;
+        var snapshot = entries.ToDictionary(job => job.Id);
+        foreach (var path in Directory.EnumerateFiles(directory, "*.json"))
         {
             try
             {
-                using var lease = Lease(job.Id);
-                File.Delete(Entry(job.Id));
+                using var lease = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite,
+                    FileShare.None, 1, FileOptions.DeleteOnClose);
+                try
+                {
+                    var current = ReadEntry(path);
+                    if (!snapshot.TryGetValue(current.Id, out var old) || old != current) continue;
+                }
+                catch (Exception ex) when (ex is JsonException or NotSupportedException) { /* Includes damaged entries. */ }
+                File.Delete(path);
             }
-            catch (IOException) when (File.Exists(Entry(job.Id) + ".lock")) { }
+            catch (IOException) when (File.Exists(path + ".lock") || !File.Exists(path)) { }
         }
     }
 }

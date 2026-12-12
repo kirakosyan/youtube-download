@@ -6,7 +6,8 @@
     <SingleProject>true</SingleProject>
     <ApplicationTitle>StreamNest</ApplicationTitle>
     <ApplicationId>com.kirakosyan.streamnest</ApplicationId>
-    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>1.1.0</ApplicationDisplayVersion>
+    <Version>1.1.0</Version>
     <ApplicationVersion>1</ApplicationVersion>
     <WindowsPackageType Condition="'$(WindowsPackageType)' == ''">None</WindowsPackageType>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -18,6 +19,12 @@
     <DefaultLanguage>en-US</DefaultLanguage>
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(StreamNestUiTests)' == 'true' and '$(WindowsPackageType)' == 'None'">
+    <DefineConstants>$(DefineConstants);STREAMNEST_UI_TESTS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(StreamNestUiTests)' == 'true' and '$(WindowsPackageType)' == 'None'">
+    <Compile Include="../../tests/WindowsUI/WindowsSmoke.cs" Link="WindowsSmoke.cs" />
+  </ItemGroup>
   <ItemGroup>
     <MauiIcon Include="Resources/AppIcon/appicon.svg" Color="#185B50" />
     <MauiSplashScreen Include="Resources/Splash/splash.svg" Color="#185B50" BaseSize="96,96" />

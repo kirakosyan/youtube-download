@@ -79,20 +79,20 @@
   <data name="ChooseItems" xml:space="preserve"><value>Öğeleri seç</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Tümünü seç</value></data>
   <data name="SelectNone" xml:space="preserve"><value>Seçimi kaldır</value></data>
-  <data name="SelectedCount" xml:space="preserve"><value>{0} öğe seçildi</value></data>
-  <data name="SelectedFree" xml:space="preserve"><value>{0} öğe seçildi · {1} ücretsiz indirme kaldı</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>Seçilen · {0}</value></data>
+  <data name="SelectedFree" xml:space="preserve"><value>Seçilen {0}   ·   Kalan ücretsiz hak {1}</value></data>
   <data name="AudioLanguage" xml:space="preserve"><value>Ses dili</value></data>
   <data name="SourceDefault" xml:space="preserve"><value>Videonun varsayılan dili</value></data>
   <data name="Captions" xml:space="preserve"><value>Altyazılar (.srt)</value></data>
   <data name="CaptionOff" xml:space="preserve"><value>Kapalı</value></data>
   <data name="AutoCaption" xml:space="preserve"><value>{0} (otomatik)</value></data>
-  <data name="ChapterCount" xml:space="preserve"><value>{0} bölüm</value></data>
+  <data name="ChapterCount" xml:space="preserve"><value>Bölümler · {0}</value></data>
   <data name="EstimatedSize" xml:space="preserve"><value>Yaklaşık {0}</value></data>
   <data name="BatchQuality" xml:space="preserve"><value>Her öğe için yakın bir ses bit hızı veya seçilen ya da daha düşük bir video kalitesi kullanılır.</value></data>
   <data name="CaptionsMissing" xml:space="preserve"><value>Seçilen altyazılar kullanılamıyor</value></data>
-  <data name="BatchMissingCaptions" xml:space="preserve"><value>Seçilen altyazılar olmadan kaydedilen: {0}</value></data>
+  <data name="BatchMissingCaptions" xml:space="preserve"><value>Seçili altyazı olmadan · {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} / {1} · {2}</value></data>
-  <data name="BatchResult" xml:space="preserve"><value>{0} kaydedildi · {1} başarısız</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>Kaydedilen {0} · Başarısız {1}</value></data>
   <data name="SelectFewer" xml:space="preserve"><value>Kalan ücretsiz indirme hakkını aşmamak için daha az öğe seçin.</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>Seçilen biçim, dil veya altyazı bu öğede yok. Başka seçeneklerle yeniden deneyin.</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>Bu oynatma listesinde kullanılabilir video yok.</value></data>
@@ -110,4 +110,31 @@
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>Seçilen ilk dosyalar için biçim bulunamadı. Önizleme için başka dosyalar seçin.</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>Her dosya için seçiminize en yakın M4A bit hızı gösterilir.</value></data>
   <data name="BatchSourceQuality" xml:space="preserve"><value>TikTok ve Instagram’dan indirilen MP4 ve M4A dosyaları özgün kalitelerini korur.</value></data>
+  <data name="Paste" xml:space="preserve"><value>Yapıştır</value></data>
+  <data name="SkippedLinks" xml:space="preserve"><value>Atlanan bağlantılar {0} · {1}</value></data>
+  <data name="Original" xml:space="preserve"><value>Orijinal kalite</value></data>
+  <data name="Again" xml:space="preserve"><value>Yeniden indir</value></data>
+  <data name="Duplicates" xml:space="preserve"><value>Bu biçimde kayıtlı · {0}. Yeni kopyalar indirilip planınıza sayılsın mı?</value></data>
+  <data name="Retrying" xml:space="preserve"><value>Bağlantı kesildi. Yeniden deneniyor…</value></data>
+  <data name="Finalizing" xml:space="preserve"><value>Tamamlanıyor ve doğrulanıyor…</value></data>
+  <data name="Converting" xml:space="preserve"><value>Medya işleniyor…</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Bağlantı kesildi veya zaman aşımına uğradı. Ağınızı kontrol edip yeniden deneyin.</value></data>
+  <data name="RateLimited" xml:space="preserve"><value>Site istekleri sınırlıyor. Daha sonra tekrar deneyin.</value></data>
+  <data name="UnavailableSource" xml:space="preserve"><value>Site erişimi reddetti veya video kullanılamıyor.</value></data>
+  <data name="Search" xml:space="preserve"><value>Başlık ara</value></data>
+  <data name="HideSaved" xml:space="preserve"><value>Kaydedilenleri gizle</value></data>
+  <data name="FirstCount" xml:space="preserve"><value>İlk {0}</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>Aralık seç</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Eşleşme yok</value></data>
+  <data name="All" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Locate" xml:space="preserve"><value>Dosyayı bul</value></data>
+  <data name="Subscription" xml:space="preserve"><value>Aylık abonelik</value></data>
+  <data name="Restore" xml:space="preserve"><value>Satın alımları geri yükle</value></data>
+  <data name="Manage" xml:space="preserve"><value>Aboneliği yönet</value></data>
+  <data name="NoSubscription" xml:space="preserve"><value>Bu Microsoft Store hesabında etkin abonelik bulunamadı.</value></data>
+  <data name="Defaults" xml:space="preserve"><value>İndirme varsayılanları</value></data>
+  <data name="Privacy" xml:space="preserve"><value>Gizlilik</value></data>
+  <data name="Support" xml:space="preserve"><value>Yardım ve destek</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Otomatik</value></data>
+  <data name="StartHint" xml:space="preserve"><value>Bir veya daha fazla bağlantı yapıştırın. Biçimleri kontrol edin, klasör seçin ve indirme izniniz olduğunu onaylayın.</value></data>
 </root>

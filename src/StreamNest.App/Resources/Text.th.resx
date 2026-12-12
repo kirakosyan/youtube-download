@@ -79,20 +79,20 @@
   <data name="ChooseItems" xml:space="preserve"><value>เลือกรายการ</value></data>
   <data name="SelectAll" xml:space="preserve"><value>เลือกทั้งหมด</value></data>
   <data name="SelectNone" xml:space="preserve"><value>ยกเลิกการเลือกทั้งหมด</value></data>
-  <data name="SelectedCount" xml:space="preserve"><value>เลือกแล้ว {0} รายการ</value></data>
-  <data name="SelectedFree" xml:space="preserve"><value>เลือกแล้ว {0} รายการ · ดาวน์โหลดฟรีได้อีก {1} ครั้ง</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>เลือกแล้ว · {0}</value></data>
+  <data name="SelectedFree" xml:space="preserve"><value>เลือกแล้ว {0}   ·   สิทธิ์ฟรีคงเหลือ {1}</value></data>
   <data name="AudioLanguage" xml:space="preserve"><value>ภาษาของเสียง</value></data>
   <data name="SourceDefault" xml:space="preserve"><value>ภาษาเริ่มต้นของวิดีโอ</value></data>
   <data name="Captions" xml:space="preserve"><value>คำบรรยาย (.srt)</value></data>
   <data name="CaptionOff" xml:space="preserve"><value>ปิด</value></data>
   <data name="AutoCaption" xml:space="preserve"><value>{0} (อัตโนมัติ)</value></data>
-  <data name="ChapterCount" xml:space="preserve"><value>{0} บท</value></data>
+  <data name="ChapterCount" xml:space="preserve"><value>บท · {0}</value></data>
   <data name="EstimatedSize" xml:space="preserve"><value>ประมาณ {0}</value></data>
   <data name="BatchQuality" xml:space="preserve"><value>แต่ละรายการจะใช้อัตราบิตเสียงใกล้เคียง หรือคุณภาพวิดีโอที่เลือกหรือต่ำกว่า</value></data>
   <data name="CaptionsMissing" xml:space="preserve"><value>ไม่มีคำบรรยายที่เลือก</value></data>
-  <data name="BatchMissingCaptions" xml:space="preserve"><value>บันทึกโดยไม่มีคำบรรยายที่เลือก {0} รายการ</value></data>
+  <data name="BatchMissingCaptions" xml:space="preserve"><value>ไม่มีคำบรรยายที่เลือก · {0}</value></data>
   <data name="QueueProgress" xml:space="preserve"><value>{0} จาก {1} · {2}</value></data>
-  <data name="BatchResult" xml:space="preserve"><value>บันทึกแล้ว {0} รายการ · ไม่สำเร็จ {1} รายการ</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>บันทึกแล้ว {0} · ล้มเหลว {1}</value></data>
   <data name="SelectFewer" xml:space="preserve"><value>เลือกรายการให้น้อยลงเพื่อให้ไม่เกินจำนวนครั้งที่ดาวน์โหลดฟรีได้</value></data>
   <data name="OptionsUnavailable" xml:space="preserve"><value>ไม่มีรูปแบบ ภาษา หรือคำบรรยายที่เลือกสำหรับรายการนี้ โปรดลองอีกครั้งด้วยตัวเลือกอื่น</value></data>
   <data name="EmptyPlaylist" xml:space="preserve"><value>เพลย์ลิสต์นี้ไม่มีวิดีโอที่พร้อมใช้งาน</value></data>
@@ -110,4 +110,31 @@
   <data name="ChooseOtherPreviewItems" xml:space="preserve"><value>ไม่พบรูปแบบสำหรับไฟล์แรก ๆ ที่เลือก โปรดเลือกไฟล์อื่นเพื่อดูตัวอย่าง</value></data>
   <data name="BatchM4aQuality" xml:space="preserve"><value>แต่ละไฟล์จะแสดงบิตเรต M4A ที่ใกล้เคียงกับค่าที่เลือกที่สุด</value></data>
   <data name="BatchSourceQuality" xml:space="preserve"><value>ไฟล์ MP4 และ M4A จาก TikTok และ Instagram จะคงคุณภาพต้นฉบับไว้</value></data>
+  <data name="Paste" xml:space="preserve"><value>วาง</value></data>
+  <data name="SkippedLinks" xml:space="preserve"><value>ข้าม {0} ลิงก์ · {1}</value></data>
+  <data name="Original" xml:space="preserve"><value>คุณภาพต้นฉบับ</value></data>
+  <data name="Again" xml:space="preserve"><value>ดาวน์โหลดอีกครั้ง</value></data>
+  <data name="Duplicates" xml:space="preserve"><value>บันทึกในรูปแบบนี้แล้ว · {0} ต้องการดาวน์โหลดสำเนาใหม่และนับรวมในแผนหรือไม่</value></data>
+  <data name="Retrying" xml:space="preserve"><value>การเชื่อมต่อขาดหาย กำลังลองอีกครั้ง…</value></data>
+  <data name="Finalizing" xml:space="preserve"><value>กำลังตรวจสอบไฟล์…</value></data>
+  <data name="Converting" xml:space="preserve"><value>กำลังประมวลผลสื่อ…</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>การเชื่อมต่อขาดหายหรือหมดเวลา ตรวจสอบเครือข่ายแล้วลองอีกครั้ง</value></data>
+  <data name="RateLimited" xml:space="preserve"><value>เว็บไซต์จำกัดคำขอ โปรดลองอีกครั้งในภายหลัง</value></data>
+  <data name="UnavailableSource" xml:space="preserve"><value>เว็บไซต์ปฏิเสธการเข้าถึงหรือไม่มีวิดีโอนี้</value></data>
+  <data name="Search" xml:space="preserve"><value>ค้นหาตามชื่อ</value></data>
+  <data name="HideSaved" xml:space="preserve"><value>ซ่อนรายการที่บันทึกแล้ว</value></data>
+  <data name="FirstCount" xml:space="preserve"><value>{0} รายการแรก</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>เลือกช่วง</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>ไม่พบรายการ</value></data>
+  <data name="All" xml:space="preserve"><value>ทั้งหมด</value></data>
+  <data name="Locate" xml:space="preserve"><value>ค้นหาไฟล์</value></data>
+  <data name="Subscription" xml:space="preserve"><value>การสมัครรายเดือน</value></data>
+  <data name="Restore" xml:space="preserve"><value>กู้คืนการซื้อ</value></data>
+  <data name="Manage" xml:space="preserve"><value>จัดการการสมัคร</value></data>
+  <data name="NoSubscription" xml:space="preserve"><value>ไม่พบการสมัครที่ใช้งานอยู่ในบัญชี Microsoft Store นี้</value></data>
+  <data name="Defaults" xml:space="preserve"><value>ค่าเริ่มต้นการดาวน์โหลด</value></data>
+  <data name="Privacy" xml:space="preserve"><value>ความเป็นส่วนตัว</value></data>
+  <data name="Support" xml:space="preserve"><value>ความช่วยเหลือ</value></data>
+  <data name="Automatic" xml:space="preserve"><value>อัตโนมัติ</value></data>
+  <data name="StartHint" xml:space="preserve"><value>วางลิงก์เดียวหรือหลายลิงก์ ตรวจสอบรูปแบบ เลือกโฟลเดอร์ และยืนยันว่าคุณได้รับอนุญาตก่อนดาวน์โหลด</value></data>
 </root>

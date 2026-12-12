@@ -15,6 +15,7 @@ public interface IFileActions
 {
     string Downloads { get; }
     Task<string?> PickFolderAsync(Window owner);
+    Task<string?> LocateAsync(Window owner, string extension);
     Task<bool> OpenAsync(string path);
     Task<bool> OpenFolderAsync(string folder);
     Task<bool> ShowFolderAsync(string path);
