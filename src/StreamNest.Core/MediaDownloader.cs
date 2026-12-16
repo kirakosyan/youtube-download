@@ -48,7 +48,7 @@ public abstract partial class MediaDownloader
             return await Instagram.InspectAsync(reel, kind, CanProcess, cancellationToken).ConfigureAwait(false);
         var id = YouTubeLink.GetVideoId(link);
         var metadata = PublicVideoMetadata.GetAsync(MetadataHttp, id, GetWatchMetadataAsync, cancellationToken);
-        var streams = client.Videos.Streams.GetManifestAsync(id, cancellationToken).AsTask();
+        var streams = YouTubeManifestReader.Shared.ReadAsync(id, cancellationToken);
         await Task.WhenAll(metadata, streams).ConfigureAwait(false);
         var video = await metadata.ConfigureAwait(false);
         var manifest = await streams.ConfigureAwait(false);

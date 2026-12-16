@@ -12,7 +12,7 @@ public abstract partial class MediaDownloader
         if (InstagramLink.Parse(link) is { } reel)
             return await Instagram.InspectAsync(reel, kind, CanProcess, cancellationToken).ConfigureAwait(false);
         var id = YouTubeLink.GetVideoId(link);
-        var manifestTask = ReadManifestAsync(id, cancellationToken);
+        var manifestTask = YouTubeManifestReader.Shared.ReadAsync(id, cancellationToken);
         var metadataTask = ReadDetailsAsync(id, cancellationToken);
         var captionsTask = kind == MediaKind.Video ? ReadCaptionsAsync(id, cancellationToken) :
             Task.FromResult<IReadOnlyList<CaptionChoice>>([]);
@@ -31,18 +31,6 @@ public abstract partial class MediaDownloader
             .Select(s => s.AudioLanguage?.Code).Where(code => code is not null).Distinct().ToArray();
         return languages.SelectMany(code => GetOptions(new StreamManifest(manifest.Streams
             .Where(s => s is not IAudioStreamInfo track || track.AudioLanguage?.Code == code).ToArray()))).ToArray();
-    }
-
-    private async Task<StreamManifest> ReadManifestAsync(string id, CancellationToken ct)
-    {
-        try { return await client.Videos.Streams.GetManifestAsync(id, ct).ConfigureAwait(false); }
-        catch (HttpRequestException ex) when (!ct.IsCancellationRequested &&
-            (ex.StatusCode == System.Net.HttpStatusCode.Forbidden || ex.StatusCode is null || (int)ex.StatusCode >= 500))
-        {
-            // A newly issued CDN URL can expire during the provider's size probe.
-            await Task.Delay(400, ct).ConfigureAwait(false);
-            return await client.Videos.Streams.GetManifestAsync(id, ct).ConfigureAwait(false);
-        }
     }
 
     private async Task<MediaDetails> ReadDetailsAsync(string id, CancellationToken ct)
