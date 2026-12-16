@@ -55,6 +55,16 @@ public sealed class DownloadTests
     }
 
     [LiveFact]
+    public async Task InspectYouTubeAudioFromIssue14()
+    {
+        const string link = "https://www.youtube.com/watch?v=0KNKxqulKuE";
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(48));
+        var details = await new AudioDownloader().InspectDetailsAsync(link, timeout.Token);
+        Assert.NotEmpty(details.Title);
+        Assert.Contains(details.Options, option => option.Extension is "m4a" or "webm");
+    }
+
+    [LiveFact]
     public async Task MarkVeynUploadsIncludeDurationBeforeStreamInspection()
     {
         const string playlist = "https://www.youtube.com/playlist?list=UUJZ74cLXJDdVkAdWfSUdYTw";
@@ -147,7 +157,7 @@ public sealed class DownloadTests
         public LiveFactAttribute()
         {
             if (Environment.GetEnvironmentVariable("STREAMNEST_LIVE_TESTS") != "1")
-                Skip = "Set STREAMNEST_LIVE_TESTS=1 to test the authorized MarkVeyn clip.";
+                Skip = "Set STREAMNEST_LIVE_TESTS=1 to run live YouTube checks.";
         }
     }
 }

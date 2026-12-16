@@ -46,6 +46,8 @@ await audio.SaveAsync(choice, destination, progress, cancellationToken);
 
 The source version also provides `InspectDetailsAsync` for duration, chapter markers, cover art, language-specific options and caption tracks. Use `option.EstimateBytes(details.Duration)` for a size preview. Pass the inspected details and option to `SaveWithDetailsAsync` to preserve audiobook metadata with FFmpeg, or pass one of the inspected video's captions to save a matching SRT. `DownloadLinks.ExpandAsync` enumerates individual videos and YouTube playlist entries in input order and deduplicates video IDs within each site. Exporting audio from TikTok or Instagram requires FFmpeg, as does TikTok WebVTT-to-SRT conversion.
 
+For YouTube, `InspectAsync` and `InspectDetailsAsync` reject malformed links with `ArgumentException`. If YouTube refuses a stream probe with HTTP 403, inspection requests a fresh manifest up to twice. A persistent refusal throws `HttpRequestException` with `StatusCode == HttpStatusCode.Forbidden`. The caller's cancellation token also stops the wait between attempts.
+
 Windows-targeted consumers (`net8.0-windows10.0.19041.0` or compatible) on x64 receive the FFmpeg runtime transitively. Portable desktop targets can pass an absolute FFmpeg executable path to either downloader. Without a processor the libraries offer native audio and available videos that already contain sound. Mobile export requiring a native muxer or encoder is future work.
 
 ## Microsoft Store
@@ -72,8 +74,10 @@ The MIT license covers StreamNest code. YoutubeExplode and the bundled FFmpeg di
 
 ```powershell
 dotnet test tests/StreamNest.Tests
-# Runs real downloads from the explicitly authorized MarkVeyn Short and probes all four files.
+# Check the YouTube link from issue #14 without saving media.
 $env:STREAMNEST_LIVE_TESTS = '1'
+dotnet test tests/StreamNest.Tests --filter FullyQualifiedName~InspectYouTubeAudioFromIssue14
+# The full live suite also downloads the authorized MarkVeyn Short and probes all four files.
 # Also verify a downloadable @tiktok post, its captions, and audio exports.
 $env:STREAMNEST_TIKTOK_LIVE_TESTS = '1'
 # Verify signed-out MP4, M4A and MP3 downloads from NASA Johnson's public Instagram Reel.
