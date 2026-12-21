@@ -199,6 +199,38 @@ public sealed class TikTokTests
         finally { dir.Delete(true); }
     }
 
+    [Fact]
+    public async Task AFailedPlaylistIsReportedWithoutLosingTheOtherLinks()
+    {
+        const string playlist = "https://www.youtube.com/playlist?list=UUJZ74cLXJDdVkAdWfSUdYTw";
+        const string other = "https://www.tiktok.com/t/Z12345/";
+        using var refused = new HttpClient(new Handler(_ => new(HttpStatusCode.NotFound)));
+        using var http = new HttpClient(new Handler(request => request.RequestUri!.AbsolutePath.StartsWith("/t/", StringComparison.Ordinal)
+            ? new(HttpStatusCode.NotFound) : Html()));
+        var links = new DownloadLinks { TikTok = new(http), YouTube = new(refused) };
+        var input = $"{Page} {playlist} {other}";
+
+        var failures = new List<(string Link, Exception Error)>();
+        var items = new List<string>();
+        await foreach (var item in links.ExpandAsync(input, false, (link, error) => failures.Add((link, error)), default))
+            items.Add(item.Url);
+        Assert.Equal([Page, other], items);
+        var failure = Assert.Single(failures);
+        Assert.Equal(playlist, failure.Link);
+        Assert.IsType<HttpRequestException>(failure.Error);
+
+        // Library callers have no report to read, and a lone playlist has nothing left to continue with.
+        await Assert.ThrowsAsync<HttpRequestException>(() => Drain(links.ExpandAsync(input)));
+        await Assert.ThrowsAsync<HttpRequestException>(() => Drain(links.ExpandAsync(playlist, false, (_, _) => Assert.Fail(), default)));
+        using var cancelled = new CancellationTokenSource();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+        {
+            await foreach (var _ in links.ExpandAsync(input, false, (_, _) => Assert.Fail(), cancelled.Token)) cancelled.Cancel();
+        });
+
+        static async Task Drain(IAsyncEnumerable<DownloadLink> entries) { await foreach (var _ in entries) { } }
+    }
+
     [TikTokLiveFact]
     public async Task PublicVmShareLinkResolvesToItsPost()
     {

@@ -41,5 +41,5 @@ The example prefers M4A and uses another available format as a fallback. Choose 
 ## Formats and FFmpeg
 
 - YouTube can provide native M4A or WebM audio. TikTok and Instagram audio exports require FFmpeg to read the source video. M4A copies its soundtrack, and MP3 encodes it at the selected bitrate.
-- With FFmpeg available, `SaveWithDetailsAsync` can add the title, cover artwork, and chapters to M4A and MP3 files when the source provides them.
+- With FFmpeg available, `SaveWithDetailsAsync` can add the title, author (as the artist), cover artwork, and chapters to M4A and MP3 files when the source provides them.
 - The portable `net8.0` build works with .NET 8 and later, including .NET 10 and 11. Windows x64 projects targeting `net8.0-windows10.0.19041.0` or a compatible later Windows target receive bundled FFmpeg. On other desktop targets, pass the absolute path to an FFmpeg executable for your OS and architecture.

@@ -31,23 +31,28 @@ internal sealed record DownloadSettings(MediaKind Kind, string Format, string Qu
             choices = choices.OrderByDescending(choice => QualityRank(choice).Level).ToList();
             return (choices, preferred);
         }
-        return (choices, MatchQuality(options, kind, format, preferred, closestM4a: m4a)?.Quality ?? choices.FirstOrDefault());
+        var selected = MatchQuality(options, kind, format, preferred, closestM4a: m4a)?.Quality;
+        // When everything is above the target, step up as little as possible instead of offering the largest file.
+        if (selected is null && preferredRate > 0)
+            selected = choices.Where(choice => QualityRank(choice).Level > preferredRate).MinBy(choice => QualityRank(choice).Level);
+        return (choices, selected ?? choices.FirstOrDefault());
     }
 
     private static DownloadOption? MatchQuality(IEnumerable<DownloadOption> options, MediaKind kind, string format, string quality, bool closestM4a)
     {
-        var target = QualityRank(quality);
+        var target = QualityRank(quality).Level;
         // A format-only choice means the source version. Ranked options arrive in source-quality order.
         if (quality.Equals(format, StringComparison.OrdinalIgnoreCase)) return options.FirstOrDefault();
-        if (target.Level <= 0) return options.FirstOrDefault(option => option.Quality == quality);
+        if (target <= 0) return options.FirstOrDefault(option => option.Quality == quality);
         var nativeAudio = kind == MediaKind.Audio && !format.Equals("mp3", StringComparison.OrdinalIgnoreCase);
         // Native streams in the same encoding tier can vary slightly in average bitrate between videos.
-        var tolerance = nativeAudio ? Math.Max(2, target.Level / 20) : 0;
+        var tolerance = nativeAudio ? Math.Max(2, target / 20) : 0;
+        // Frame rate never rules out a resolution: a 60 fps video can offer 1080p60 without a plain 1080p.
         return options.Select(option => (Option: option, Rank: QualityRank(option.Quality)))
-            .Where(x => x.Rank.Level > 0 && (closestM4a || x.Rank.CompareTo(target) <= 0 ||
-                (nativeAudio && x.Rank.Level - target.Level <= tolerance)))
-            .OrderBy(x => Math.Abs(x.Rank.Level - target.Level))
-            .ThenBy(x => x.Rank.Level > target.Level)
+            .Where(x => x.Rank.Level > 0 && (closestM4a || x.Rank.Level - target <= tolerance))
+            .OrderBy(x => Math.Abs(x.Rank.Level - target))
+            .ThenBy(x => x.Rank.Level > target)
+            .ThenByDescending(x => x.Option.Quality == quality)
             .ThenByDescending(x => x.Rank.FrameRate)
             .Select(x => x.Option).FirstOrDefault()
             ?? options.FirstOrDefault(option => option.Quality.Equals(format, StringComparison.OrdinalIgnoreCase));
@@ -95,14 +100,15 @@ internal sealed record FileReceipt(long Length, DateTime WrittenUtc, string Sha2
         return new(file.Length, File.GetLastWriteTimeUtc(file.SafeFileHandle), Convert.ToHexString(digest));
     }
 
-    public bool Matches(string? path)
+    // Reading the contents takes about a second per gigabyte. Skip it only for a file that has already matched.
+    public bool Matches(string? path, bool verifyContents = true)
     {
         if (path is null || Length <= 0 || !File.Exists(path)) return false;
         try
         {
             using var file = File.OpenRead(path);
             return file.Length == Length && File.GetLastWriteTimeUtc(file.SafeFileHandle) == WrittenUtc &&
-                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(file)) == Sha256;
+                (!verifyContents || Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(file)) == Sha256);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }

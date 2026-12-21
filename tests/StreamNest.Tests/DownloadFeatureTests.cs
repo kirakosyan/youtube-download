@@ -23,6 +23,16 @@ public class DownloadFeatureTests
     }
 
     [Fact]
+    public async Task ALongRunOfSpacesDoesNotStallChapterParsing()
+    {
+        // Backtracking over a maximum-length description like this one took minutes.
+        var description = "0:00 Opening\na" + new string(' ', 5000) + "x\n1:00 Next";
+        var chapters = await Task.Run(() => VideoChapters.FromDescription(description, TimeSpan.FromMinutes(4)))
+            .WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(["Opening", "Next"], chapters.Select(x => x.Title));
+    }
+
+    [Fact]
     public async Task WatchLinksOnlyExpandTheirPlaylistOnRequest()
     {
         const string id = "UUJZ74cLXJDdVkAdWfSUdYTw";

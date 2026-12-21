@@ -6,7 +6,8 @@ namespace StreamNest.Core;
 internal static partial class VideoChapters
 {
     // Creator descriptions commonly put the time first or last, with optional list punctuation.
-    [GeneratedRegex(@"^\s*(?:[-*•]\s*)?(?:\[?(?<time>(?:\d+:)?\d{1,3}:[0-5]\d)\]?\s*[-–—|:]?\s+(?<title>.+)|(?<title>.+?)\s+[-–—|]?\s*\[?(?<time>(?:\d+:)?\d{1,3}:[0-5]\d)\]?)\s*$")]
+    // The text is untrusted, and backtracking over a long run of spaces takes minutes.
+    [GeneratedRegex(@"^\s*(?:[-*•]\s*)?(?:\[?(?<time>(?:\d+:)?\d{1,3}:[0-5]\d)\]?\s*[-–—|:]?\s+(?<title>.+)|(?<title>.+?)\s+[-–—|]?\s*\[?(?<time>(?:\d+:)?\d{1,3}:[0-5]\d)\]?)\s*$", RegexOptions.NonBacktracking)]
     private static partial Regex Timestamp();
 
     public static IReadOnlyList<MediaChapter> FromDescription(string description, TimeSpan? duration)

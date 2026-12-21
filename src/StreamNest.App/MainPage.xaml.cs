@@ -226,12 +226,24 @@ public partial class MainPage : ContentPage
             rejected = input.Rejected;
             ShowRejected();
             if (input.Accepted.Length == 0) { SetNotice("BadLink", true); return; }
-            await foreach (var item in links.ExpandAsync(input.Accepted, cts.Token, IncludePlaylist.IsChecked))
+            var skipped = new List<string>();
+            Exception? playlistError = null;
+            await foreach (var item in links.ExpandAsync(input.Accepted, IncludePlaylist.IsChecked,
+                (link, error) => { skipped.Add(link); playlistError = error; }, cts.Token))
                 rows.Add(new QueueRow(item));
+            if (skipped.Count > 0)
+            {
+                rejected = [.. rejected, .. skipped];
+                ShowRejected();
+            }
             instagramRateLimited = rows.Any(row => row.IsRateLimited);
             QueueBar.IsVisible = rows.Count > 1;
             RefreshSelection();
-            if (rows.Count == 0) { SetNotice("EmptyPlaylist", true); return; }
+            if (rows.Count == 0)
+            {
+                SetNotice(playlistError is null ? "EmptyPlaylist" : TransferPolicy.ErrorKey(playlistError, "InspectError"), true);
+                return;
+            }
             await LoadPreviewAsync(cts.Token);
         }
         catch (ArgumentException) { SetNotice("BadLink", true); }

@@ -58,6 +58,56 @@ public class ReleaseRegressionTests
     }
 
     [Theory]
+    [InlineData("1080p", "2160p60 1080p60 720p60 480p", "1080p60", "1080p60")]
+    [InlineData("720p", "1080p60 720p60 480p", "720p60", "720p60")]
+    [InlineData("1080p", "1080p60 1080p 720p60", "1080p", "1080p")]
+    [InlineData("1080p60", "1080p60 1080p 720p60", "1080p60", "1080p60")]
+    [InlineData("1080p60", "1080p 720p60", "1080p", "1080p")]
+    [InlineData("1080p", "2160p60 720p60 720p", "720p60", "720p60")]
+    [InlineData("360p", "2160p 1080p 720p", "720p", null)]
+    [InlineData("", "2160p 1080p 720p", "2160p", null)]
+    public void ResolutionMatchesAnyFrameRateAndThePickerStaysNearTheTarget(string target, string available,
+        string picked, string? matched)
+    {
+        var uri = new Uri("https://www.tiktok.com/");
+        var source = new MediaAsset(uri, uri, TikTokClient.Shared);
+        var options = available.Split(' ').Select(quality => new DownloadOption(MediaKind.Video, "mp4", quality, source, 1)).ToArray();
+        foreach (var isBatch in new[] { false, true })
+        {
+            Assert.Equal(picked, DownloadSettings.QualityChoices(options, MediaKind.Video, "MP4", target, isBatch).Selected);
+            Assert.Equal(matched, (Video with { Quality = target }).Match(new("title", "author", options), isBatch)?.Quality);
+        }
+    }
+
+    [Fact]
+    public async Task AnInterruptedSaveIsHashedOncePerRun()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(dir.FullName, "download.mp4");
+            await File.WriteAllTextAsync(path, "first");
+            var receipt = await FileReceipt.CaptureAsync(path);
+            await File.WriteAllTextAsync(Path.Combine(dir.FullName, "usage.json"),
+                JsonSerializer.Serialize(new { Used = 2, Pending = path, Receipt = receipt }));
+            var meter = new FreeAllowance(dir.FullName);
+            Assert.Equal(2, meter.GetStatus().Remaining);
+
+            // Only another hash could tell this replacement apart.
+            await File.WriteAllTextAsync(path, "other");
+            File.SetLastWriteTimeUtc(path, receipt.WrittenUtc);
+            Assert.Equal(2, meter.GetStatus().Remaining);
+            Assert.Equal(3, new FreeAllowance(dir.FullName).GetStatus().Remaining);
+
+            await File.WriteAllTextAsync(path, "different size");
+            Assert.Equal(3, meter.GetStatus().Remaining);
+            File.Delete(path);
+            Assert.Equal(3, meter.GetStatus().Remaining);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
     [InlineData("1-4", true)]
     [InlineData(" 2 – 2 ", true)]
     [InlineData("3-2", false)]
