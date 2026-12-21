@@ -12,9 +12,12 @@ public sealed record DownloadLink(string Url, string Title)
     public bool IsRateLimited { get; init; }
 }
 
+/// <summary>A playlist that could not be read to its end, and how many of its videos were still listed.</summary>
+internal sealed record PlaylistFailure(string Link, int Added, Exception Error);
+
 public sealed class DownloadLinks
 {
-    private readonly YoutubeClient client = new();
+    internal YoutubeClient YouTube { get; init; } = new();
     private static readonly HttpClient MetadataHttp = new();
     internal TikTokClient TikTok { get; init; } = TikTokClient.Shared;
     internal InstagramClient Instagram { get; init; } = InstagramClient.Shared;
@@ -54,8 +57,14 @@ public sealed class DownloadLinks
         return (string.Join(" ", accepted), rejected.ToArray());
     }
 
-    public async IAsyncEnumerable<DownloadLink> ExpandAsync(string input,
-        [EnumeratorCancellation] CancellationToken cancellationToken = default, bool includeVideoPlaylists = false)
+    public IAsyncEnumerable<DownloadLink> ExpandAsync(string input,
+        CancellationToken cancellationToken = default, bool includeVideoPlaylists = false) =>
+        ExpandAsync(input, includeVideoPlaylists, null, cancellationToken);
+
+    // A playlist that fails has no entry to keep for a later retry. With a handler, report it and keep
+    // the videos and links found so far. Without one, or with nothing else to keep, throw the failure.
+    internal async IAsyncEnumerable<DownloadLink> ExpandAsync(string input, bool includeVideoPlaylists,
+        Action<PlaylistFailure>? playlistFailed, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var links = input.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
@@ -67,8 +76,22 @@ public sealed class DownloadLinks
             cancellationToken.ThrowIfCancellationRequested();
             if (GetPlaylistId(link, includeVideoPlaylists) is { } playlist)
             {
-                await foreach (var video in client.Playlists.GetVideosAsync(playlist, cancellationToken).ConfigureAwait(false))
-                    if (seen.Add(video.Id.Value)) yield return new(video.Url, video.Title) { Duration = video.Duration };
+                await using var videos = YouTube.Playlists.GetVideosAsync(playlist, cancellationToken).ConfigureAwait(false).GetAsyncEnumerator();
+                var added = 0;
+                while (true)
+                {
+                    try { if (!await videos.MoveNextAsync()) break; }
+                    catch (Exception ex) when (playlistFailed is not null && (links.Length > 1 || added > 0) &&
+                        !cancellationToken.IsCancellationRequested)
+                    {
+                        playlistFailed(new(link, added, ex));
+                        break;
+                    }
+                    var video = videos.Current;
+                    if (!seen.Add(video.Id.Value)) continue;
+                    added++;
+                    yield return new(video.Url, video.Title) { Duration = video.Duration };
+                }
             }
             else if (TikTokLink.Parse(link) is { } post)
             {
@@ -117,7 +140,7 @@ public sealed class DownloadLinks
                     {
                         var metadata = await PublicVideoMetadata.GetAsync(MetadataHttp, id, async (videoId, ct) =>
                         {
-                            var video = await client.Videos.GetAsync(videoId, ct).ConfigureAwait(false);
+                            var video = await YouTube.Videos.GetAsync(videoId, ct).ConfigureAwait(false);
                             return new(video.Title, video.Author.ChannelTitle);
                         }, cancellationToken).ConfigureAwait(false);
                         title = metadata.Title;

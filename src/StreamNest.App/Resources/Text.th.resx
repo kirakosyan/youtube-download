@@ -112,6 +112,7 @@
   <data name="BatchSourceQuality" xml:space="preserve"><value>ไฟล์ MP4 และ M4A จาก TikTok และ Instagram จะคงคุณภาพต้นฉบับไว้</value></data>
   <data name="Paste" xml:space="preserve"><value>วาง</value></data>
   <data name="SkippedLinks" xml:space="preserve"><value>ข้าม {0} ลิงก์ · {1}</value></data>
+  <data name="PartialPlaylist" xml:space="preserve"><value>โหลดเพลย์ลิสต์ได้เพียงบางส่วน วิดีโอที่เพิ่ม: {0} · {1}</value></data>
   <data name="Original" xml:space="preserve"><value>คุณภาพต้นฉบับ</value></data>
   <data name="Again" xml:space="preserve"><value>ดาวน์โหลดอีกครั้ง</value></data>
   <data name="Duplicates" xml:space="preserve"><value>บันทึกในรูปแบบนี้แล้ว · {0} ต้องการดาวน์โหลดสำเนาใหม่และนับรวมในแผนหรือไม่</value></data>

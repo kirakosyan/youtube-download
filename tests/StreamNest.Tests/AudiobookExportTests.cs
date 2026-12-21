@@ -39,6 +39,7 @@ public class AudiobookExportTests
             var duration = double.Parse(root.GetProperty("format").GetProperty("duration").GetString()!,
                 System.Globalization.CultureInfo.InvariantCulture);
             Assert.InRange(duration, 29.9, 30.2);
+            Assert.Equal("Channel", root.GetProperty("format").GetProperty("tags").GetProperty("artist").GetString());
             Assert.Contains(root.GetProperty("streams").EnumerateArray(),
                 s => s.GetProperty("disposition").GetProperty("attached_pic").GetInt32() == 1);
             var chapters = root.GetProperty("chapters");

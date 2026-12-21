@@ -58,6 +58,114 @@ public class ReleaseRegressionTests
     }
 
     [Theory]
+    [InlineData("1080p", "2160p60 1080p60 720p60 480p", "1080p60", "1080p60")]
+    [InlineData("720p", "1080p60 720p60 480p", "720p60", "720p60")]
+    [InlineData("1080p", "1080p60 1080p 720p60", "1080p", "1080p")]
+    [InlineData("1080p60", "1080p60 1080p 720p60", "1080p60", "1080p60")]
+    [InlineData("1080p60", "1080p 720p60", "1080p", "1080p")]
+    [InlineData("1080p", "2160p60 720p60 720p", "720p60", "720p60")]
+    [InlineData("360p", "2160p 1080p 720p", "720p", null)]
+    [InlineData("360p", "2160p 1080p 720p MP4", "720p", "MP4")]
+    [InlineData("720p", "2160p 1080p 720p MP4", "720p", "720p")]
+    [InlineData("MP4", "2160p 1080p MP4", "2160p", "2160p")]
+    [InlineData("360p", "MP4", "MP4", "MP4")]
+    [InlineData("", "2160p 1080p 720p", "2160p", null)]
+    public void ResolutionMatchesAnyFrameRateAndThePickerStaysNearTheTarget(string target, string available,
+        string picked, string? matched)
+    {
+        var uri = new Uri("https://www.tiktok.com/");
+        var source = new MediaAsset(uri, uri, TikTokClient.Shared);
+        var options = available.Split(' ').Select(quality => new DownloadOption(MediaKind.Video, "mp4", quality, source, 1)).ToArray();
+        foreach (var isBatch in new[] { false, true })
+        {
+            Assert.Equal(picked, DownloadSettings.QualityChoices(options, MediaKind.Video, "MP4", target, isBatch).Selected);
+            Assert.Equal(matched, (Video with { Quality = target }).Match(new("title", "author", options), isBatch)?.Quality);
+        }
+    }
+
+    [Fact]
+    public async Task AnInterruptedSaveIsHashedOncePerRun()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(dir.FullName, "download.mp4");
+            await File.WriteAllTextAsync(path, "first");
+            var receipt = await FileReceipt.CaptureAsync(path);
+            await File.WriteAllTextAsync(Path.Combine(dir.FullName, "usage.json"),
+                JsonSerializer.Serialize(new { Used = 2, Pending = path, Receipt = receipt }));
+            var meter = new FreeAllowance(dir.FullName);
+            Assert.Equal(2, meter.GetStatus().Remaining);
+
+            // Only another hash could tell this replacement apart.
+            await File.WriteAllTextAsync(path, "other");
+            File.SetLastWriteTimeUtc(path, receipt.WrittenUtc);
+            Assert.Equal(2, meter.GetStatus().Remaining);
+            Assert.Equal(3, new FreeAllowance(dir.FullName).GetStatus().Remaining);
+
+            await File.WriteAllTextAsync(path, "different size");
+            Assert.Equal(3, meter.GetStatus().Remaining);
+            File.Delete(path);
+            Assert.Equal(3, meter.GetStatus().Remaining);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AReplacedInterruptedSaveNeverSpendsAPermanentCredit(bool seenMissing)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(dir.FullName, "download.mp4");
+            await File.WriteAllTextAsync(path, "first");
+            var receipt = await FileReceipt.CaptureAsync(path);
+            await File.WriteAllTextAsync(Path.Combine(dir.FullName, "usage.json"),
+                JsonSerializer.Serialize(new { Used = 2, Pending = path, Receipt = receipt }));
+            var meter = new FreeAllowance(dir.FullName);
+            Assert.Equal(2, meter.GetStatus().Remaining);
+            if (seenMissing)
+            {
+                File.Delete(path);
+                Assert.Equal(3, meter.GetStatus().Remaining);
+            }
+            await File.WriteAllTextAsync(path, "other");
+            File.SetLastWriteTimeUtc(path, receipt.WrittenUtc);
+            if (seenMissing) Assert.Equal(3, meter.GetStatus().Remaining);
+
+            var next = Path.Combine(dir.FullName, "next.mp4");
+            Assert.True(await meter.TrySaveAsync(next, _ => File.WriteAllTextAsync(next, "saved")));
+            Assert.Equal(2, meter.GetStatus().Remaining);
+            Assert.Equal(2, new FreeAllowance(dir.FullName).GetStatus().Remaining);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public void AMixedBatchStepsUpToTheNearestResolution()
+    {
+        var uri = new Uri("https://www.tiktok.com/");
+        var source = new MediaAsset(uri, uri, TikTokClient.Shared);
+        QueueRow Row(params string[] qualities)
+        {
+            var row = new QueueRow(new("url", "title"));
+            row.SetMedia(new("title", "author", qualities.Select(x => new DownloadOption(MediaKind.Video, "mp4", x, source, 1)).ToArray()));
+            return row;
+        }
+        QueueRow youTube = Row("2160p", "1080p", "720p"), tikTok = Row("MP4");
+        foreach (var rows in new[] { new[] { youTube, tikTok }, new[] { tikTok, youTube } })
+        {
+            var options = BatchEstimate.Combine(rows[0].Media!, rows).Options;
+            var picked = DownloadSettings.QualityChoices(options, MediaKind.Video, "MP4", "360p", isBatch: true).Selected!;
+            var settings = Video with { Quality = picked };
+            Assert.Equal("720p", settings.Match(youTube.Media!, true)?.Quality);
+            Assert.Equal("MP4", settings.Match(tikTok.Media!, true)?.Quality);
+        }
+    }
+
+    [Theory]
     [InlineData("1-4", true)]
     [InlineData(" 2 – 2 ", true)]
     [InlineData("3-2", false)]

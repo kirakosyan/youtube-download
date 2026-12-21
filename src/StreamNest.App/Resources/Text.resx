@@ -112,6 +112,7 @@
   <data name="BatchSourceQuality" xml:space="preserve"><value>TikTok and Instagram MP4 and M4A files keep their original quality.</value></data>
   <data name="Paste" xml:space="preserve"><value>Paste</value></data>
   <data name="SkippedLinks" xml:space="preserve"><value>Skipped {0} · {1}</value></data>
+  <data name="PartialPlaylist" xml:space="preserve"><value>Playlist only partly loaded. Videos added: {0} · {1}</value></data>
   <data name="Original" xml:space="preserve"><value>Original quality</value></data>
   <data name="Again" xml:space="preserve"><value>Download again</value></data>
   <data name="Duplicates" xml:space="preserve"><value>Already saved in this format · {0}. Download new copies and count them toward your plan?</value></data>

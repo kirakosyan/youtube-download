@@ -24,6 +24,7 @@ public partial class MainPage : ContentPage
     private string? noticeKey;
     private (int Saved, int Failed, int Missing)? result;
     private string[] rejected = [];
+    private PlaylistFailure[] partlyLoaded = [];
     private Uri? libroImport;
     private bool libroAvailable;
     private bool buying;
@@ -154,6 +155,10 @@ public partial class MainPage : ContentPage
     {
         InvalidLinks.IsVisible = rejected.Length > 0;
         if (InvalidLinks.IsVisible) InvalidLinks.Text = F("SkippedLinks", rejected.Length, string.Join(" · ", rejected.Take(3)));
+        // These playlists added selected videos before failing, so they must not read as skipped.
+        PartialPlaylists.IsVisible = partlyLoaded.Length > 0;
+        if (PartialPlaylists.IsVisible) PartialPlaylists.Text = F("PartialPlaylist", partlyLoaded.Sum(x => x.Added),
+            string.Join(" · ", partlyLoaded.Take(3).Select(x => x.Link)));
     }
 
     private void LinkChanged(object? sender, TextChangedEventArgs e)
@@ -176,6 +181,7 @@ public partial class MainPage : ContentPage
         m4aTargetQuality = null;
         qualityExplicit = false;
         rejected = [];
+        partlyLoaded = [];
         ShowRejected();
         previewScope.Clear();
         rows.Clear();
@@ -226,12 +232,20 @@ public partial class MainPage : ContentPage
             rejected = input.Rejected;
             ShowRejected();
             if (input.Accepted.Length == 0) { SetNotice("BadLink", true); return; }
-            await foreach (var item in links.ExpandAsync(input.Accepted, cts.Token, IncludePlaylist.IsChecked))
+            var failures = new List<PlaylistFailure>();
+            await foreach (var item in links.ExpandAsync(input.Accepted, IncludePlaylist.IsChecked, failures.Add, cts.Token))
                 rows.Add(new QueueRow(item));
+            rejected = [.. rejected, .. failures.Where(x => x.Added == 0).Select(x => x.Link)];
+            partlyLoaded = failures.Where(x => x.Added > 0).ToArray();
+            ShowRejected();
             instagramRateLimited = rows.Any(row => row.IsRateLimited);
             QueueBar.IsVisible = rows.Count > 1;
             RefreshSelection();
-            if (rows.Count == 0) { SetNotice("EmptyPlaylist", true); return; }
+            if (rows.Count == 0)
+            {
+                SetNotice(failures.Count == 0 ? "EmptyPlaylist" : TransferPolicy.ErrorKey(failures[^1].Error, "InspectError"), true);
+                return;
+            }
             await LoadPreviewAsync(cts.Token);
         }
         catch (ArgumentException) { SetNotice("BadLink", true); }

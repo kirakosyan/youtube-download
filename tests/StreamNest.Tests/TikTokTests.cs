@@ -199,6 +199,84 @@ public sealed class TikTokTests
         finally { dir.Delete(true); }
     }
 
+    [Fact]
+    public async Task AFailedPlaylistIsReportedWithoutLosingTheOtherLinks()
+    {
+        const string playlist = "https://www.youtube.com/playlist?list=UUJZ74cLXJDdVkAdWfSUdYTw";
+        const string other = "https://www.tiktok.com/t/Z12345/";
+        using var refused = new HttpClient(new Handler(_ => new(HttpStatusCode.NotFound)));
+        using var http = new HttpClient(new Handler(request => request.RequestUri!.AbsolutePath.StartsWith("/t/", StringComparison.Ordinal)
+            ? new(HttpStatusCode.NotFound) : Html()));
+        var links = new DownloadLinks { TikTok = new(http), YouTube = new(refused) };
+        var input = $"{Page} {playlist} {other}";
+
+        var failures = new List<PlaylistFailure>();
+        var items = new List<string>();
+        await foreach (var item in links.ExpandAsync(input, false, failures.Add, default))
+            items.Add(item.Url);
+        Assert.Equal([Page, other], items);
+        var failure = Assert.Single(failures);
+        Assert.Equal((playlist, 0), (failure.Link, failure.Added));
+        Assert.IsType<HttpRequestException>(failure.Error);
+
+        // Library callers have no report to read, and a lone playlist has nothing left to continue with.
+        await Assert.ThrowsAsync<HttpRequestException>(() => Drain(links.ExpandAsync(input)));
+        await Assert.ThrowsAsync<HttpRequestException>(() => Drain(links.ExpandAsync(playlist, false, _ => Assert.Fail(), default)));
+        using var cancelled = new CancellationTokenSource();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+        {
+            await foreach (var _ in links.ExpandAsync(input, false, _ => Assert.Fail(), cancelled.Token)) cancelled.Cancel();
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task APlaylistThatFailsPartwayKeepsItsFirstPage(bool mixed)
+    {
+        const string playlist = "https://www.youtube.com/playlist?list=UUJZ74cLXJDdVkAdWfSUdYTw";
+        const string video = "dQw4w9WgXcQ";
+        var pages = 0;
+        using var youTube = new HttpClient(new Handler(_ => ++pages > 1 ? new(HttpStatusCode.ServiceUnavailable) : FirstPage()));
+        using var http = new HttpClient(new Handler(_ => Html()));
+        var links = new DownloadLinks { TikTok = new(http), YouTube = new(youTube) };
+        var input = mixed ? $"{playlist} {Page}" : playlist;
+
+        var failures = new List<PlaylistFailure>();
+        var items = new List<DownloadLink>();
+        await foreach (var item in links.ExpandAsync(input, false, failures.Add, default)) items.Add(item);
+        Assert.Equal(mixed ? 2 : 1, items.Count);
+        Assert.Contains(video, items[0].Url);
+        Assert.Equal("First video", items[0].Title);
+        if (mixed) Assert.Equal(Page, items[1].Url);
+        var failure = Assert.Single(failures);
+        Assert.Equal((playlist, 1), (failure.Link, failure.Added));
+        Assert.IsType<HttpRequestException>(failure.Error);
+
+        // Library callers still see the failure, and a cancelled inspection reports nothing.
+        pages = 0;
+        await Assert.ThrowsAsync<HttpRequestException>(() => Drain(links.ExpandAsync(input)));
+        pages = 0;
+        using var cancelled = new CancellationTokenSource();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+        {
+            await foreach (var _ in links.ExpandAsync(input, false, _ => Assert.Fail(), cancelled.Token)) cancelled.Cancel();
+        });
+
+        static HttpResponseMessage FirstPage() => new(HttpStatusCode.OK)
+        {
+            Content = new StringContent(JsonSerializer.Serialize(new { contents = new { twoColumnWatchNextResults = new { playlist = new { playlist = new {
+                title = "Playlist", contents = new[] { new { playlistPanelVideoRenderer = new {
+                    videoId = video, title = new { simpleText = "First video" }, lengthText = new { simpleText = "1:00" },
+                    longBylineText = new { runs = new[] { new { text = "Author", navigationEndpoint = new { browseEndpoint = new {
+                        browseId = "UCJZ74cLXJDdVkAdWfSUdYTw" } } } } },
+                    navigationEndpoint = new { watchEndpoint = new { videoId = video, index = 0 } },
+                    thumbnail = new { thumbnails = Array.Empty<object>() } } } } } } } } }))
+        };
+    }
+
+    private static async Task Drain(IAsyncEnumerable<DownloadLink> entries) { await foreach (var _ in entries) { } }
+
     [TikTokLiveFact]
     public async Task PublicVmShareLinkResolvesToItsPost()
     {

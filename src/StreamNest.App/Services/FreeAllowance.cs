@@ -28,9 +28,20 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
     public const int Limit = 5;
     private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     private string StateFile => Path.Combine(directory, "usage.json");
-    private sealed record State([property: JsonRequired] int Used, string? Pending = null, DateOnly? Month = null, FileReceipt? Receipt = null)
+    private sealed record State([property: JsonRequired] int Used, string? Pending = null, DateOnly? Month = null, FileReceipt? Receipt = null);
+    private sealed record VerifiedFile(string? Path, FileReceipt Receipt);
+    private VerifiedFile? verified;
+
+    // An interrupted save keeps its receipt until the next free download, while the UI asks for the
+    // status on every keystroke. Hash the file once, then watch only its size and last write time.
+    // A file that stops matching has to be hashed again before it can count.
+    private int CountUsed(State state, bool recheck = false)
     {
-        public int CountUsed() => Used + (Receipt?.Matches(Pending) == true ? 1 : 0);
+        if (state.Receipt is not { } receipt) return state.Used;
+        var pending = new VerifiedFile(state.Pending, receipt);
+        var matches = receipt.Matches(state.Pending, verifyContents: recheck || pending != verified);
+        verified = matches ? pending : null;
+        return matches ? state.Used + 1 : state.Used;
     }
 
     private static DateOnly StartOfMonth(DateTime date) => new(date.Year, date.Month, 1);
@@ -46,7 +57,7 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
                 using var lease = OpenLease();
                 state = ReadUnderLease(month);
             }
-            return new(Math.Max(0, Limit - state.CountUsed()), state.Month!.Value.AddMonths(1));
+            return new(Math.Max(0, Limit - CountUsed(state)), state.Month!.Value.AddMonths(1));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
         {
@@ -59,7 +70,8 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
         Directory.CreateDirectory(directory);
         using var lease = OpenLease();
         var state = ReadUnderLease(StartOfMonth(clock.GetLocalNow().DateTime));
-        var used = state.CountUsed();
+        // This makes a pending credit permanent, so check the contents again, away from the UI thread.
+        var used = await Task.Run(() => CountUsed(state, recheck: true));
         if (used >= Limit) return false;
         if (File.Exists(newFile)) throw new IOException("The destination already exists.");
         // A successful transfer uses the month in which its credit was reserved.

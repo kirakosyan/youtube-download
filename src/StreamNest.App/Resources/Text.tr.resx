@@ -112,6 +112,7 @@
   <data name="BatchSourceQuality" xml:space="preserve"><value>TikTok ve Instagram’dan indirilen MP4 ve M4A dosyaları özgün kalitelerini korur.</value></data>
   <data name="Paste" xml:space="preserve"><value>Yapıştır</value></data>
   <data name="SkippedLinks" xml:space="preserve"><value>Atlanan bağlantılar {0} · {1}</value></data>
+  <data name="PartialPlaylist" xml:space="preserve"><value>Oynatma listesi yalnızca kısmen yüklendi. Eklenen videolar: {0} · {1}</value></data>
   <data name="Original" xml:space="preserve"><value>Orijinal kalite</value></data>
   <data name="Again" xml:space="preserve"><value>Yeniden indir</value></data>
   <data name="Duplicates" xml:space="preserve"><value>Bu biçimde kayıtlı · {0}. Yeni kopyalar indirilip planınıza sayılsın mı?</value></data>

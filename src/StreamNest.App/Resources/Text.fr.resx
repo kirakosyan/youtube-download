@@ -112,6 +112,7 @@
   <data name="BatchSourceQuality" xml:space="preserve"><value>Les fichiers MP4 et M4A de TikTok et d’Instagram conservent leur qualité d’origine.</value></data>
   <data name="Paste" xml:space="preserve"><value>Coller</value></data>
   <data name="SkippedLinks" xml:space="preserve"><value>Liens ignorés {0} · {1}</value></data>
+  <data name="PartialPlaylist" xml:space="preserve"><value>Playlist chargée en partie seulement. Vidéos ajoutées : {0} · {1}</value></data>
   <data name="Original" xml:space="preserve"><value>Qualité d’origine</value></data>
   <data name="Again" xml:space="preserve"><value>Télécharger à nouveau</value></data>
   <data name="Duplicates" xml:space="preserve"><value>Déjà enregistrés dans ce format · {0}. Télécharger de nouvelles copies décomptées de votre forfait ?</value></data>

@@ -64,8 +64,9 @@ public partial class HistoryPage : ContentPage
         try
         {
             entries = await Task.Run(history.Read);
-            var sample = entries.Where(x => x.Completed && x.Settings.Kind == MediaKind.Audio && x.Path != null)
-                .Select(x => LibroNestImport.ForAudio(x.Path!)).FirstOrDefault(uri => uri != null);
+            // Completed can hash the file of an interrupted job, so keep it off the UI thread.
+            var sample = await Task.Run(() => entries.Where(x => x.Completed && x.Settings.Kind == MediaKind.Audio && x.Path != null)
+                .Select(x => LibroNestImport.ForAudio(x.Path!)).FirstOrDefault(uri => uri != null));
             bool installed = false;
             if (sample is not null)
             {

@@ -42,6 +42,8 @@ internal static class MediaProcessor
         }
         Tag("title", details.Title);
         Tag("album", details.Title);
+        // M4A has no publisher field, so the artist carries the author there.
+        Tag("artist", details.Author);
         Tag("publisher", details.Author);
         for (int i = 0; i < details.Chapters.Count; i++)
         {

@@ -112,6 +112,7 @@
   <data name="BatchSourceQuality" xml:space="preserve"><value>Файлы MP4 и M4A из TikTok и Instagram сохраняют исходное качество.</value></data>
   <data name="Paste" xml:space="preserve"><value>Вставить</value></data>
   <data name="SkippedLinks" xml:space="preserve"><value>Пропущено ссылок {0} · {1}</value></data>
+  <data name="PartialPlaylist" xml:space="preserve"><value>Плейлист загружен лишь частично. Добавлено видео: {0} · {1}</value></data>
   <data name="Original" xml:space="preserve"><value>Исходное качество</value></data>
   <data name="Again" xml:space="preserve"><value>Скачать снова</value></data>
   <data name="Duplicates" xml:space="preserve"><value>Уже сохранено в этом формате · {0}. Скачать новые копии с учётом в тарифном плане?</value></data>
