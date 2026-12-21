@@ -16,19 +16,33 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet test tests/StreamNest.Tests/StreamNest.Tests.csproj --configuration Release
-  packages:
-    name: NuGet compatibility
+  app:
+    name: Windows app build
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Validate each package against published 0.2.0
+      - run: dotnet workload install maui-windows
+      - run: dotnet build src/StreamNest.App/StreamNest.App.csproj --configuration Release
+  packages:
+    name: NuGet compatibility
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      # Raise this to the latest version on nuget.org after each release.
+      PUBLISHED_VERSION: '1.0.3'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Validate each package against the published version
         shell: pwsh
         run: |
           foreach ($component in 'Core', 'Audio', 'Video') {
-            dotnet pack "src/StreamNest.$component/StreamNest.$component.csproj" -c Release -p:EnablePackageValidation=true -p:PackageValidationBaselineVersion=0.2.0
+            dotnet pack "src/StreamNest.$component/StreamNest.$component.csproj" -c Release -p:EnablePackageValidation=true "-p:PackageValidationBaselineVersion=$env:PUBLISHED_VERSION"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
