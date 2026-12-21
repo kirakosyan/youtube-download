@@ -32,6 +32,7 @@
               <Button x:Name="Inspect" Grid.Column="2" Text="{DynamicResource Inspect}" Clicked="InspectClicked" Style="{StaticResource Primary}"/>
             </Grid>
             <Label x:Name="InvalidLinks" FontSize="13" TextColor="{DynamicResource ErrorInk}" IsVisible="False" MaxLines="2" LineBreakMode="TailTruncation"/>
+            <Label x:Name="PartialPlaylists" FontSize="13" TextColor="{DynamicResource ErrorInk}" IsVisible="False" MaxLines="2" LineBreakMode="TailTruncation"/>
             <Grid x:Name="PlaylistContext" IsVisible="False" ColumnDefinitions="32,*" ColumnSpacing="8">
               <CheckBox x:Name="IncludePlaylist" CheckedChanged="PlaylistChanged" SemanticProperties.Description="{DynamicResource IncludePlaylist}"/>
               <Label Grid.Column="1" Text="{DynamicResource IncludePlaylist}" VerticalOptions="Center"/>

@@ -32,9 +32,10 @@ internal sealed record DownloadSettings(MediaKind Kind, string Format, string Qu
             return (choices, preferred);
         }
         var selected = MatchQuality(options, kind, format, preferred, closestM4a: m4a)?.Quality;
-        // When everything is above the target, step up as little as possible instead of offering the largest file.
-        if (selected is null && preferredRate > 0)
-            selected = choices.Where(choice => QualityRank(choice).Level > preferredRate).MinBy(choice => QualityRank(choice).Level);
+        // When everything is above the target, step up as little as possible. The source version is the last
+        // resort: a TikTok row adds it to a mixed batch, where it means the largest file for a YouTube row.
+        if (preferredRate > 0 && (selected is null || QualityRank(selected).Level == 0))
+            selected = choices.Where(choice => QualityRank(choice).Level > preferredRate).MinBy(choice => QualityRank(choice).Level) ?? selected;
         return (choices, selected ?? choices.FirstOrDefault());
     }
 

@@ -1,6 +1,6 @@
 # StreamNest
 
-A Windows x64 .NET MAUI app for saving public YouTube videos, TikTok videos, and Instagram Reels or their audio. Paste an individual video link, a mix of links from these sites, or a YouTube playlist and choose **Check link**. For a YouTube video shared from a playlist, **Include the linked playlist** expands the list. If a playlist among several links is unavailable, StreamNest lists it as skipped and keeps the rest. **Choose items** shows the titles and the number of free downloads remaining before you start. Confirm your download rights, choose a folder, and save.
+A Windows x64 .NET MAUI app for saving public YouTube videos, TikTok videos, and Instagram Reels or their audio. Paste an individual video link, a mix of links from these sites, or a YouTube playlist and choose **Check link**. For a YouTube video shared from a playlist, **Include the linked playlist** expands the list. If a playlist among several links is unavailable, StreamNest lists it as skipped and keeps the rest. If a playlist stops loading partway, the videos found so far stay and a message says the list is incomplete. **Choose items** shows the titles and the number of free downloads remaining before you start. Confirm your download rights, choose a folder, and save.
 
 For YouTube, audio supports native M4A and WebM when available, and MP3 conversion at selectable output bitrates. Video supports MP4 and WebM when compatible tracks are available and saves the video with sound. The app keeps completed files when a later download fails.
 

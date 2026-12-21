@@ -112,6 +112,7 @@
   <data name="BatchSourceQuality" xml:space="preserve"><value>MP4- und M4A-Dateien von TikTok und Instagram behalten ihre ursprüngliche Qualität.</value></data>
   <data name="Paste" xml:space="preserve"><value>Einfügen</value></data>
   <data name="SkippedLinks" xml:space="preserve"><value>Übersprungen {0} · {1}</value></data>
+  <data name="PartialPlaylist" xml:space="preserve"><value>Playlist nur teilweise geladen. Hinzugefügte Videos: {0} · {1}</value></data>
   <data name="Original" xml:space="preserve"><value>Originalqualität</value></data>
   <data name="Again" xml:space="preserve"><value>Erneut herunterladen</value></data>
   <data name="Duplicates" xml:space="preserve"><value>In diesem Format gespeichert · {0}. Neue Kopien herunterladen und auf das Kontingent anrechnen?</value></data>

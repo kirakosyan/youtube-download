@@ -34,13 +34,14 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
 
     // An interrupted save keeps its receipt until the next free download, while the UI asks for the
     // status on every keystroke. Hash the file once, then watch only its size and last write time.
-    private int CountUsed(State state)
+    // A file that stops matching has to be hashed again before it can count.
+    private int CountUsed(State state, bool recheck = false)
     {
         if (state.Receipt is not { } receipt) return state.Used;
         var pending = new VerifiedFile(state.Pending, receipt);
-        if (!receipt.Matches(state.Pending, verifyContents: pending != verified)) return state.Used;
-        verified = pending;
-        return state.Used + 1;
+        var matches = receipt.Matches(state.Pending, verifyContents: recheck || pending != verified);
+        verified = matches ? pending : null;
+        return matches ? state.Used + 1 : state.Used;
     }
 
     private static DateOnly StartOfMonth(DateTime date) => new(date.Year, date.Month, 1);
@@ -69,7 +70,8 @@ internal sealed class FreeAllowance(string directory, TimeProvider? timeProvider
         Directory.CreateDirectory(directory);
         using var lease = OpenLease();
         var state = ReadUnderLease(StartOfMonth(clock.GetLocalNow().DateTime));
-        var used = CountUsed(state);
+        // This makes a pending credit permanent, so check the contents again, away from the UI thread.
+        var used = await Task.Run(() => CountUsed(state, recheck: true));
         if (used >= Limit) return false;
         if (File.Exists(newFile)) throw new IOException("The destination already exists.");
         // A successful transfer uses the month in which its credit was reserved.

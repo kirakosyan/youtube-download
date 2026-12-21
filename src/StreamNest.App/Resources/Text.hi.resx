@@ -112,6 +112,7 @@
   <data name="BatchSourceQuality" xml:space="preserve"><value>TikTok और Instagram की MP4 और M4A फ़ाइलों की मूल गुणवत्ता बनी रहती है।</value></data>
   <data name="Paste" xml:space="preserve"><value>पेस्ट करें</value></data>
   <data name="SkippedLinks" xml:space="preserve"><value>छोड़े गए लिंक {0} · {1}</value></data>
+  <data name="PartialPlaylist" xml:space="preserve"><value>प्लेलिस्ट केवल आंशिक रूप से लोड हुई। जोड़े गए वीडियो: {0} · {1}</value></data>
   <data name="Original" xml:space="preserve"><value>मूल गुणवत्ता</value></data>
   <data name="Again" xml:space="preserve"><value>फिर डाउनलोड करें</value></data>
   <data name="Duplicates" xml:space="preserve"><value>इस फ़ॉर्मेट में पहले से सेव हैं · {0}। नई कॉपियाँ डाउनलोड करके प्लान में गिनें?</value></data>

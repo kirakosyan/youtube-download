@@ -112,6 +112,7 @@
   <data name="BatchSourceQuality" xml:space="preserve"><value>File MP4 dan M4A dari TikTok dan Instagram tetap menggunakan kualitas asli.</value></data>
   <data name="Paste" xml:space="preserve"><value>Tempel</value></data>
   <data name="SkippedLinks" xml:space="preserve"><value>Tautan dilewati {0} · {1}</value></data>
+  <data name="PartialPlaylist" xml:space="preserve"><value>Playlist hanya dimuat sebagian. Video yang ditambahkan: {0} · {1}</value></data>
   <data name="Original" xml:space="preserve"><value>Kualitas asli</value></data>
   <data name="Again" xml:space="preserve"><value>Unduh lagi</value></data>
   <data name="Duplicates" xml:space="preserve"><value>Sudah disimpan dalam format ini · {0}. Unduh salinan baru dan hitung dalam paket Anda?</value></data>
